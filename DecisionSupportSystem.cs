@@ -41,5 +41,20 @@ namespace SmartCashDisbursementApp
             if (requestedAmount <= 0) return false;
             return requestedAmount <= category.Remaining;
         }
+
+        public string GetInsufficientBalanceRecommendation(string categoryName, decimal availableBalance, decimal requestedAmount)
+        {
+            string recommendation = categoryName switch
+            {
+                "Needs" => "Consider reducing the withdrawal amount or depositing additional funds into your Needs category.",
+                "Wants" => "Consider postponing non-essential purchases, reducing the requested amount, or depositing additional funds into your Wants category.",
+                "Savings" => "Consider whether the expense is necessary before using your savings. If possible, reduce the withdrawal amount to preserve your savings goal.",
+                _ => "Consider reducing the withdrawal amount or adding funds to the selected category before trying again."
+            };
+
+            return $"Your {categoryName} budget does not have enough available funds for this withdrawal.\n" +
+                $"Available balance: ₱{availableBalance:F2}\nRequested amount: ₱{requestedAmount:F2}\n\n" +
+                recommendation;
+        }
     }
 }

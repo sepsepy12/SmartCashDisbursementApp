@@ -8,6 +8,7 @@ namespace SmartCashDisbursementApp
 	{
 		private readonly int userId;
 		private readonly BudgetRepository budgetRepo = new BudgetRepository();
+		private readonly DecisionSupportSystem dss = new DecisionSupportSystem();
 		private readonly System.Windows.Forms.Timer dateTimeTimer = new System.Windows.Forms.Timer();
 		private string selectedCategory;
 		private decimal pendingAmount;
@@ -51,10 +52,11 @@ namespace SmartCashDisbursementApp
 			try
 			{
 				RefreshSelectedCategoryBalance();
-				if (amount > availableBalance)
+				if (!dss.CanWithdraw(new BudgetCategory { Name = category, Allocated = availableBalance }, amount))
 				{
-					lblReview.Text = "The requested amount is greater than the available balance.";
-					MessageBox.Show("Insufficient balance.", "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					lblReview.Text = $"Insufficient {category} balance. Review the recommendation before retrying.";
+					string recommendation = dss.GetInsufficientBalanceRecommendation(category, availableBalance, amount);
+					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 					return;
 				}
 
@@ -114,7 +116,7 @@ namespace SmartCashDisbursementApp
 			try
 			{
 				decimal amount = pendingAmount;
-				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out string failureReason))
+				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out string failureReason, out bool insufficientBalance))
 				{
 					availableBalance = remainingBalance;
 					lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
@@ -126,8 +128,17 @@ namespace SmartCashDisbursementApp
 				availableBalance = remainingBalance;
 				lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
 				ClearPendingWithdrawal();
-				lblReview.Text = failureReason ?? "The withdrawal was declined. Please select a category again.";
-				MessageBox.Show(failureReason ?? "The withdrawal was declined.", "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				if (insufficientBalance)
+				{
+					lblReview.Text = $"Insufficient {selectedCategory} balance. Review the recommendation before retrying.";
+					string recommendation = dss.GetInsufficientBalanceRecommendation(selectedCategory, availableBalance, amount);
+					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
+				else
+				{
+					lblReview.Text = failureReason ?? "The withdrawal was declined. Please select a category again.";
+					MessageBox.Show(failureReason ?? "The withdrawal was declined.", "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				}
 			}
 			catch (Exception)
 			{

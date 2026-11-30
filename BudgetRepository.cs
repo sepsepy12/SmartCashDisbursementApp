@@ -278,10 +278,11 @@ namespace SmartCashDisbursementApp
             }
         }
 
-        public bool TryWithdraw(int userId, string categoryName, decimal amount, out decimal remainingBalance, out string failureReason)
+        public bool TryWithdraw(int userId, string categoryName, decimal amount, out decimal remainingBalance, out string failureReason, out bool insufficientBalance)
         {
             remainingBalance = 0;
             failureReason = null;
+            insufficientBalance = false;
 
             if (!CashAmountValidator.IsValid(amount))
             {
@@ -333,10 +334,13 @@ namespace SmartCashDisbursementApp
                             return false;
                         }
 
+                        remainingBalance = availableBalance;
+
                         if (amount > availableBalance)
                         {
                             transaction.Rollback();
                             failureReason = "The requested amount is greater than the selected category balance.";
+                            insufficientBalance = true;
                             return false;
                         }
 
@@ -355,6 +359,7 @@ namespace SmartCashDisbursementApp
                             {
                                 transaction.Rollback();
                                 failureReason = "The requested amount is greater than the selected category balance.";
+                                insufficientBalance = true;
                                 return false;
                             }
                         }
