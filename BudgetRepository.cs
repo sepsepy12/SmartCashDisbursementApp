@@ -185,6 +185,48 @@ namespace SmartCashDisbursementApp
             return transactions;
         }
 
+        public List<RecentTransaction> GetTransactionsForPeriod(int userId, DateTime startInclusive, DateTime endExclusive)
+        {
+            var transactions = new List<RecentTransaction>();
+            using (var conn = DatabaseHelper.GetConnection())
+            {
+                conn.Open();
+                const string sql = @"
+                    SELECT t.id, t.type, t.amount, t.created_at,
+                           COALESCE(bc.category_name, 'Uncategorized') AS category_name
+                    FROM transactions t
+                    LEFT JOIN budget_categories bc
+                      ON bc.id = t.category_id
+                     AND bc.user_id = t.user_id
+                    WHERE t.user_id = @userId
+                      AND t.type IN ('deposit', 'withdrawal')
+                      AND t.created_at >= @startInclusive
+                      AND t.created_at < @endExclusive
+                    ORDER BY t.created_at DESC, t.id DESC";
+                using (var cmd = new MySqlCommand(sql, conn))
+                {
+                    cmd.Parameters.AddWithValue("@userId", userId);
+                    cmd.Parameters.AddWithValue("@startInclusive", startInclusive);
+                    cmd.Parameters.AddWithValue("@endExclusive", endExclusive);
+                    using (var reader = cmd.ExecuteReader())
+                    {
+                        while (reader.Read())
+                        {
+                            transactions.Add(new RecentTransaction
+                            {
+                                Id = reader.GetInt32("id"),
+                                Type = reader.GetString("type"),
+                                CategoryName = reader.GetString("category_name"),
+                                Amount = reader.GetDecimal("amount"),
+                                CreatedAt = reader.GetDateTime("created_at")
+                            });
+                        }
+                    }
+                }
+            }
+            return transactions;
+        }
+
         public List<BudgetCategory> GetCategoriesForUser(int userId)
         {
             var categories = new List<BudgetCategory>();

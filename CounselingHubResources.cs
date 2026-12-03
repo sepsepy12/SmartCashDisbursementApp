@@ -1,6 +1,6 @@
 ﻿using System;
 using System.Windows.Forms;
-using System.Linq;
+using System.Threading.Tasks;
 
 namespace SmartCashDisbursementApp
 {
@@ -8,6 +8,9 @@ namespace SmartCashDisbursementApp
     {
         private readonly int userId;
         private readonly BudgetRepository budgetRepository = new BudgetRepository();
+        private CounselingAnalysis? counselingAnalysis;
+        private bool counselingAnalysisLoaded;
+        private string analysisErrorMessage = "Personalized financial recommendations are still loading.";
         private char? selectedOption;
 
         public CounselingHub_Resources(int userId)
@@ -148,6 +151,18 @@ namespace SmartCashDisbursementApp
                     Seeking guidance when experiencing budgeting difficulties can help you understand your financial situation and make better financial decisions.
                     """
             };
+            if (option != 'D')
+            {
+                contentTextBox.AppendText("\r\n\r\nPERSONALIZED DSS RECOMMENDATIONS\r\n");
+                contentTextBox.AppendText(counselingAnalysisLoaded
+                    ? option switch
+                    {
+                        'A' => counselingAnalysis!.BudgetAdvice,
+                        'B' => counselingAnalysis!.SavingsAdvice,
+                        _ => counselingAnalysis!.SpendingAdvice
+                    }
+                    : analysisErrorMessage);
+            }
             selectionView.Visible = false;
             contentView.Visible = true;
             confirmButton.Visible = false;
@@ -157,18 +172,6 @@ namespace SmartCashDisbursementApp
 
         private string BuildSavingAdvice()
         {
-            var personalizedInsight = string.Empty;
-            try
-            {
-                var goals = budgetRepository.GetGoalsForUser(userId);
-                if (goals.Count > 0)
-                {
-                    var goal = goals.OrderByDescending(g => g.CurrentBalance).First();
-                    personalizedInsight = $"\r\n\r\nYour current savings goal for {goal.CategoryName} is set up in Goal Planning. Review its progress regularly and keep your contributions consistent.";
-                }
-            }
-            catch { }
-
             return """
                 Saving regularly can help you prepare for planned expenses, emergencies, and future goals. Choose an amount you can sustain and make saving part of your budget.
 
@@ -186,7 +189,6 @@ namespace SmartCashDisbursementApp
 
                 E. MONITOR SAVINGS PROGRESS
                 Review your savings balance and compare it with your target regularly. If your circumstances change, adjust the contribution or deadline to keep the goal realistic.
-                """ + personalizedInsight + """
 
                 PRACTICAL RECOMMENDATION
                 Develop a consistent savings habit, even if you can only save a small amount. Regular contributions can gradually help you achieve your financial goals.
@@ -195,26 +197,6 @@ namespace SmartCashDisbursementApp
 
         private string BuildSpendingAdvice()
         {
-            var personalizedInsight = string.Empty;
-            try
-            {
-                var now = DateTime.Now;
-                var categories = budgetRepository.GetAnalyticsCategories(userId, new DateTime(now.Year, now.Month, 1), new DateTime(now.Year, now.Month, 1).AddMonths(1));
-                var spendingCategories = categories.Where(c => c.MonthlyWithdrawals > 0).ToList();
-                if (spendingCategories.Count > 0)
-                {
-                    var highest = spendingCategories.OrderByDescending(c => c.MonthlyWithdrawals).First();
-                    personalizedInsight = $"Your highest withdrawal this month is in the {highest.Name} category. Review its recent transactions before making another purchase.";
-                    var depleted = categories.Where(c => c.AvailableBalance <= 0).Select(c => c.Name).ToList();
-                    if (depleted.Count > 0) personalizedInsight += $"\r\n\r\nThe available balance is at or below zero in these categories: {string.Join(", ", depleted)}. Consider pausing non-essential spending in them.";
-                }
-                else
-                {
-                    personalizedInsight = "No spending category information is available for this month. Check category balances before making purchases and review your spending when transaction data is available.";
-                }
-            }
-            catch { }
-
             return """
                 Responsible spending means making choices that fit your priorities and available budget. Checking your balances and reviewing purchases can help you manage expenses.
 
@@ -238,7 +220,6 @@ namespace SmartCashDisbursementApp
 
                 F. MAKE BETTER FINANCIAL DECISIONS
                 Spend within the available category balance and avoid unnecessary withdrawals. If your priorities change, review your budget first rather than relying on money assigned to another purpose.
-                """ + (string.IsNullOrWhiteSpace(personalizedInsight) ? string.Empty : "\r\n\r\nTHIS MONTH'S SPENDING\r\n" + personalizedInsight) + """
 
                 PRACTICAL RECOMMENDATION
                 Before making a purchase, check your available category balance and consider whether the expense is necessary. Avoid spending more than your allocated budget.
@@ -256,10 +237,43 @@ namespace SmartCashDisbursementApp
 
         private void backButton_Click(object? sender, EventArgs e) => Close();
 
-        private void CounselingHub_Resources_Shown(object? sender, EventArgs e)
+        private async void CounselingHub_Resources_Shown(object? sender, EventArgs e)
         {
             WindowState = FormWindowState.Normal;
             Bounds = Screen.FromControl(this).Bounds;
+            selectionSubtitleLabel.Text = "Loading your balances, savings goals, and recent transactions...";
+            confirmButton.Enabled = false;
+
+            DateTime periodStart = DateTime.Today.AddDays(-13);
+            DateTime periodEnd = DateTime.Today.AddDays(1);
+            try
+            {
+                CounselingAnalysis analysis = await Task.Run(() =>
+                {
+                    var categories = budgetRepository.GetCategoriesForUser(userId);
+                    var goals = budgetRepository.GetGoalsForUser(userId);
+                    var transactions = budgetRepository.GetTransactionsForPeriod(userId, periodStart, periodEnd);
+                    return new DecisionSupportSystem().AnalyzeCounselingData(categories, goals, transactions, periodStart, periodEnd);
+                });
+
+                if (IsDisposed || Disposing) return;
+                counselingAnalysis = analysis;
+                counselingAnalysisLoaded = true;
+                selectionSubtitleLabel.Text = "Your personalized recommendations are ready. Choose a topic to review them.";
+            }
+            catch (Exception)
+            {
+                if (IsDisposed || Disposing) return;
+                counselingAnalysis = null;
+                counselingAnalysisLoaded = false;
+                analysisErrorMessage = "Personalized recommendations could not be loaded. Please check the database connection and reopen the Counseling Hub.";
+                selectionSubtitleLabel.Text = analysisErrorMessage;
+            }
+            finally
+            {
+                if (!IsDisposed && !Disposing)
+                    confirmButton.Enabled = true;
+            }
         }
 
         private void CounselingHub_Resources_FormClosed(object? sender, FormClosedEventArgs e) => footerClockTimer.Stop();
