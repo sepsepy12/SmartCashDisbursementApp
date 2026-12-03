@@ -16,7 +16,7 @@ namespace SmartCashDisbursementApp
         private FlowLayoutPanel cardsPanel;
         private Panel contentView;
         private Label contentTitleLabel;
-        private RichTextBox contentTextBox;
+        private FlowLayoutPanel contentCardsPanel;
         private Panel footerPanel;
         private Panel actionBar;
         private Panel securityFooter;
@@ -47,7 +47,7 @@ namespace SmartCashDisbursementApp
             cardsPanel = new FlowLayoutPanel();
             contentView = new Panel();
             contentTitleLabel = new Label();
-            contentTextBox = new RichTextBox();
+            contentCardsPanel = new FlowLayoutPanel();
             footerPanel = new Panel();
             actionBar = new Panel();
             securityFooter = new Panel();
@@ -112,21 +112,22 @@ namespace SmartCashDisbursementApp
             cardsPanel.Controls.Add(CreateOptionCard('D', "CONTACT INFORMATION", "Find information about available support services and assistance for budgeting-related questions and concerns.", Color.FromArgb(72, 48, 150)));
 
             contentView.Dock = DockStyle.Fill;
-            contentView.Padding = new Padding(50, 26, 50, 26);
+            contentView.Padding = new Padding(50, 18, 50, 18);
             contentView.Visible = false;
-            contentView.Controls.Add(contentTextBox);
+            contentView.Controls.Add(contentCardsPanel);
             contentView.Controls.Add(contentTitleLabel);
             contentTitleLabel.Dock = DockStyle.Top;
-            contentTitleLabel.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            contentTitleLabel.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
             contentTitleLabel.ForeColor = Color.FromArgb(13, 49, 108);
-            contentTitleLabel.Height = 66;
-            contentTitleLabel.TextAlign = ContentAlignment.MiddleCenter;
-            contentTextBox.BackColor = Color.White;
-            contentTextBox.BorderStyle = BorderStyle.FixedSingle;
-            contentTextBox.Dock = DockStyle.Fill;
-            contentTextBox.Font = new Font("Segoe UI", 13F);
-            contentTextBox.ReadOnly = true;
-            contentTextBox.ScrollBars = RichTextBoxScrollBars.Vertical;
+            contentTitleLabel.Height = 56;
+            contentTitleLabel.TextAlign = ContentAlignment.MiddleLeft;
+            contentCardsPanel.BackColor = Color.FromArgb(248, 249, 252);
+            contentCardsPanel.Dock = DockStyle.Fill;
+            contentCardsPanel.AutoScroll = true;
+            contentCardsPanel.FlowDirection = FlowDirection.TopDown;
+            contentCardsPanel.WrapContents = false;
+            contentCardsPanel.Padding = new Padding(8, 8, 8, 18);
+            contentCardsPanel.Resize += contentCardsPanel_Resize;
 
             footerPanel.BackColor = Color.FromArgb(8, 52, 105);
             footerPanel.Dock = DockStyle.Bottom;
