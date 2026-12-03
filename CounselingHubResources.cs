@@ -1,6 +1,7 @@
 ﻿using System;
-using System.Windows.Forms;
+using System.Linq;
 using System.Threading.Tasks;
+using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
 {
@@ -157,9 +158,9 @@ namespace SmartCashDisbursementApp
                 contentTextBox.AppendText(counselingAnalysisLoaded
                     ? option switch
                     {
-                        'A' => counselingAnalysis!.BudgetAdvice,
-                        'B' => counselingAnalysis!.SavingsAdvice,
-                        _ => counselingAnalysis!.SpendingAdvice
+                        'A' => BuildRecommendationText(CounselingRecommendationType.BudgetStatus),
+                        'B' => BuildRecommendationText(CounselingRecommendationType.SavingsGoal),
+                        _ => BuildRecommendationText(CounselingRecommendationType.SpendingPattern)
                     }
                     : analysisErrorMessage);
             }
@@ -168,6 +169,18 @@ namespace SmartCashDisbursementApp
             confirmButton.Visible = false;
             backButton.Visible = false;
             contentBackButton.Visible = true;
+        }
+
+        private string BuildRecommendationText(CounselingRecommendationType type)
+        {
+            var recommendations = counselingAnalysis!.Recommendations
+                .Where(recommendation => recommendation.Type == type)
+                .ToArray();
+            return recommendations.Length == 0
+                ? "No recommendations are available for this topic."
+                : string.Join(
+                    Environment.NewLine + Environment.NewLine,
+                    recommendations.Select(recommendation => $"[{recommendation.Priority}] {recommendation.Title}{Environment.NewLine}{recommendation.Message}"));
         }
 
         private string BuildSavingAdvice()

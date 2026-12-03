@@ -194,8 +194,8 @@ namespace SmartCashDisbursementApp
 				lblNoGoals.Visible = false;
 				foreach (SavedGoal goal in goals)
 				{
-					decimal progress = CalculateProgress(goal.CurrentBalance, goal.TargetAmount);
-					decimal remaining = Math.Max(0, goal.TargetAmount - Math.Max(0, goal.CurrentBalance));
+					decimal progress = goal.ProgressPercentage;
+					decimal remaining = goal.RemainingAmount;
 					string status = GetGoalStatus(goal);
 
 					int rowIndex = savedGoalsGrid.Rows.Add(
@@ -219,20 +219,12 @@ namespace SmartCashDisbursementApp
 			}
 		}
 
-		private static decimal CalculateProgress(decimal currentBalance, decimal targetAmount)
-		{
-			if (currentBalance <= 0 || targetAmount <= 0)
-				return 0;
-
-			return Math.Min(100, currentBalance / targetAmount * 100);
-		}
-
 		private static string GetGoalStatus(SavedGoal goal)
 		{
-			if (goal.TargetAmount > 0 && goal.CurrentBalance >= goal.TargetAmount)
+			if (goal.IsComplete)
 				return "Completed";
 
-			if (goal.TargetDate.Date < DateTime.Today)
+			if (goal.IsOverdue(DateTime.Today))
 				return "Overdue";
 
 			return "In Progress";

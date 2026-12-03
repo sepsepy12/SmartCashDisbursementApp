@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace SmartCashDisbursementApp
@@ -19,13 +20,41 @@ namespace SmartCashDisbursementApp
         public decimal TargetAmount { get; set; }
         public DateTime TargetDate { get; set; }
         public decimal CurrentBalance { get; set; }
+        public decimal ProgressPercentage => TargetAmount <= 0 || CurrentBalance <= 0
+            ? 0
+            : Math.Min(100, CurrentBalance / TargetAmount * 100);
+        public decimal RemainingAmount => Math.Max(0, TargetAmount - Math.Max(0, CurrentBalance));
+        public bool IsComplete => TargetAmount > 0 && CurrentBalance >= TargetAmount;
+        public bool IsOverdue(DateTime today) => !IsComplete && TargetDate.Date < today.Date;
+    }
+
+    public enum CounselingRecommendationPriority
+    {
+        Critical,
+        High,
+        Medium,
+        Informational
+    }
+
+    public enum CounselingRecommendationType
+    {
+        BudgetStatus,
+        SavingsGoal,
+        SpendingPattern
+    }
+
+    public sealed class CounselingRecommendation
+    {
+        public string Title { get; init; } = string.Empty;
+        public string Message { get; init; } = string.Empty;
+        public string Category { get; init; } = string.Empty;
+        public CounselingRecommendationPriority Priority { get; init; }
+        public CounselingRecommendationType Type { get; init; }
     }
 
     public sealed class CounselingAnalysis
     {
-        public string BudgetAdvice { get; set; } = string.Empty;
-        public string SavingsAdvice { get; set; } = string.Empty;
-        public string SpendingAdvice { get; set; } = string.Empty;
+        public IReadOnlyList<CounselingRecommendation> Recommendations { get; init; } = Array.Empty<CounselingRecommendation>();
     }
 
     public class DecisionSupportSystem
@@ -76,150 +105,234 @@ namespace SmartCashDisbursementApp
             goals ??= Array.Empty<SavedGoal>();
             transactions ??= Array.Empty<RecentTransaction>();
 
+            var validCategories = categories.Where(category => category != null).ToList();
+            var validGoals = goals.Where(goal => goal != null).ToList();
+            var periodTransactions = transactions
+                .Where(transaction => transaction != null
+                    && transaction.CreatedAt >= periodStart
+                    && transaction.CreatedAt < periodEnd
+                    && transaction.Amount > 0)
+                .ToList();
+            var recommendations = new List<CounselingRecommendation>();
+
+            AnalyzeBudget(validCategories, validGoals, periodTransactions, recommendations);
+            AnalyzeGoals(validGoals, recommendations);
+            AnalyzeSpending(periodTransactions, periodStart, periodEnd, recommendations);
+
             return new CounselingAnalysis
             {
-                BudgetAdvice = AnalyzeBudget(categories),
-                SavingsAdvice = AnalyzeGoals(goals),
-                SpendingAdvice = AnalyzeSpending(transactions, periodStart, periodEnd)
+                Recommendations = recommendations
+                    .OrderBy(recommendation => recommendation.Priority)
+                    .ThenBy(recommendation => recommendation.Type)
+                    .ThenBy(recommendation => recommendation.Category, StringComparer.OrdinalIgnoreCase)
+                    .ToArray()
             };
         }
 
-        private static string AnalyzeBudget(IReadOnlyCollection<BudgetCategory> categories)
+        private static void AnalyzeBudget(
+            IReadOnlyCollection<BudgetCategory> categories,
+            IReadOnlyCollection<SavedGoal> goals,
+            IReadOnlyCollection<RecentTransaction> transactions,
+            ICollection<CounselingRecommendation> recommendations)
         {
-            var names = new[] { "Needs", "Wants", "Savings" };
-            var shares = new[] { 0.50m, 0.30m, 0.20m };
-            var knownCategories = names
-                .Select(name => categories.FirstOrDefault(category => string.Equals(category.Name, name, StringComparison.OrdinalIgnoreCase)))
-                .ToArray();
-            var balances = names
-                .Select((name, index) => knownCategories[index] == null
-                    ? $"{name}: unavailable (no category record)"
-                    : $"{name} ₱{knownCategories[index].Allocated:N2}")
-                .ToList();
-            var advice = new List<string>
+            string[] categoryNames = { "Needs", "Wants", "Savings" };
+            foreach (string name in categoryNames)
             {
-                "Available balances from budget_categories.allocated_amount: " + string.Join(", ", balances) + "."
-            };
-
-            var missing = names
-                .Where((name, index) => knownCategories[index] == null)
-                .ToList();
-            if (missing.Count > 0)
-            {
-                advice.Add("No 50/30/20 distribution comparison was generated because category data is incomplete.");
-                for (int i = 0; i < names.Length; i++)
+                BudgetCategory? category = categories.FirstOrDefault(candidate =>
+                    string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase));
+                if (category == null)
                 {
-                    if (knownCategories[i] != null && knownCategories[i].Allocated <= 0)
-                        advice.Add($"{names[i]} has no positive available balance (₱{knownCategories[i].Allocated:N2}). Review planned expenses and consider adding funds to this category if it fits your priorities.");
-                }
-                return string.Join(Environment.NewLine, advice);
-            }
-
-            decimal totalBalance = knownCategories.Sum(category => category.Allocated);
-
-            if (totalBalance <= 0)
-            {
-                advice.Add("There are no positive available funds across these categories. Check current balances before planning expenses. The 50/30/20 rule is a guide, not a required balance split.");
-                return string.Join(Environment.NewLine, advice);
-            }
-
-            advice.Add($"Combined category balance: ₱{totalBalance:N2}. The 50/30/20 comparison below is a budgeting reference; specific-category deposits and withdrawals can change the balance mix.");
-            advice.Add($"Current balance distribution: Needs {knownCategories[0].Allocated / totalBalance:P0}, Wants {knownCategories[1].Allocated / totalBalance:P0}, Savings {knownCategories[2].Allocated / totalBalance:P0}.");
-            for (int i = 0; i < names.Length; i++)
-            {
-                decimal balance = knownCategories[i].Allocated;
-                if (balance <= 0)
-                {
-                    advice.Add($"{names[i]} has no positive available balance (₱{balance:N2}). Review planned expenses and consider adding funds to this category if it fits your priorities.");
+                    AddRecommendation(recommendations, "Balance unavailable", $"No current {name} category balance is available to assess. Review the category record before relying on a balance recommendation.", name, CounselingRecommendationPriority.Informational, CounselingRecommendationType.BudgetStatus);
                     continue;
                 }
 
-                decimal actualShare = balance / totalBalance;
-                if (actualShare < shares[i])
+                decimal balance = category.Allocated;
+                decimal recentWithdrawals = transactions
+                    .Where(transaction => string.Equals(transaction.CategoryName, name, StringComparison.OrdinalIgnoreCase)
+                        && string.Equals(transaction.Type, "withdrawal", StringComparison.OrdinalIgnoreCase))
+                    .Sum(transaction => transaction.Amount);
+
+                if (balance <= 0)
                 {
-                    advice.Add($"{names[i]} is {actualShare:P0} of the current category balance, below the 50/30/20 guide's {shares[i]:P0} reference. Review upcoming expenses and category deposits; this comparison does not mean balances must match the guide.");
+                    CounselingRecommendationPriority priority = name switch
+                    {
+                        "Needs" => CounselingRecommendationPriority.Critical,
+                        "Wants" => CounselingRecommendationPriority.High,
+                        _ => CounselingRecommendationPriority.Informational
+                    };
+                    string message = name switch
+                    {
+                        "Needs" => $"Needs has {FormatPeso(balance)} available. Deposit funds into Needs before attempting essential withdrawals.",
+                        "Wants" => $"Wants has {FormatPeso(balance)} available. Postpone non-essential purchases until funds are available.",
+                        _ => $"Savings has {FormatPeso(balance)} available. Consider starting or continuing regular deposits when your budget allows."
+                    };
+                    AddRecommendation(recommendations, $"{name} balance needs attention", message, name, priority, CounselingRecommendationType.BudgetStatus);
+                    continue;
+                }
+
+                if (recentWithdrawals > 0 && balance <= recentWithdrawals && name == "Needs")
+                {
+                    AddRecommendation(recommendations, "Prioritize essential expenses", $"Needs has {FormatPeso(balance)} available, at or below the {FormatPeso(recentWithdrawals)} withdrawn from Needs in the last 14 days. Review upcoming essential expenses and prioritize them.", name, CounselingRecommendationPriority.High, CounselingRecommendationType.BudgetStatus);
+                }
+                else if (recentWithdrawals > 0 && balance <= recentWithdrawals && name == "Wants")
+                {
+                    AddRecommendation(recommendations, "Reduce discretionary spending", $"Wants has {FormatPeso(balance)} available, at or below the {FormatPeso(recentWithdrawals)} withdrawn from Wants in the last 14 days. Consider reducing or postponing non-essential purchases.", name, CounselingRecommendationPriority.Medium, CounselingRecommendationType.BudgetStatus);
+                }
+                else if (name == "Savings")
+                {
+                    SavedGoal? savingsGoal = goals.FirstOrDefault(goal =>
+                        goal.TargetAmount > 0
+                        && string.Equals(goal.CategoryName, name, StringComparison.OrdinalIgnoreCase)
+                        && goal.CurrentBalance < goal.TargetAmount);
+                    string message = savingsGoal == null
+                        ? $"Savings has {FormatPeso(balance)} available. Continue a regular savings habit that fits your budget."
+                        : $"Savings has {FormatPeso(balance)} available against the active goal target of {FormatPeso(savingsGoal.TargetAmount)}. Consider contributing gradually as your budget allows; goal funds are not reserved from this balance.";
+                    AddRecommendation(recommendations, "Maintain savings discipline", message, name, CounselingRecommendationPriority.Informational, CounselingRecommendationType.BudgetStatus);
+                }
+                else
+                {
+                    string guidance = name == "Needs"
+                        ? "Prioritize planned essential expenses and review the balance before withdrawing."
+                        : "Spend within the available balance and keep non-essential purchases aligned with your plans.";
+                    AddRecommendation(recommendations, $"{name} balance available", $"{name} has {FormatPeso(balance)} available. {guidance}", name, CounselingRecommendationPriority.Informational, CounselingRecommendationType.BudgetStatus);
                 }
             }
-
-            return string.Join(Environment.NewLine, advice);
         }
 
-        private static string AnalyzeGoals(IReadOnlyCollection<SavedGoal> goals)
+        private static void AnalyzeGoals(IReadOnlyCollection<SavedGoal> goals, ICollection<CounselingRecommendation> recommendations)
         {
-            if (goals.Count == 0)
-                return "No savings goals are currently recorded. Consider creating a realistic target in Goal Planning and reviewing it as your circumstances change.";
+            SavedGoal[] validGoals = goals.Where(goal => goal.TargetAmount > 0).ToArray();
+            if (validGoals.Length == 0)
+            {
+                string message = goals.Count == 0
+                    ? "No active savings goals are available. Consider creating a realistic goal in Goal Planning."
+                    : "No valid savings goal targets are available to assess. Review the saved target amounts.";
+                AddRecommendation(recommendations, "Review savings goals", message, "Savings", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SavingsGoal);
+                return;
+            }
 
-            var advice = new List<string>();
             foreach (SavedGoal goal in goals)
             {
                 if (goal.TargetAmount <= 0)
                     continue;
 
                 decimal currentProgress = Math.Max(0, goal.CurrentBalance);
-                decimal remaining = Math.Max(0, goal.TargetAmount - currentProgress);
-                decimal percentage = Math.Min(100, currentProgress / goal.TargetAmount * 100);
+                decimal remaining = goal.RemainingAmount;
+                decimal percentage = goal.ProgressPercentage;
 
-                if (remaining == 0)
+                if (goal.IsComplete)
                 {
-                    advice.Add($"{goal.CategoryName} goal status: completed at ₱{currentProgress:N2} of ₱{goal.TargetAmount:N2}. Congratulations; consider setting another realistic goal.");
+                    AddRecommendation(recommendations, $"{goal.CategoryName} goal completed", $"Congratulations. The current {goal.CategoryName} balance is {FormatPeso(currentProgress)} against the {FormatPeso(goal.TargetAmount)} target. Consider setting another realistic goal. Goal funds are not reserved separately.", goal.CategoryName, CounselingRecommendationPriority.Informational, CounselingRecommendationType.SavingsGoal);
                     continue;
                 }
 
-                bool overdue = goal.TargetDate.Date < DateTime.Today;
-                string status = overdue ? "overdue" : "in progress";
-                string timing = overdue ? " The target date has passed; consider reviewing the goal timeline." : string.Empty;
-                advice.Add($"{goal.CategoryName} goal status: {status}; {percentage:F1}% progress (₱{currentProgress:N2} of ₱{goal.TargetAmount:N2}); ₱{remaining:N2} remains. Continue regular deposits to this category.{timing} Progress uses the current category balance; goal funds are not reserved or deducted separately.");
+                bool overdue = goal.IsOverdue(DateTime.Today);
+                CounselingRecommendationPriority priority = overdue
+                    ? CounselingRecommendationPriority.High
+                    : CounselingRecommendationPriority.Informational;
+                string message = overdue
+                    ? $"This goal is overdue and incomplete: {percentage:F1}% progress ({FormatPeso(currentProgress)} of {FormatPeso(goal.TargetAmount)}); {FormatPeso(remaining)} remains. Review the target date or contribution plan. Progress uses the current category balance; goal funds are not reserved separately."
+                    : currentProgress <= 0
+                        ? $"This goal is at 0% progress ({FormatPeso(currentProgress)} of {FormatPeso(goal.TargetAmount)}); {FormatPeso(remaining)} remains. Consider realistic incremental contributions that fit your budget; no fixed contribution amount is assumed. The goal does not reserve funds separately."
+                        : $"This goal is in progress at {percentage:F1}% ({FormatPeso(currentProgress)} of {FormatPeso(goal.TargetAmount)}); {FormatPeso(remaining)} remains. Continue contributing consistently at a pace that fits your budget. Progress uses the current category balance; goal funds are not reserved separately.";
+                AddRecommendation(recommendations, overdue ? $"{goal.CategoryName} goal is overdue" : $"{goal.CategoryName} goal in progress", message, goal.CategoryName, priority, CounselingRecommendationType.SavingsGoal);
             }
-
-            return advice.Count == 0
-                ? "No valid savings goal targets are available for analysis."
-                : string.Join(Environment.NewLine, advice);
         }
 
-        private static string AnalyzeSpending(IReadOnlyCollection<RecentTransaction> transactions, DateTime periodStart, DateTime periodEnd)
+        private static void AnalyzeSpending(
+            IReadOnlyCollection<RecentTransaction> transactions,
+            DateTime periodStart,
+            DateTime periodEnd,
+            ICollection<CounselingRecommendation> recommendations)
         {
-            var deposits = transactions.Where(transaction => string.Equals(transaction.Type, "deposit", StringComparison.OrdinalIgnoreCase)).ToList();
-            var withdrawals = transactions.Where(transaction => string.Equals(transaction.Type, "withdrawal", StringComparison.OrdinalIgnoreCase)).ToList();
-            string period = $"{periodStart:MMM d}–{periodEnd.AddDays(-1):MMM d}";
-
-            if (transactions.Count == 0)
-                return $"No deposits or withdrawals were recorded from {periodStart:MMM d} through {periodEnd.AddDays(-1):MMM d}. There is not enough recent transaction history to assess spending patterns.";
-
-            var advice = new List<string>
+            RecentTransaction[] periodTransactions = transactions
+                .Where(transaction => transaction.CreatedAt >= periodStart && transaction.CreatedAt < periodEnd)
+                .ToArray();
+            if (periodTransactions.Length == 0)
             {
-                $"From {period}: deposits total ₱{deposits.Sum(transaction => transaction.Amount):N2} ({deposits.Count}), and withdrawals total ₱{withdrawals.Sum(transaction => transaction.Amount):N2} ({withdrawals.Count})."
-            };
+                AddRecommendation(recommendations, "Recent transaction history unavailable", $"No deposits or withdrawals were recorded from {periodStart:MMM d} through {periodEnd.AddDays(-1):MMM d}. There is not enough recent transaction history to assess spending patterns.", "Transactions", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SpendingPattern);
+                return;
+            }
 
-            var withdrawalCategories = withdrawals
-                .GroupBy(transaction => transaction.CategoryName)
-                .Select(group => new { Category = group.Key, Amount = group.Sum(transaction => transaction.Amount) })
+            RecentTransaction[] deposits = periodTransactions
+                .Where(transaction => string.Equals(transaction.Type, "deposit", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            RecentTransaction[] withdrawals = periodTransactions
+                .Where(transaction => string.Equals(transaction.Type, "withdrawal", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
+            AddRecommendation(
+                recommendations,
+                "14-day transaction summary",
+                $"From {periodStart:MMM d} through {periodEnd.AddDays(-1):MMM d}: deposits totaled {FormatPeso(deposits.Sum(transaction => transaction.Amount))} across {deposits.Length} transactions; withdrawals totaled {FormatPeso(withdrawals.Sum(transaction => transaction.Amount))} across {withdrawals.Length} transactions.",
+                "Transactions",
+                CounselingRecommendationPriority.Informational,
+                CounselingRecommendationType.SpendingPattern);
+
+            if (withdrawals.Length == 0)
+            {
+                AddRecommendation(recommendations, "No recent withdrawals", "No withdrawals were recorded in this period, so there is no withdrawal pattern to compare.", "Transactions", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SpendingPattern);
+                return;
+            }
+
+            var categoryTotals = withdrawals
+                .GroupBy(transaction => string.IsNullOrWhiteSpace(transaction.CategoryName) ? "Uncategorized" : transaction.CategoryName.Trim(), StringComparer.OrdinalIgnoreCase)
+                .Select(group => new
+                {
+                    Category = group.Key,
+                    Amount = group.Sum(transaction => transaction.Amount),
+                    Count = group.Count()
+                })
                 .OrderByDescending(group => group.Amount)
-                .ToList();
-            if (withdrawalCategories.Count > 0)
-                advice.Add("Withdrawal totals by category: " + string.Join("; ", withdrawalCategories.Select(category => $"{category.Category} ₱{category.Amount:N2}")) + ".");
+                .ToArray();
+            string categorySummary = string.Join("; ", categoryTotals.Select(group => $"{group.Category}: {FormatPeso(group.Amount)} ({group.Count})"));
+            string leadingCategoryNote = categoryTotals.Length > 1
+                ? $" {categoryTotals[0].Category} had the highest recorded withdrawal total; this comparison alone does not establish overspending."
+                : string.Empty;
+            AddRecommendation(recommendations, "Withdrawals by category", $"Category totals and transaction counts: {categorySummary}.{leadingCategoryNote}", "Transactions", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SpendingPattern);
 
-            if (withdrawals.Count < 3)
+            var repeated = categoryTotals.Where(group => group.Count >= 2).ToArray();
+            if (repeated.Length > 0)
             {
-                advice.Add("Recent withdrawal history is limited (fewer than three records), so no spending-pattern or high-withdrawal category conclusion was generated.");
-                return string.Join(Environment.NewLine, advice);
+                string repeatedSummary = string.Join("; ", repeated.Select(group => $"{group.Category}: {group.Count} withdrawals totaling {FormatPeso(group.Amount)}"));
+                AddRecommendation(recommendations, "Repeated withdrawals observed", $"Repeated withdrawals occurred in the same category during this 14-day period: {repeatedSummary}. This is an observation of recorded activity, not a judgment that the spending is excessive.", "Transactions", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SpendingPattern);
             }
 
-            decimal withdrawalTotal = withdrawals.Sum(transaction => transaction.Amount);
-            var highWithdrawalCategories = withdrawalCategories
-                .Where(group => withdrawalTotal > 0 && group.Amount / withdrawalTotal >= 0.40m)
-                .ToList();
-
-            if (highWithdrawalCategories.Count == 0)
+            if (periodEnd - periodStart >= TimeSpan.FromDays(14))
             {
-                advice.Add("No category accounts for 40% or more of recent withdrawals; no concentrated high-withdrawal category was identified.");
+                DateTime split = periodStart.AddDays(7);
+                RecentTransaction[] earlierWithdrawals = withdrawals.Where(transaction => transaction.CreatedAt < split).ToArray();
+                RecentTransaction[] laterWithdrawals = withdrawals.Where(transaction => transaction.CreatedAt >= split).ToArray();
+                if (earlierWithdrawals.Length > 0 && laterWithdrawals.Length > 0)
+                {
+                    decimal earlierTotal = earlierWithdrawals.Sum(transaction => transaction.Amount);
+                    decimal laterTotal = laterWithdrawals.Sum(transaction => transaction.Amount);
+                    string change = laterTotal > earlierTotal ? "increased" : laterTotal < earlierTotal ? "decreased" : "was unchanged";
+                    AddRecommendation(recommendations, "Recent withdrawal activity comparison", $"Withdrawals {change} between the first and second seven-day periods: {FormatPeso(earlierTotal)} ({earlierWithdrawals.Length}) and {FormatPeso(laterTotal)} ({laterWithdrawals.Length}), respectively. This compares recorded amounts only.", "Transactions", CounselingRecommendationPriority.Informational, CounselingRecommendationType.SpendingPattern);
+                }
             }
-            else
-            {
-                foreach (var category in highWithdrawalCategories)
-                    advice.Add($"{category.Category} accounts for {category.Amount / withdrawalTotal:P0} of recent withdrawals (₱{category.Amount:N2}). Review these transactions against your plans before making additional purchases.");
-            }
+        }
 
-            return string.Join(Environment.NewLine, advice);
+        private static void AddRecommendation(
+            ICollection<CounselingRecommendation> recommendations,
+            string title,
+            string message,
+            string category,
+            CounselingRecommendationPriority priority,
+            CounselingRecommendationType type)
+        {
+            recommendations.Add(new CounselingRecommendation
+            {
+                Title = title,
+                Message = message,
+                Category = category,
+                Priority = priority,
+                Type = type
+            });
+        }
+
+        private static string FormatPeso(decimal amount)
+        {
+            return $"₱{amount.ToString("#,##0.00", CultureInfo.InvariantCulture)}";
         }
     }
 }
