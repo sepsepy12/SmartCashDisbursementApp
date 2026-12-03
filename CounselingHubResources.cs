@@ -379,9 +379,9 @@ namespace SmartCashDisbursementApp
 
         private void BuildContactContent()
         {
-            AddContentCard("▣", "Institution or school", "Institution or school information is not configured in this application.", Color.FromArgb(7, 57, 113));
-            AddContentCard("✉", "Email addresses", "No official email address is configured in this application.", Color.FromArgb(7, 57, 113));
-            AddContentCard("☎", "Contact numbers", "No official contact number is configured in this application.", Color.FromArgb(7, 57, 113));
+            AddContentCard("▣", "Institution or school", "Pamantasan ng Lungsod ng Muntinlupa", Color.FromArgb(7, 57, 113));
+            AddContentCard("✉", "Email addresses", "inesraymon_bsit@plmun.edu.ph, mangaojosephjhon_bsit@plmun.edu.ph, delatorreandrew_bsit@plmun.edu.ph", Color.FromArgb(7, 57, 113));
+            AddContentCard("☎", "Contact numbers", " Mobile: 09910153884", Color.FromArgb(7, 57, 113));
             AddContentCard("ⓘ", "Available assistance", "Financial guidance can help you understand your options and make a plan when managing money feels difficult. You can seek guidance if you are having trouble managing your budget, controlling expenses, or reaching savings goals. Discussing your situation can help identify practical next steps.", Color.FromArgb(34, 139, 94));
 
             var supportCard = AddContentCard("ⓘ", "Support information", "No official contact details are configured in this application. Do not rely on unverified contact information.", Color.FromArgb(230, 126, 34));
