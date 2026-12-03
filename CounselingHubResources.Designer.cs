@@ -86,7 +86,7 @@ namespace SmartCashDisbursementApp
             selectionTitleLabel.Font = new Font("Segoe UI", 15F, FontStyle.Bold);
             selectionTitleLabel.ForeColor = Color.FromArgb(13, 49, 108);
             selectionTitleLabel.Height = 42;
-            selectionTitleLabel.Text = "COUNSELING HUB & RESOURCES";
+            selectionTitleLabel.Text = "COUNSELING HUB AND RESOURCES";
             selectionTitleLabel.TextAlign = ContentAlignment.MiddleCenter;
             selectionSubtitleLabel.Dock = DockStyle.Top;
             selectionSubtitleLabel.Font = new Font("Segoe UI", 11F);
@@ -198,7 +198,7 @@ namespace SmartCashDisbursementApp
             ClientSize = new Size(1100, 700);
             Name = "CounselingHub_Resources";
             StartPosition = FormStartPosition.Manual;
-            Text = "Counseling Hub & Resources";
+            Text = "COUNSELING HUB AND RESOURCES";
             WindowState = FormWindowState.Normal;
             KeyPreview = true;
             Shown += CounselingHub_Resources_Shown;
