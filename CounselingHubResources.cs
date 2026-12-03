@@ -11,6 +11,7 @@ namespace SmartCashDisbursementApp
         private readonly BudgetRepository budgetRepository = new BudgetRepository();
         private CounselingAnalysis? counselingAnalysis;
         private bool counselingAnalysisLoaded;
+        private bool financialRecordsAvailable;
         private string analysisErrorMessage = "Personalized financial recommendations are still loading.";
         private char? selectedOption;
 
@@ -156,13 +157,12 @@ namespace SmartCashDisbursementApp
             {
                 contentTextBox.AppendText("\r\n\r\nPERSONALIZED DSS RECOMMENDATIONS\r\n");
                 contentTextBox.AppendText(counselingAnalysisLoaded
-                    ? option switch
-                    {
-                        'A' => BuildRecommendationText(CounselingRecommendationType.BudgetStatus),
-                        'B' => BuildRecommendationText(CounselingRecommendationType.SavingsGoal),
-                        _ => BuildRecommendationText(CounselingRecommendationType.SpendingPattern)
-                    }
+                    ? !financialRecordsAvailable
+                        ? "No financial records are available yet. Make a deposit to see personalized recommendations based on your financial activity."
+                        : string.Empty
                     : analysisErrorMessage);
+                if (counselingAnalysisLoaded && financialRecordsAvailable)
+                    AppendRecommendations(option);
             }
             selectionView.Visible = false;
             contentView.Visible = true;
@@ -171,16 +171,54 @@ namespace SmartCashDisbursementApp
             contentBackButton.Visible = true;
         }
 
-        private string BuildRecommendationText(CounselingRecommendationType type)
+        private void AppendRecommendations(char option)
         {
             var recommendations = counselingAnalysis!.Recommendations
-                .Where(recommendation => recommendation.Type == type)
+                .Where(recommendation => option switch
+                {
+                    'A' => recommendation.Type == CounselingRecommendationType.BudgetStatus
+                        && !string.Equals(recommendation.Category, "Savings", StringComparison.OrdinalIgnoreCase),
+                    'B' => recommendation.Type == CounselingRecommendationType.SavingsGoal
+                        || (recommendation.Type == CounselingRecommendationType.BudgetStatus
+                            && string.Equals(recommendation.Category, "Savings", StringComparison.OrdinalIgnoreCase)),
+                    _ => recommendation.Type == CounselingRecommendationType.SpendingPattern
+                })
                 .ToArray();
-            return recommendations.Length == 0
-                ? "No recommendations are available for this topic."
-                : string.Join(
-                    Environment.NewLine + Environment.NewLine,
-                    recommendations.Select(recommendation => $"[{recommendation.Priority}] {recommendation.Title}{Environment.NewLine}{recommendation.Message}"));
+            if (recommendations.Length == 0)
+            {
+                contentTextBox.AppendText("No recommendations currently require attention in this topic. Continue the habits described above and check back after your financial activity changes.");
+                return;
+            }
+
+            foreach (CounselingRecommendation recommendation in recommendations)
+            {
+                contentTextBox.AppendText(Environment.NewLine);
+                AppendPriorityLabel(recommendation.Priority);
+                contentTextBox.AppendText($" {recommendation.Title}{Environment.NewLine}");
+                contentTextBox.AppendText($"Topic: {recommendation.Category}{Environment.NewLine}{recommendation.Message}{Environment.NewLine}");
+            }
+        }
+
+        private void AppendPriorityLabel(CounselingRecommendationPriority priority)
+        {
+            (Color foreground, Color background) = priority switch
+            {
+                CounselingRecommendationPriority.Critical => (Color.FromArgb(153, 27, 27), Color.FromArgb(254, 226, 226)),
+                CounselingRecommendationPriority.High => (Color.FromArgb(154, 52, 18), Color.FromArgb(255, 237, 213)),
+                CounselingRecommendationPriority.Medium => (Color.FromArgb(120, 83, 0), Color.FromArgb(254, 249, 195)),
+                _ => (Color.FromArgb(49, 80, 107), Color.FromArgb(226, 236, 245))
+            };
+            string label = $"{priority.ToString().ToUpperInvariant()} PRIORITY";
+            int labelStart = contentTextBox.TextLength;
+            contentTextBox.AppendText(label);
+            contentTextBox.Select(labelStart, label.Length);
+            contentTextBox.SelectionColor = foreground;
+            contentTextBox.SelectionBackColor = background;
+            contentTextBox.SelectionStart = contentTextBox.TextLength;
+            contentTextBox.SelectionLength = 0;
+            contentTextBox.SelectionColor = contentTextBox.ForeColor;
+            contentTextBox.SelectionBackColor = contentTextBox.BackColor;
+            contentTextBox.AppendText(Environment.NewLine);
         }
 
         private string BuildSavingAdvice()
@@ -261,24 +299,31 @@ namespace SmartCashDisbursementApp
             DateTime periodEnd = DateTime.Today.AddDays(1);
             try
             {
-                CounselingAnalysis analysis = await Task.Run(() =>
+                var analysis = await Task.Run(() =>
                 {
                     var categories = budgetRepository.GetCategoriesForUser(userId);
                     var goals = budgetRepository.GetGoalsForUser(userId);
                     var transactions = budgetRepository.GetTransactionsForPeriod(userId, periodStart, periodEnd);
-                    return new DecisionSupportSystem().AnalyzeCounselingData(categories, goals, transactions, periodStart, periodEnd);
+                    bool hasFinancialRecords = categories.Count > 0 || goals.Count > 0 || transactions.Count > 0;
+                    return (hasFinancialRecords, analysis: hasFinancialRecords
+                        ? new DecisionSupportSystem().AnalyzeCounselingData(categories, goals, transactions, periodStart, periodEnd)
+                        : new CounselingAnalysis());
                 });
 
                 if (IsDisposed || Disposing) return;
-                counselingAnalysis = analysis;
+                counselingAnalysis = analysis.analysis;
+                financialRecordsAvailable = analysis.hasFinancialRecords;
                 counselingAnalysisLoaded = true;
-                selectionSubtitleLabel.Text = "Your personalized recommendations are ready. Choose a topic to review them.";
+                selectionSubtitleLabel.Text = financialRecordsAvailable
+                    ? "Your personalized recommendations are ready. Choose a topic to review them."
+                    : "No financial records are available yet. Make a deposit to receive personalized recommendations.";
             }
             catch (Exception)
             {
                 if (IsDisposed || Disposing) return;
                 counselingAnalysis = null;
                 counselingAnalysisLoaded = false;
+                financialRecordsAvailable = false;
                 analysisErrorMessage = "Personalized recommendations could not be loaded. Please check the database connection and reopen the Counseling Hub.";
                 selectionSubtitleLabel.Text = analysisErrorMessage;
             }
