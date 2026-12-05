@@ -352,7 +352,7 @@
             // clockTimer
             //
             clockTimer.Interval = 1000;
-            clockTimer.Tick += (sender, e) => UpdateDateTime();
+            clockTimer.Tick += clockTimer_Tick;
             //
             // DashboardForm
             // 

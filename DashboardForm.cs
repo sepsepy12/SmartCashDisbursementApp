@@ -107,5 +107,10 @@ namespace SmartCashDisbursementApp
         {
             lblDateTime.Text = DateTime.Now.ToString("MMM dd, yyyy | hh:mm tt");
         }
+
+        private void clockTimer_Tick(object sender, EventArgs e)
+        {
+            UpdateDateTime();
+        }
     }
 }
