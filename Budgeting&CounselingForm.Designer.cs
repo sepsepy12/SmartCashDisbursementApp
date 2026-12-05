@@ -162,37 +162,6 @@ namespace SmartCashDisbursementApp
 			pnlOptionA.TabIndex = 0;
 			pnlOptionA.Click += button1_Click;
 			// 
-			// 
-			// pnlOptionB
-			// 
-			pnlOptionB.BackColor = Color.White;
-			pnlOptionB.BorderStyle = BorderStyle.FixedSingle;
-			pnlOptionB.Controls.Add(lblBIndex);
-			pnlOptionB.Controls.Add(lblBTitle);
-			pnlOptionB.Controls.Add(lblBDesc);
-			pnlOptionB.Cursor = Cursors.Hand;
-			pnlOptionB.Location = new Point(250, 0);
-			pnlOptionB.Name = "pnlOptionB";
-			pnlOptionB.Size = new Size(220, 220);
-			pnlOptionB.TabIndex = 1;
-			pnlOptionB.Click += button2_Click;
-			// 
-			// 
-			// pnlOptionC
-			// 
-			pnlOptionC.BackColor = Color.White;
-			pnlOptionC.BorderStyle = BorderStyle.FixedSingle;
-			pnlOptionC.Controls.Add(lblCIndex);
-			pnlOptionC.Controls.Add(lblCTitle);
-			pnlOptionC.Controls.Add(lblCDesc);
-			pnlOptionC.Cursor = Cursors.Hand;
-			pnlOptionC.Location = new Point(500, 0);
-			pnlOptionC.Name = "pnlOptionC";
-			pnlOptionC.Size = new Size(220, 220);
-			pnlOptionC.TabIndex = 2;
-			pnlOptionC.Click += button3_Click;
-			// 
-			// 
 			// lblAIndex
 			// 
 			lblAIndex.BackColor = Color.FromArgb(8, 80, 145);
@@ -224,9 +193,23 @@ namespace SmartCashDisbursementApp
 			lblADesc.Name = "lblADesc";
 			lblADesc.Size = new Size(180, 40);
 			lblADesc.TabIndex = 0;
-			lblADesc.Text = "(SET & TRACK CUSTOM SAVINGS TARGETS)";
+			lblADesc.Text = "(SET AND TRACK CUSTOM SAVINGS TARGETS)";
 			lblADesc.TextAlign = ContentAlignment.MiddleLeft;
 			lblADesc.Click += button1_Click;
+			// 
+			// pnlOptionB
+			// 
+			pnlOptionB.BackColor = Color.White;
+			pnlOptionB.BorderStyle = BorderStyle.FixedSingle;
+			pnlOptionB.Controls.Add(lblBIndex);
+			pnlOptionB.Controls.Add(lblBTitle);
+			pnlOptionB.Controls.Add(lblBDesc);
+			pnlOptionB.Cursor = Cursors.Hand;
+			pnlOptionB.Location = new Point(250, 0);
+			pnlOptionB.Name = "pnlOptionB";
+			pnlOptionB.Size = new Size(220, 220);
+			pnlOptionB.TabIndex = 1;
+			pnlOptionB.Click += button2_Click;
 			// 
 			// lblBIndex
 			// 
@@ -262,6 +245,20 @@ namespace SmartCashDisbursementApp
 			lblBDesc.Text = "(ANALYZE YOUR PAST SPENDING DATA)";
 			lblBDesc.TextAlign = ContentAlignment.MiddleLeft;
 			lblBDesc.Click += button2_Click;
+			// 
+			// pnlOptionC
+			// 
+			pnlOptionC.BackColor = Color.White;
+			pnlOptionC.BorderStyle = BorderStyle.FixedSingle;
+			pnlOptionC.Controls.Add(lblCIndex);
+			pnlOptionC.Controls.Add(lblCTitle);
+			pnlOptionC.Controls.Add(lblCDesc);
+			pnlOptionC.Cursor = Cursors.Hand;
+			pnlOptionC.Location = new Point(500, 0);
+			pnlOptionC.Name = "pnlOptionC";
+			pnlOptionC.Size = new Size(220, 220);
+			pnlOptionC.TabIndex = 2;
+			pnlOptionC.Click += button3_Click;
 			// 
 			// lblCIndex
 			// 
@@ -408,11 +405,8 @@ namespace SmartCashDisbursementApp
 			pnlContent.PerformLayout();
 			pnlMain.ResumeLayout(false);
 			pnlOptionA.ResumeLayout(false);
-			pnlOptionA.PerformLayout();
 			pnlOptionB.ResumeLayout(false);
-			pnlOptionB.PerformLayout();
 			pnlOptionC.ResumeLayout(false);
-			pnlOptionC.PerformLayout();
 			pnlFooter.ResumeLayout(false);
 			securityFooter.ResumeLayout(false);
 			securityFooter.PerformLayout();
