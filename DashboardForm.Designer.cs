@@ -112,7 +112,7 @@
             // lblTitle
             // 
             lblTitle.AutoSize = true;
-            lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+            lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
             lblTitle.Location = new Point(340, 112);
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(149, 30);
@@ -122,7 +122,7 @@
             // lblSubtitle
             // 
             lblSubtitle.AutoSize = true;
-            lblSubtitle.Font = new Font("Segoe UI", 10F);
+            lblSubtitle.Font = new Font("Segoe UI", 15F);
             lblSubtitle.Location = new Point(260, 151);
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(274, 19);
@@ -170,9 +170,9 @@
             // pbA
             // 
             pbA.BackColor = Color.Transparent;
-            pbA.Location = new Point(20, 20);
+            pbA.Location = new Point(70, 16);
             pbA.Name = "pbA";
-            pbA.Size = new Size(64, 64);
+            pbA.Size = new Size(80, 80);
             pbA.SizeMode = PictureBoxSizeMode.Zoom;
             pbA.TabIndex = 0;
             pbA.TabStop = false;
@@ -180,11 +180,12 @@
             // 
             // lblAIndex
             // 
-            lblAIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-            lblAIndex.ForeColor = Color.FromArgb(8, 80, 145);
-            lblAIndex.Location = new Point(20, 100);
+            lblAIndex.BackColor = Color.FromArgb(8, 80, 145);
+            lblAIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+            lblAIndex.ForeColor = Color.White;
+            lblAIndex.Location = new Point(12, 110);
             lblAIndex.Name = "lblAIndex";
-            lblAIndex.Size = new Size(40, 40);
+            lblAIndex.Size = new Size(56, 56);
             lblAIndex.TabIndex = 1;
             lblAIndex.Text = "A";
             lblAIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -192,20 +193,21 @@
             // 
             // lblAName
             // 
-            lblAName.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblAName.Location = new Point(80, 85);
+            lblAName.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+            lblAName.Location = new Point(76, 108);
             lblAName.Name = "lblAName";
-            lblAName.Size = new Size(120, 50);
+            lblAName.Size = new Size(132, 60);
             lblAName.TabIndex = 2;
             lblAName.Text = "CASH\r\nDEPOSIT";
+            lblAName.TextAlign = ContentAlignment.MiddleLeft;
             lblAName.Click += btnCashDeposit_Click;
             // 
             // lblCashDepositAssistance
             // 
             lblCashDepositAssistance.Font = new Font("Segoe UI", 8.5F, FontStyle.Italic);
-            lblCashDepositAssistance.Location = new Point(60, 137);
+            lblCashDepositAssistance.Location = new Point(20, 170);
             lblCashDepositAssistance.Name = "lblCashDepositAssistance";
-            lblCashDepositAssistance.Size = new Size(160, 20);
+            lblCashDepositAssistance.Size = new Size(180, 18);
             lblCashDepositAssistance.TabIndex = 3;
             lblCashDepositAssistance.Text = "(Ask for Assistance)";
             lblCashDepositAssistance.TextAlign = ContentAlignment.MiddleCenter;
@@ -226,9 +228,9 @@
             // 
             // pbB
             // 
-            pbB.Location = new Point(20, 20);
+            pbB.Location = new Point(70, 16);
             pbB.Name = "pbB";
-            pbB.Size = new Size(64, 64);
+            pbB.Size = new Size(80, 80);
             pbB.SizeMode = PictureBoxSizeMode.Zoom;
             pbB.TabIndex = 0;
             pbB.TabStop = false;
@@ -236,11 +238,12 @@
             // 
             // lblBIndex
             // 
-            lblBIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-            lblBIndex.ForeColor = Color.FromArgb(8, 80, 145);
-            lblBIndex.Location = new Point(20, 100);
+            lblBIndex.BackColor = Color.FromArgb(8, 80, 145);
+            lblBIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+            lblBIndex.ForeColor = Color.White;
+            lblBIndex.Location = new Point(12, 110);
             lblBIndex.Name = "lblBIndex";
-            lblBIndex.Size = new Size(40, 40);
+            lblBIndex.Size = new Size(56, 56);
             lblBIndex.TabIndex = 1;
             lblBIndex.Text = "B";
             lblBIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -248,12 +251,13 @@
             // 
             // lblBName
             // 
-            lblBName.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblBName.Location = new Point(80, 85);
+            lblBName.Font = new Font("Segoe UI", 19F, FontStyle.Bold);
+            lblBName.Location = new Point(76, 108);
             lblBName.Name = "lblBName";
-            lblBName.Size = new Size(140, 50);
+            lblBName.Size = new Size(132, 60);
             lblBName.TabIndex = 2;
             lblBName.Text = "CASH\r\nWITHDRAWAL";
+            lblBName.TextAlign = ContentAlignment.MiddleLeft;
             lblBName.Click += btnCashWithdrawal_Click;
             // 
             // pnlBudgeting
@@ -272,9 +276,9 @@
             // 
             // pbC
             // 
-            pbC.Location = new Point(20, 20);
+            pbC.Location = new Point(70, 16);
             pbC.Name = "pbC";
-            pbC.Size = new Size(64, 64);
+            pbC.Size = new Size(80, 80);
             pbC.SizeMode = PictureBoxSizeMode.Zoom;
             pbC.TabIndex = 0;
             pbC.TabStop = false;
@@ -282,11 +286,12 @@
             // 
             // lblCIndex
             // 
-            lblCIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-            lblCIndex.ForeColor = Color.FromArgb(8, 80, 145);
-            lblCIndex.Location = new Point(20, 100);
+            lblCIndex.BackColor = Color.FromArgb(8, 80, 145);
+            lblCIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+            lblCIndex.ForeColor = Color.White;
+            lblCIndex.Location = new Point(12, 110);
             lblCIndex.Name = "lblCIndex";
-            lblCIndex.Size = new Size(40, 40);
+            lblCIndex.Size = new Size(56, 56);
             lblCIndex.TabIndex = 1;
             lblCIndex.Text = "C";
             lblCIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -294,12 +299,13 @@
             // 
             // lblCName
             // 
-            lblCName.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblCName.Location = new Point(80, 75);
+            lblCName.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            lblCName.Location = new Point(76, 102);
             lblCName.Name = "lblCName";
-            lblCName.Size = new Size(130, 80);
+            lblCName.Size = new Size(132, 70);
             lblCName.TabIndex = 2;
             lblCName.Text = "BUDGETING/\r\nCOUNSELING";
+            lblCName.TextAlign = ContentAlignment.MiddleLeft;
             lblCName.Click += btnBudgetingCounseling_Click;
             // 
             // pnlFooter

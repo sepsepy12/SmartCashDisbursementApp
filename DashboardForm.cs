@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
@@ -19,6 +20,7 @@ namespace SmartCashDisbursementApp
             lblSubtitle.Text = "MAIN MENU - PLEASE SELECT AN OPTION";
             lblWelcome.Text = $"Welcome, {fullName}";
             Resize += DashboardForm_Resize;
+            Shown += DashboardForm_Shown;
             ApplyResponsiveLayout();
             UpdateDateTime();
             clockTimer.Start();
@@ -81,21 +83,94 @@ namespace SmartCashDisbursementApp
             ApplyResponsiveLayout();
         }
 
+        private void DashboardForm_Shown(object sender, EventArgs e)
+        {
+            ApplyResponsiveLayout();
+        }
+
         private void ApplyResponsiveLayout()
         {
             if (pnlMain == null || lblTitle == null || lblSubtitle == null || lblWelcome == null || pnlHeader == null || pnlFooter == null)
                 return;
 
-            pnlMain.Left = Math.Max(24, (ClientSize.Width - pnlMain.Width) / 2);
+            int horizontalMargin = Math.Clamp(ClientSize.Width / 22, 24, 96);
+            int spacing = Math.Clamp(ClientSize.Width / 32, 20, 48);
+            int cardWidth = Math.Min(520, (ClientSize.Width - (horizontalMargin * 2) - (spacing * 2)) / 3);
+            if (cardWidth <= 0)
+                return;
+
+            int contentTop = pnlHeader.Bottom;
+            int contentBottom = pnlFooter.Top;
+            int contentHeight = Math.Max(0, contentBottom - contentTop);
+            int cardHeight = Math.Min(360, Math.Max(220, contentHeight / 2));
+            int groupWidth = (cardWidth * 3) + (spacing * 2);
+
+            pnlMain.Size = new Size(groupWidth, cardHeight);
+            pnlMain.Left = Math.Max(0, (ClientSize.Width - groupWidth) / 2);
             lblTitle.Left = Math.Max(24, (ClientSize.Width - lblTitle.Width) / 2);
             lblSubtitle.Left = Math.Max(24, (ClientSize.Width - lblSubtitle.Width) / 2);
             lblWelcome.Left = Math.Max(24, (ClientSize.Width - lblWelcome.Width) / 2);
 
-            int contentTop = pnlHeader.Bottom + 28;
-            lblTitle.Top = contentTop;
-            lblSubtitle.Top = lblTitle.Bottom + 8;
+            lblTitle.Top = contentTop + 14;
+            lblSubtitle.Top = lblTitle.Bottom + 6;
             lblWelcome.Top = lblSubtitle.Bottom + 4;
-            pnlMain.Top = lblWelcome.Bottom + 18;
+            pnlMain.Top = contentTop + Math.Max(0, (contentHeight - cardHeight) / 2);
+
+            LayoutCard(pnlCashDeposit, pbA, lblAIndex, lblAName, 0, cardWidth, cardHeight, spacing, 22F);
+            LayoutCard(pnlCashWithdrawal, pbB, lblBIndex, lblBName, cardWidth + spacing, cardWidth, cardHeight, spacing, 22F);
+            LayoutCard(pnlBudgeting, pbC, lblCIndex, lblCName, (cardWidth + spacing) * 2, cardWidth, cardHeight, spacing, 20F);
+
+            int assistanceHeight = Math.Max(20, (int)(cardHeight * 0.07));
+            int cardPadding = Math.Max(14, cardWidth / 22);
+            lblCashDepositAssistance.Location = new Point(cardPadding, cardHeight - cardPadding - assistanceHeight);
+            lblCashDepositAssistance.Size = new Size(cardWidth - (cardPadding * 2), assistanceHeight);
+        }
+
+        private void LayoutCard(Panel card, PictureBox icon, Label badge, Label name, int left, int width, int height, int spacing, float fontSize)
+        {
+            card.Location = new Point(left, 0);
+            card.Size = new Size(width, height);
+
+            int padding = Math.Max(14, width / 22);
+            int iconSize = Math.Min(128, Math.Min((int)(width * 0.3), (int)(height * 0.36)));
+            icon.Size = new Size(iconSize, iconSize);
+            icon.Location = new Point((width - iconSize) / 2, padding);
+
+            int badgeSize = Math.Min(96, Math.Min((int)(width * 0.22), (int)(height * 0.28)));
+            int rowHeight = Math.Max(badgeSize, (int)Math.Ceiling(fontSize * 2.4));
+            int assistanceHeight = Math.Max(20, (int)(height * 0.07));
+            int rowTop = height - padding - rowHeight - assistanceHeight - spacing / 2;
+            int textGap = Math.Max(12, padding / 2);
+            float badgeFontSize = Math.Clamp(badgeSize * 0.28F, 22F, 28F);
+            bool badgeDimensionsChanged = badge.Width != badgeSize || badge.Height != badgeSize;
+
+            badge.Location = new Point(padding, rowTop + (rowHeight - badgeSize) / 2);
+            badge.Size = new Size(badgeSize, badgeSize);
+            SetFontSize(badge, badgeFontSize);
+            if (badgeDimensionsChanged)
+            {
+                badge.Region?.Dispose();
+                using (var badgePath = new GraphicsPath())
+                {
+                    badgePath.AddEllipse(0, 0, badgeSize, badgeSize);
+                    badge.Region = new Region(badgePath);
+                }
+            }
+
+            int nameLeft = padding + badgeSize + textGap;
+            name.Location = new Point(nameLeft, rowTop);
+            name.Size = new Size(Math.Max(1, width - nameLeft - padding), rowHeight);
+            SetFontSize(name, Math.Clamp(width * (fontSize == 20F ? 0.05F : 0.055F), fontSize - 2F, fontSize));
+        }
+
+        private void SetFontSize(Label label, float size)
+        {
+            if (Math.Abs(label.Font.Size - size) < 0.1F)
+                return;
+
+            Font previousFont = label.Font;
+            label.Font = new Font(previousFont.FontFamily, size, previousFont.Style, previousFont.Unit, previousFont.GdiCharSet, previousFont.GdiVerticalFont);
+            previousFont.Dispose();
         }
 
         private void DashboardForm_FormClosed(object sender, FormClosedEventArgs e)
