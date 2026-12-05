@@ -31,21 +31,14 @@ namespace SmartCashDisbursementApp
 			pnlContent = new Panel();
 			pnlMain = new Panel();
 			pnlOptionA = new Panel();
-			label1 = new Label();
-			pnlOptionB = new Panel();
-			label2 = new Label();
-			pnlOptionC = new Panel();
-			label4 = new Label();
-			label3 = new Label();
-			pbA = new PictureBox();
 			lblAIndex = new Label();
 			lblATitle = new Label();
 			lblADesc = new Label();
-			pbB = new PictureBox();
+			pnlOptionB = new Panel();
 			lblBIndex = new Label();
 			lblBTitle = new Label();
 			lblBDesc = new Label();
-			pbC = new PictureBox();
+			pnlOptionC = new Panel();
 			lblCIndex = new Label();
 			lblCTitle = new Label();
 			lblCDesc = new Label();
@@ -63,9 +56,6 @@ namespace SmartCashDisbursementApp
 			pnlOptionA.SuspendLayout();
 			pnlOptionB.SuspendLayout();
 			pnlOptionC.SuspendLayout();
-			((ISupportInitialize)pbA).BeginInit();
-			((ISupportInitialize)pbB).BeginInit();
-			((ISupportInitialize)pbC).BeginInit();
 			pnlFooter.SuspendLayout();
 			securityFooter.SuspendLayout();
 			actionBar.SuspendLayout();
@@ -162,7 +152,9 @@ namespace SmartCashDisbursementApp
 			// 
 			pnlOptionA.BackColor = Color.White;
 			pnlOptionA.BorderStyle = BorderStyle.FixedSingle;
-			pnlOptionA.Controls.Add(label1);
+			pnlOptionA.Controls.Add(lblAIndex);
+			pnlOptionA.Controls.Add(lblATitle);
+			pnlOptionA.Controls.Add(lblADesc);
 			pnlOptionA.Cursor = Cursors.Hand;
 			pnlOptionA.Location = new Point(0, 0);
 			pnlOptionA.Name = "pnlOptionA";
@@ -170,22 +162,14 @@ namespace SmartCashDisbursementApp
 			pnlOptionA.TabIndex = 0;
 			pnlOptionA.Click += button1_Click;
 			// 
-			// label1
-			// 
-			label1.AutoSize = true;
-			label1.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label1.Location = new Point(3, 85);
-			label1.Name = "label1";
-			label1.Size = new Size(205, 25);
-			label1.TabIndex = 0;
-			label1.Text = "A. Goal Planning Hub";
-			label1.Click += label1_Click;
 			// 
 			// pnlOptionB
 			// 
 			pnlOptionB.BackColor = Color.White;
 			pnlOptionB.BorderStyle = BorderStyle.FixedSingle;
-			pnlOptionB.Controls.Add(label2);
+			pnlOptionB.Controls.Add(lblBIndex);
+			pnlOptionB.Controls.Add(lblBTitle);
+			pnlOptionB.Controls.Add(lblBDesc);
 			pnlOptionB.Cursor = Cursors.Hand;
 			pnlOptionB.Location = new Point(250, 0);
 			pnlOptionB.Name = "pnlOptionB";
@@ -193,22 +177,14 @@ namespace SmartCashDisbursementApp
 			pnlOptionB.TabIndex = 1;
 			pnlOptionB.Click += button2_Click;
 			// 
-			// label2
-			// 
-			label2.AutoSize = true;
-			label2.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label2.Location = new Point(9, 85);
-			label2.Name = "label2";
-			label2.Size = new Size(204, 25);
-			label2.TabIndex = 0;
-			label2.Text = "B. Spending Analytics";
 			// 
 			// pnlOptionC
 			// 
 			pnlOptionC.BackColor = Color.White;
 			pnlOptionC.BorderStyle = BorderStyle.FixedSingle;
-			pnlOptionC.Controls.Add(label4);
-			pnlOptionC.Controls.Add(label3);
+			pnlOptionC.Controls.Add(lblCIndex);
+			pnlOptionC.Controls.Add(lblCTitle);
+			pnlOptionC.Controls.Add(lblCDesc);
 			pnlOptionC.Cursor = Cursors.Hand;
 			pnlOptionC.Location = new Point(500, 0);
 			pnlOptionC.Name = "pnlOptionC";
@@ -216,43 +192,15 @@ namespace SmartCashDisbursementApp
 			pnlOptionC.TabIndex = 2;
 			pnlOptionC.Click += button3_Click;
 			// 
-			// label4
-			// 
-			label4.AutoSize = true;
-			label4.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label4.Location = new Point(38, 100);
-			label4.Name = "label4";
-			label4.Size = new Size(145, 25);
-			label4.TabIndex = 1;
-			label4.Text = " and Resources";
-			// 
-			// label3
-			// 
-			label3.AutoSize = true;
-			label3.Font = new Font("Segoe UI", 14.25F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label3.Location = new Point(19, 75);
-			label3.Name = "label3";
-			label3.Size = new Size(183, 25);
-			label3.TabIndex = 0;
-			label3.Text = "C. Counseling Hub ";
-			// 
-			// pbA
-			// 
-			pbA.Location = new Point(18, 18);
-			pbA.Name = "pbA";
-			pbA.Size = new Size(80, 80);
-			pbA.SizeMode = PictureBoxSizeMode.Zoom;
-			pbA.TabIndex = 0;
-			pbA.TabStop = false;
-			pbA.Click += button1_Click;
 			// 
 			// lblAIndex
 			// 
-			lblAIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-			lblAIndex.ForeColor = Color.FromArgb(8, 80, 145);
+			lblAIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblAIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblAIndex.ForeColor = Color.White;
 			lblAIndex.Location = new Point(20, 110);
 			lblAIndex.Name = "lblAIndex";
-			lblAIndex.Size = new Size(40, 40);
+			lblAIndex.Size = new Size(56, 56);
 			lblAIndex.TabIndex = 0;
 			lblAIndex.Text = "A";
 			lblAIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -260,40 +208,34 @@ namespace SmartCashDisbursementApp
 			// 
 			// lblATitle
 			// 
-			lblATitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblATitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
 			lblATitle.Location = new Point(70, 100);
 			lblATitle.Name = "lblATitle";
 			lblATitle.Size = new Size(130, 60);
 			lblATitle.TabIndex = 0;
-			lblATitle.Text = "A. GOAL\r\nPLANNING HUB";
+			lblATitle.Text = "GOAL PLANNING\r\nHUB";
+			lblATitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblATitle.Click += button1_Click;
 			// 
 			// lblADesc
 			// 
-			lblADesc.Font = new Font("Segoe UI", 9F);
+			lblADesc.Font = new Font("Segoe UI", 12F);
 			lblADesc.Location = new Point(20, 160);
 			lblADesc.Name = "lblADesc";
 			lblADesc.Size = new Size(180, 40);
 			lblADesc.TabIndex = 0;
 			lblADesc.Text = "(SET & TRACK CUSTOM SAVINGS TARGETS)";
-			// 
-			// pbB
-			// 
-			pbB.Location = new Point(18, 18);
-			pbB.Name = "pbB";
-			pbB.Size = new Size(80, 80);
-			pbB.SizeMode = PictureBoxSizeMode.Zoom;
-			pbB.TabIndex = 0;
-			pbB.TabStop = false;
-			pbB.Click += button2_Click;
+			lblADesc.TextAlign = ContentAlignment.MiddleLeft;
+			lblADesc.Click += button1_Click;
 			// 
 			// lblBIndex
 			// 
-			lblBIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-			lblBIndex.ForeColor = Color.FromArgb(8, 80, 145);
+			lblBIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblBIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblBIndex.ForeColor = Color.White;
 			lblBIndex.Location = new Point(20, 110);
 			lblBIndex.Name = "lblBIndex";
-			lblBIndex.Size = new Size(40, 40);
+			lblBIndex.Size = new Size(56, 56);
 			lblBIndex.TabIndex = 0;
 			lblBIndex.Text = "B";
 			lblBIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -301,40 +243,34 @@ namespace SmartCashDisbursementApp
 			// 
 			// lblBTitle
 			// 
-			lblBTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblBTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
 			lblBTitle.Location = new Point(70, 100);
 			lblBTitle.Name = "lblBTitle";
 			lblBTitle.Size = new Size(130, 60);
 			lblBTitle.TabIndex = 0;
-			lblBTitle.Text = "B. SPENDING\r\nANALYTICS";
+			lblBTitle.Text = "SPENDING\r\nANALYTICS";
+			lblBTitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblBTitle.Click += button2_Click;
 			// 
 			// lblBDesc
 			// 
-			lblBDesc.Font = new Font("Segoe UI", 9F);
+			lblBDesc.Font = new Font("Segoe UI", 12F);
 			lblBDesc.Location = new Point(20, 160);
 			lblBDesc.Name = "lblBDesc";
 			lblBDesc.Size = new Size(180, 40);
 			lblBDesc.TabIndex = 0;
 			lblBDesc.Text = "(ANALYZE YOUR PAST SPENDING DATA)";
-			// 
-			// pbC
-			// 
-			pbC.Location = new Point(18, 18);
-			pbC.Name = "pbC";
-			pbC.Size = new Size(80, 80);
-			pbC.SizeMode = PictureBoxSizeMode.Zoom;
-			pbC.TabIndex = 0;
-			pbC.TabStop = false;
-			pbC.Click += button3_Click;
+			lblBDesc.TextAlign = ContentAlignment.MiddleLeft;
+			lblBDesc.Click += button2_Click;
 			// 
 			// lblCIndex
 			// 
-			lblCIndex.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
-			lblCIndex.ForeColor = Color.FromArgb(8, 80, 145);
+			lblCIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblCIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblCIndex.ForeColor = Color.White;
 			lblCIndex.Location = new Point(20, 110);
 			lblCIndex.Name = "lblCIndex";
-			lblCIndex.Size = new Size(40, 40);
+			lblCIndex.Size = new Size(56, 56);
 			lblCIndex.TabIndex = 0;
 			lblCIndex.Text = "C";
 			lblCIndex.TextAlign = ContentAlignment.MiddleCenter;
@@ -342,22 +278,25 @@ namespace SmartCashDisbursementApp
 			// 
 			// lblCTitle
 			// 
-			lblCTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblCTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
 			lblCTitle.Location = new Point(70, 100);
 			lblCTitle.Name = "lblCTitle";
 			lblCTitle.Size = new Size(130, 60);
 			lblCTitle.TabIndex = 0;
-			lblCTitle.Text = "C. COUNSELING\r\nHUB & RESOURCES";
+			lblCTitle.Text = "COUNSELING HUB\r\n& RESOURCES";
+			lblCTitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblCTitle.Click += button3_Click;
 			// 
 			// lblCDesc
 			// 
-			lblCDesc.Font = new Font("Segoe UI", 9F);
+			lblCDesc.Font = new Font("Segoe UI", 12F);
 			lblCDesc.Location = new Point(20, 160);
 			lblCDesc.Name = "lblCDesc";
 			lblCDesc.Size = new Size(180, 40);
 			lblCDesc.TabIndex = 0;
 			lblCDesc.Text = "(REQUEST ADVICE & ACCESS MATERIALS)";
+			lblCDesc.TextAlign = ContentAlignment.MiddleLeft;
+			lblCDesc.Click += button3_Click;
 			// 
 			// pnlFooter
 			// 
@@ -474,9 +413,6 @@ namespace SmartCashDisbursementApp
 			pnlOptionB.PerformLayout();
 			pnlOptionC.ResumeLayout(false);
 			pnlOptionC.PerformLayout();
-			((ISupportInitialize)pbA).EndInit();
-			((ISupportInitialize)pbB).EndInit();
-			((ISupportInitialize)pbC).EndInit();
 			pnlFooter.ResumeLayout(false);
 			securityFooter.ResumeLayout(false);
 			securityFooter.PerformLayout();
@@ -493,17 +429,14 @@ namespace SmartCashDisbursementApp
         private Panel pnlContent;
         private Panel pnlMain;
         private Panel pnlOptionA;
-        private PictureBox pbA;
         private Label lblAIndex;
         private Label lblATitle;
         private Label lblADesc;
         private Panel pnlOptionB;
-        private PictureBox pbB;
         private Label lblBIndex;
         private Label lblBTitle;
         private Label lblBDesc;
         private Panel pnlOptionC;
-        private PictureBox pbC;
         private Label lblCIndex;
         private Label lblCTitle;
         private Label lblCDesc;
@@ -515,9 +448,5 @@ namespace SmartCashDisbursementApp
         private Label dateTimeLabel;
         private Button btnBack;
         private System.Windows.Forms.Timer clockTimer;
-        private Label label1;
-        private Label label2;
-        private Label label3;
-        private Label label4;
     }
 }

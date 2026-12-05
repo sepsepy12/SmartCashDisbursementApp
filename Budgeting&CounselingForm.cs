@@ -1,4 +1,6 @@
 ﻿using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
@@ -14,6 +16,7 @@ namespace SmartCashDisbursementApp
             UpdateDateTime();
             clockTimer.Start();
             Resize += BudgetingCounselingForm_Resize;
+            Shown += BudgetingCounselingForm_Shown;
             ApplyResponsiveLayout();
         }
 
@@ -76,6 +79,11 @@ namespace SmartCashDisbursementApp
             ApplyResponsiveLayout();
         }
 
+        private void BudgetingCounselingForm_Shown(object sender, EventArgs e)
+        {
+            ApplyResponsiveLayout();
+        }
+
         private void clockTimer_Tick(object sender, EventArgs e)
         {
             UpdateDateTime();
@@ -97,10 +105,79 @@ namespace SmartCashDisbursementApp
                 return;
 
             int contentWidth = pnlContent.ClientSize.Width;
-            pnlMain.Left = Math.Max(24, (contentWidth - pnlMain.Width) / 2);
+            int contentHeight = pnlContent.ClientSize.Height;
+            int horizontalMargin = Math.Clamp(contentWidth / 22, 24, 96);
+            int spacing = Math.Clamp(contentWidth / 32, 20, 48);
+            int cardWidth = Math.Min(520, (contentWidth - (horizontalMargin * 2) - (spacing * 2)) / 3);
+            if (cardWidth <= 0)
+                return;
+
+            int cardHeight = Math.Min(360, Math.Max(220, contentHeight / 2));
+            int groupWidth = (cardWidth * 3) + (spacing * 2);
+            pnlMain.Size = new System.Drawing.Size(groupWidth, cardHeight);
+            pnlMain.Left = Math.Max(0, (contentWidth - groupWidth) / 2);
+
             lblTitle.Left = Math.Max(24, (contentWidth - lblTitle.Width) / 2);
             lblSection.Left = Math.Max(24, (contentWidth - lblSection.Width) / 2);
             lblInstruction.Left = Math.Max(24, (contentWidth - lblInstruction.Width) / 2);
+
+            lblTitle.Top = 14;
+            lblSection.Top = lblTitle.Bottom + 4;
+            lblInstruction.Top = lblSection.Bottom + 6;
+            pnlMain.Top = Math.Max(lblInstruction.Bottom + 18, (contentHeight - cardHeight) / 2);
+
+            LayoutOptionCard(pnlOptionA, lblAIndex, lblATitle, lblADesc, 0, cardWidth, cardHeight, 22F);
+            LayoutOptionCard(pnlOptionB, lblBIndex, lblBTitle, lblBDesc, cardWidth + spacing, cardWidth, cardHeight, 22F);
+            LayoutOptionCard(pnlOptionC, lblCIndex, lblCTitle, lblCDesc, (cardWidth + spacing) * 2, cardWidth, cardHeight, 22F);
+        }
+
+        private void LayoutOptionCard(Panel card, Label badge, Label title, Label description, int left, int width, int height, float fontSize)
+        {
+            card.Location = new System.Drawing.Point(left, 0);
+            card.Size = new System.Drawing.Size(width, height);
+
+            int padding = Math.Max(14, width / 22);
+            int badgeSize = Math.Min(96, Math.Min((int)(width * 0.22), (int)(height * 0.28)));
+            int titleHeight = Math.Max(56, (int)(height * 0.25));
+            int descriptionHeight = Math.Max(44, (int)(height * 0.22));
+            int textGap = Math.Max(8, padding / 2);
+            int contentHeight = titleHeight + textGap + descriptionHeight;
+            int contentTop = Math.Max(padding, (height - contentHeight) / 2);
+            int badgeLeft = padding;
+            int textLeft = badgeLeft + badgeSize + Math.Max(12, padding / 2);
+            int textWidth = Math.Max(1, width - textLeft - padding);
+            bool badgeDimensionsChanged = badge.Width != badgeSize || badge.Height != badgeSize;
+
+            badge.Location = new System.Drawing.Point(badgeLeft, contentTop + (contentHeight - badgeSize) / 2);
+            badge.Size = new System.Drawing.Size(badgeSize, badgeSize);
+            SetFontSize(badge, Math.Clamp(badgeSize * 0.28F, 22F, 28F));
+            if (badgeDimensionsChanged)
+            {
+                badge.Region?.Dispose();
+                using (var badgePath = new GraphicsPath())
+                {
+                    badgePath.AddEllipse(0, 0, badgeSize, badgeSize);
+                    badge.Region = new System.Drawing.Region(badgePath);
+                }
+            }
+
+            title.Location = new System.Drawing.Point(textLeft, contentTop);
+            title.Size = new System.Drawing.Size(textWidth, titleHeight);
+            SetFontSize(title, Math.Clamp(width * 0.055F, fontSize - 2F, fontSize));
+
+            description.Location = new System.Drawing.Point(textLeft, contentTop + titleHeight + textGap);
+            description.Size = new System.Drawing.Size(textWidth, descriptionHeight);
+            SetFontSize(description, Math.Clamp(width * 0.032F, 12F, 14F));
+        }
+
+        private void SetFontSize(Label label, float size)
+        {
+            if (Math.Abs(label.Font.Size - size) < 0.1F)
+                return;
+
+            Font previousFont = label.Font;
+            label.Font = new Font(previousFont.FontFamily, size, previousFont.Style, previousFont.Unit, previousFont.GdiCharSet, previousFont.GdiVerticalFont);
+            previousFont.Dispose();
         }
     }
 }
