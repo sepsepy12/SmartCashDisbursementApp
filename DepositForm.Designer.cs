@@ -34,11 +34,11 @@ namespace SmartCashDisbursementApp
 			lblChooseMethod = new Label();
 			pnlOptions = new Panel();
 			pnlAuto = new Panel();
-			pbAuto = new PictureBox();
+			lblAutoIndex = new Label();
 			lblAutoTitle = new Label();
 			lblAutoDesc = new Label();
 			pnlSpecific = new Panel();
-			pbSpecific = new PictureBox();
+			lblSpecificIndex = new Label();
 			lblSpecificTitle = new Label();
 			lblSpecificDesc = new Label();
 			pnlCategorySelection = new Panel();
@@ -61,9 +61,7 @@ namespace SmartCashDisbursementApp
 			pnlAmountBox.SuspendLayout();
 			pnlOptions.SuspendLayout();
 			pnlAuto.SuspendLayout();
-			((ISupportInitialize)pbAuto).BeginInit();
 			pnlSpecific.SuspendLayout();
-			((ISupportInitialize)pbSpecific).BeginInit();
 			pnlCategorySelection.SuspendLayout();
 			pnlSpecificReview.SuspendLayout();
 			pnlFooter.SuspendLayout();
@@ -177,7 +175,7 @@ namespace SmartCashDisbursementApp
 			// pnlAuto
 			// 
 			pnlAuto.BorderStyle = BorderStyle.FixedSingle;
-			pnlAuto.Controls.Add(pbAuto);
+			pnlAuto.Controls.Add(lblAutoIndex);
 			pnlAuto.Controls.Add(lblAutoTitle);
 			pnlAuto.Controls.Add(lblAutoDesc);
 			pnlAuto.Cursor = Cursors.Hand;
@@ -187,40 +185,45 @@ namespace SmartCashDisbursementApp
 			pnlAuto.TabIndex = 0;
 			pnlAuto.Click += button1_Click;
 			// 
-			// pbAuto
+			// lblAutoIndex
 			// 
-			pbAuto.Location = new Point(12, 20);
-			pbAuto.Name = "pbAuto";
-			pbAuto.Size = new Size(64, 64);
-			pbAuto.SizeMode = PictureBoxSizeMode.Zoom;
-			pbAuto.TabIndex = 0;
-			pbAuto.TabStop = false;
-			pbAuto.Click += button1_Click;
+			lblAutoIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblAutoIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblAutoIndex.ForeColor = Color.White;
+			lblAutoIndex.Location = new Point(18, 38);
+			lblAutoIndex.Name = "lblAutoIndex";
+			lblAutoIndex.Size = new Size(64, 64);
+			lblAutoIndex.TabIndex = 0;
+			lblAutoIndex.Text = "A";
+			lblAutoIndex.TextAlign = ContentAlignment.MiddleCenter;
+			lblAutoIndex.Click += button1_Click;
 			// 
 			// lblAutoTitle
 			// 
-			lblAutoTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			lblAutoTitle.Location = new Point(90, 20);
+			lblAutoTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblAutoTitle.Location = new Point(100, 25);
 			lblAutoTitle.Name = "lblAutoTitle";
-			lblAutoTitle.Size = new Size(165, 42);
+			lblAutoTitle.Size = new Size(145, 60);
 			lblAutoTitle.TabIndex = 1;
-			lblAutoTitle.Text = "A. Automated Budgeting System";
+			lblAutoTitle.Text = "AUTOMATED BUDGETING SYSTEM";
+			lblAutoTitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblAutoTitle.Click += button1_Click;
 			// 
 			// lblAutoDesc
 			// 
-			lblAutoDesc.Font = new Font("Segoe UI", 9F);
-			lblAutoDesc.Location = new Point(90, 62);
+			lblAutoDesc.Font = new Font("Segoe UI", 12F);
+			lblAutoDesc.Location = new Point(100, 85);
 			lblAutoDesc.Name = "lblAutoDesc";
-			lblAutoDesc.Size = new Size(160, 60);
+			lblAutoDesc.Size = new Size(145, 45);
 			lblAutoDesc.TabIndex = 2;
 			lblAutoDesc.Text = "(Allocate to pre-set categories)";
-			lblAutoDesc.Click += lblAutoDesc_Click;
+			lblAutoDesc.TextAlign = ContentAlignment.MiddleLeft;
+			lblAutoDesc.Click += button1_Click;
 			// 
 			// pnlSpecific
 			// 
 			pnlSpecific.BorderStyle = BorderStyle.FixedSingle;
-			pnlSpecific.Controls.Add(pbSpecific);
+			pnlSpecific.Controls.Add(lblSpecificIndex);
 			pnlSpecific.Controls.Add(lblSpecificTitle);
 			pnlSpecific.Controls.Add(lblSpecificDesc);
 			pnlSpecific.Cursor = Cursors.Hand;
@@ -230,35 +233,40 @@ namespace SmartCashDisbursementApp
 			pnlSpecific.TabIndex = 1;
 			pnlSpecific.Click += button5_Click;
 			// 
-			// pbSpecific
+			// lblSpecificIndex
 			// 
-			pbSpecific.Location = new Point(12, 20);
-			pbSpecific.Name = "pbSpecific";
-			pbSpecific.Size = new Size(64, 64);
-			pbSpecific.SizeMode = PictureBoxSizeMode.Zoom;
-			pbSpecific.TabIndex = 0;
-			pbSpecific.TabStop = false;
-			pbSpecific.Click += button5_Click;
+			lblSpecificIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblSpecificIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblSpecificIndex.ForeColor = Color.White;
+			lblSpecificIndex.Location = new Point(18, 38);
+			lblSpecificIndex.Name = "lblSpecificIndex";
+			lblSpecificIndex.Size = new Size(64, 64);
+			lblSpecificIndex.TabIndex = 0;
+			lblSpecificIndex.Text = "B";
+			lblSpecificIndex.TextAlign = ContentAlignment.MiddleCenter;
+			lblSpecificIndex.Click += button5_Click;
 			// 
 			// lblSpecificTitle
 			// 
-			lblSpecificTitle.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			lblSpecificTitle.Location = new Point(90, 20);
+			lblSpecificTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblSpecificTitle.Location = new Point(100, 25);
 			lblSpecificTitle.Name = "lblSpecificTitle";
-			lblSpecificTitle.Size = new Size(150, 42);
+			lblSpecificTitle.Size = new Size(140, 60);
 			lblSpecificTitle.TabIndex = 1;
-			lblSpecificTitle.Text = "B. Specific Section Deposit";
+			lblSpecificTitle.Text = "SPECIFIC SECTION DEPOSIT";
+			lblSpecificTitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblSpecificTitle.Click += button5_Click;
 			// 
 			// lblSpecificDesc
 			// 
-			lblSpecificDesc.Font = new Font("Segoe UI", 9F);
-			lblSpecificDesc.Location = new Point(90, 62);
+			lblSpecificDesc.Font = new Font("Segoe UI", 12F);
+			lblSpecificDesc.Location = new Point(100, 85);
 			lblSpecificDesc.Name = "lblSpecificDesc";
-			lblSpecificDesc.Size = new Size(150, 60);
+			lblSpecificDesc.Size = new Size(140, 45);
 			lblSpecificDesc.TabIndex = 2;
 			lblSpecificDesc.Text = "(Select a specific budget category)";
-			lblSpecificDesc.Click += lblSpecificDesc_Click;
+			lblSpecificDesc.TextAlign = ContentAlignment.MiddleLeft;
+			lblSpecificDesc.Click += button5_Click;
 			// 
 			// pnlCategorySelection
 			// 
@@ -457,9 +465,7 @@ namespace SmartCashDisbursementApp
 			pnlAmountBox.PerformLayout();
 			pnlOptions.ResumeLayout(false);
 			pnlAuto.ResumeLayout(false);
-			((ISupportInitialize)pbAuto).EndInit();
 			pnlSpecific.ResumeLayout(false);
-			((ISupportInitialize)pbSpecific).EndInit();
 			pnlCategorySelection.ResumeLayout(false);
 			pnlSpecificReview.ResumeLayout(false);
 			pnlFooter.ResumeLayout(false);
@@ -481,11 +487,11 @@ namespace SmartCashDisbursementApp
         private Label lblChooseMethod;
         private Panel pnlOptions;
         private Panel pnlAuto;
-        private PictureBox pbAuto;
+		private Label lblAutoIndex;
         private Label lblAutoTitle;
         private Label lblAutoDesc;
         private Panel pnlSpecific;
-        private PictureBox pbSpecific;
+		private Label lblSpecificIndex;
         private Label lblSpecificTitle;
         private Label lblSpecificDesc;
 		private Panel pnlCategorySelection;

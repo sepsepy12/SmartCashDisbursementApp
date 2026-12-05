@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 
@@ -435,6 +436,7 @@ namespace SmartCashDisbursementApp
 
         private void DepositForm_Shown(object sender, EventArgs e)
         {
+            ApplyResponsiveLayout();
             pnlFooter.Visible = true;
             pnlActionBar.Visible = true;
             btnConfirm.Visible = true;
@@ -483,18 +485,85 @@ namespace SmartCashDisbursementApp
 
         private void ApplyResponsiveLayout()
         {
-            if (pnlAmountBox == null)
+            if (pnlAmountBox == null || pnlOptions == null || pnlContent == null)
                 return;
 
-            int contentLeft = Math.Max(24, (pnlContent.ClientSize.Width - pnlAmountBox.Width) / 2);
+            int contentWidth = pnlContent.ClientSize.Width;
+            int contentHeight = pnlContent.ClientSize.Height;
+            int horizontalMargin = Math.Clamp(contentWidth / 22, 24, 96);
+            int contentLeft = Math.Max(24, (contentWidth - pnlAmountBox.Width) / 2);
             pnlAmountBox.Left = contentLeft;
-            pnlOptions.Left = contentLeft;
-            pnlCategorySelection.Left = contentLeft;
-            pnlSpecificReview.Left = contentLeft;
+            pnlCategorySelection.Left = Math.Max(24, (contentWidth - pnlCategorySelection.Width) / 2);
+            pnlSpecificReview.Left = Math.Max(24, (contentWidth - pnlSpecificReview.Width) / 2);
             label1.Left = contentLeft;
             lblChooseMethod.Left = contentLeft;
             lblAmountHint.Left = contentLeft + Math.Max(0, (pnlAmountBox.Width - lblAmountHint.Width) / 2);
-            lblSectionTitle.Left = Math.Max(24, (pnlContent.ClientSize.Width - lblSectionTitle.Width) / 2);
+            lblSectionTitle.Left = Math.Max(24, (contentWidth - lblSectionTitle.Width) / 2);
+
+            int spacing = Math.Clamp(contentWidth / 32, 20, 48);
+            int optionsWidth = Math.Min(1500, contentWidth - (horizontalMargin * 2));
+            int cardWidth = (optionsWidth - spacing) / 2;
+            if (cardWidth <= 0)
+                return;
+
+            int optionsLeft = Math.Max(0, (contentWidth - optionsWidth) / 2);
+            int optionsTop = lblChooseMethod.Bottom + 14;
+            int cardHeight = Math.Min(320, Math.Max(200, (contentHeight - optionsTop - 24) / 2));
+            pnlOptions.Location = new Point(optionsLeft, optionsTop);
+            pnlOptions.Size = new Size(optionsWidth, cardHeight);
+            LayoutDepositOption(pnlAuto, lblAutoIndex, lblAutoTitle, lblAutoDesc, 0, cardWidth, cardHeight);
+            LayoutDepositOption(pnlSpecific, lblSpecificIndex, lblSpecificTitle, lblSpecificDesc, cardWidth + spacing, cardWidth, cardHeight);
+
+            pnlCategorySelection.Top = pnlOptions.Bottom + 12;
+            pnlSpecificReview.Top = pnlOptions.Bottom + 12;
+        }
+
+        private void LayoutDepositOption(Panel card, Label badge, Label title, Label description, int left, int width, int height)
+        {
+            card.Location = new Point(left, 0);
+            card.Size = new Size(width, height);
+
+            int padding = Math.Max(20, width / 24);
+            int badgeSize = Math.Min(104, Math.Min((int)(width * 0.16), (int)(height * 0.42)));
+            int titleHeight = Math.Max(60, (int)(height * 0.3));
+            int descriptionHeight = Math.Max(54, (int)(height * 0.27));
+            int textGap = Math.Max(10, padding / 3);
+            int textBlockHeight = titleHeight + textGap + descriptionHeight;
+            int textTop = Math.Max(padding, (height - textBlockHeight) / 2);
+            int textLeft = padding + badgeSize + Math.Max(16, padding / 2);
+            int textWidth = Math.Max(1, width - textLeft - padding);
+            bool badgeDimensionsChanged = badge.Width != badgeSize || badge.Height != badgeSize;
+
+            badge.Location = new Point(padding, textTop + (textBlockHeight - badgeSize) / 2);
+            badge.Size = new Size(badgeSize, badgeSize);
+            SetDepositFontSize(badge, Math.Clamp(badgeSize * 0.28F, 22F, 28F));
+            if (badgeDimensionsChanged)
+            {
+                badge.Region?.Dispose();
+                using (var badgePath = new GraphicsPath())
+                {
+                    badgePath.AddEllipse(0, 0, badgeSize, badgeSize);
+                    badge.Region = new Region(badgePath);
+                }
+            }
+
+            title.Location = new Point(textLeft, textTop);
+            title.Size = new Size(textWidth, titleHeight);
+            SetDepositFontSize(title, Math.Clamp(width * 0.035F, 20F, 22F));
+
+            description.Location = new Point(textLeft, textTop + titleHeight + textGap);
+            description.Size = new Size(textWidth, descriptionHeight);
+            SetDepositFontSize(description, Math.Clamp(width * 0.022F, 12F, 14F));
+        }
+
+        private void SetDepositFontSize(Label label, float size)
+        {
+            if (Math.Abs(label.Font.Size - size) < 0.1F)
+                return;
+
+            Font previousFont = label.Font;
+            label.Font = new Font(previousFont.FontFamily, size, previousFont.Style, previousFont.Unit, previousFont.GdiCharSet, previousFont.GdiVerticalFont);
+            previousFont.Dispose();
         }
     }
 }
