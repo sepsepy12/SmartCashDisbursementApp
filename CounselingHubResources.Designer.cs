@@ -7,6 +7,7 @@ namespace SmartCashDisbursementApp
     {
         private System.ComponentModel.IContainer components = null;
         private Panel headerPanel;
+        private PictureBox schoolIconPictureBox;
         private Label appNameLabel;
         private Label subtitleLabel;
         private Panel selectionView;
@@ -38,6 +39,7 @@ namespace SmartCashDisbursementApp
         {
             components = new System.ComponentModel.Container();
             headerPanel = new Panel();
+            schoolIconPictureBox = new PictureBox();
             appNameLabel = new Label();
             subtitleLabel = new Label();
             selectionView = new Panel();
@@ -60,11 +62,18 @@ namespace SmartCashDisbursementApp
             SuspendLayout();
 
             headerPanel.BackColor = Color.FromArgb(7, 57, 113);
+            headerPanel.Controls.Add(schoolIconPictureBox);
             headerPanel.Controls.Add(appNameLabel);
             headerPanel.Controls.Add(subtitleLabel);
             headerPanel.Dock = DockStyle.Top;
             headerPanel.Height = 76;
             headerPanel.Padding = new Padding(10);
+            schoolIconPictureBox.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
+            schoolIconPictureBox.Location = new Point(16, 11);
+            schoolIconPictureBox.Name = "schoolIconPictureBox";
+            schoolIconPictureBox.Size = new Size(64, 54);
+            schoolIconPictureBox.SizeMode = PictureBoxSizeMode.Zoom;
+            schoolIconPictureBox.TabStop = false;
             appNameLabel.AutoSize = true;
             appNameLabel.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
             appNameLabel.ForeColor = Color.White;

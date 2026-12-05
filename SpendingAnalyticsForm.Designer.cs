@@ -23,6 +23,8 @@ namespace SmartCashDisbursementApp
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlScroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(245, 247, 250) };
 			pnlHeader = new Panel { Location = new Point(0, 0), Size = new Size(1080, 76), BackColor = Color.FromArgb(7, 57, 113), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+			schoolIconPictureBox = new PictureBox { Image = Properties.Resources.PLMUN_AND_CITCS_icon, Location = new Point(16, 11), Name = "schoolIconPictureBox", Size = new Size(64, 54), SizeMode = PictureBoxSizeMode.Zoom, TabStop = false };
+			pnlHeader.Controls.Add(schoolIconPictureBox);
 			pnlHeader.Controls.Add(new Label { Text = "SMART CASH DISBURSEMENT", Location = new Point(96, 13), AutoSize = true, Font = new Font("Segoe UI", 17F, FontStyle.Bold), ForeColor = Color.White });
 			pnlHeader.Controls.Add(new Label { Text = "BUDGETING MACHINE", Location = new Point(98, 42), AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(164, 213, 255) });
 			lblTitle = new Label { Text = "SPENDING ANALYTICS", Location = new Point(24, 84), Size = new Size(1032, 36), Font = new Font("Segoe UI", 20F, FontStyle.Bold), ForeColor = Color.FromArgb(13, 49, 108), TextAlign = ContentAlignment.MiddleCenter };
@@ -125,6 +127,7 @@ namespace SmartCashDisbursementApp
 		}
 
 		private Panel pnlScroll, pnlHeader, pnlFooter, pnlSecurityFooter, actionBar, pnlOverview, pnlCategories, pnlTrend, pnlRecent, pnlInsights;
+		private PictureBox schoolIconPictureBox;
 		private Label lblTitle, lblSubtitle, lblMonthlyCashIn, lblMonthlyWithdrawn, lblDailyAverage, lblTotalSpent, lblCategoryEmpty, lblTransactionEmpty;
 		private Label lblSecurity, lblDateTime;
 		private DataGridView categoryGrid, transactionGrid;

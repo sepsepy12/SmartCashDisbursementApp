@@ -8,6 +8,7 @@ namespace SmartCashDisbursementApp
 	{
 		private IContainer components = null;
 		private Panel pnlHeader;
+		private PictureBox schoolIconPictureBox;
 		private Label lblAppName;
 		private Label lblAppSubtitle;
 		private Panel pnlContent;
@@ -57,6 +58,7 @@ namespace SmartCashDisbursementApp
 		{
 			components = new Container();
 			pnlHeader = new Panel();
+			schoolIconPictureBox = new PictureBox();
 			lblAppName = new Label();
 			lblAppSubtitle = new Label();
 			pnlContent = new Panel();
@@ -91,6 +93,7 @@ namespace SmartCashDisbursementApp
 			lblNoGoals = new Label();
 			savedGoalsGrid = new DataGridView();
 			pnlHeader.SuspendLayout();
+			((ISupportInitialize)schoolIconPictureBox).BeginInit();
 			pnlContent.SuspendLayout();
 			pnlStep1.SuspendLayout();
 			categoryLayout.SuspendLayout();
@@ -103,10 +106,17 @@ namespace SmartCashDisbursementApp
 			SuspendLayout();
 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(schoolIconPictureBox);
 			pnlHeader.Controls.Add(lblAppSubtitle);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Dock = DockStyle.Top;
 			pnlHeader.Height = 76;
+			schoolIconPictureBox.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
+			schoolIconPictureBox.Location = new Point(16, 11);
+			schoolIconPictureBox.Name = "schoolIconPictureBox";
+			schoolIconPictureBox.Size = new Size(64, 54);
+			schoolIconPictureBox.SizeMode = PictureBoxSizeMode.Zoom;
+			schoolIconPictureBox.TabStop = false;
 			lblAppName.AutoSize = true;
 			lblAppName.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
 			lblAppName.ForeColor = Color.White;
@@ -318,6 +328,7 @@ namespace SmartCashDisbursementApp
 			KeyDown += GoalPlanningForm_KeyDown;
 			Resize += GoalPlanningForm_Resize;
 			FormClosed += GoalPlanningForm_FormClosed;
+			((ISupportInitialize)schoolIconPictureBox).EndInit();
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
 			pnlContent.ResumeLayout(false);

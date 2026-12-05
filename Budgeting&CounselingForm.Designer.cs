@@ -23,6 +23,7 @@ namespace SmartCashDisbursementApp
 		{
 			components = new Container();
 			pnlHeader = new Panel();
+			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
 			lblAppSubtitle = new Label();
 			lblTitle = new Label();
@@ -51,6 +52,7 @@ namespace SmartCashDisbursementApp
 			btnBack = new Button();
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlHeader.SuspendLayout();
+			((ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlContent.SuspendLayout();
 			pnlMain.SuspendLayout();
 			pnlOptionA.SuspendLayout();
@@ -64,6 +66,7 @@ namespace SmartCashDisbursementApp
 			// pnlHeader
 			// 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(pbSchoolIcon);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Controls.Add(lblAppSubtitle);
 			pnlHeader.Dock = DockStyle.Top;
@@ -71,6 +74,16 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Name = "pnlHeader";
 			pnlHeader.Size = new Size(800, 76);
 			pnlHeader.TabIndex = 4;
+			// 
+			// pbSchoolIcon
+			// 
+			pbSchoolIcon.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
+			pbSchoolIcon.Location = new Point(16, 11);
+			pbSchoolIcon.Name = "pbSchoolIcon";
+			pbSchoolIcon.Size = new Size(64, 54);
+			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 2;
+			pbSchoolIcon.TabStop = false;
 			// 
 			// lblAppName
 			// 
@@ -415,6 +428,7 @@ namespace SmartCashDisbursementApp
 		}
 
 		private Panel pnlHeader;
+		private System.Windows.Forms.PictureBox pbSchoolIcon;
         private Label lblAppName;
         private Label lblAppSubtitle;
         private Label lblTitle;
