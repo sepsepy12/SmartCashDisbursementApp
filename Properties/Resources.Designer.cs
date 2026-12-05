@@ -59,5 +59,15 @@ namespace SmartCashDisbursementApp.Properties {
                 resourceCulture = value;
             }
         }
+        
+        /// <summary>
+        ///   Looks up a localized resource of type System.Drawing.Bitmap.
+        /// </summary>
+        internal static System.Drawing.Bitmap PLMUN_AND_CITCS_icon {
+            get {
+                object obj = ResourceManager.GetObject("PLMUN AND CITCS icon", resourceCulture);
+                return ((System.Drawing.Bitmap)(obj));
+            }
+        }
     }
 }

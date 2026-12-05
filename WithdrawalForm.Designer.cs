@@ -17,6 +17,7 @@ namespace SmartCashDisbursementApp
 		private void InitializeComponent()
 		{
 			pnlHeader = new Panel();
+			pbSchoolIcon = new PictureBox();
 			lblAppSubtitle = new Label();
 			lblAppName = new Label();
 			label1 = new Label();
@@ -49,6 +50,7 @@ namespace SmartCashDisbursementApp
 			actionBar = new Panel();
 			btnBack = new Button();
 			pnlHeader.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlAmount.SuspendLayout();
 			pnlNeedsCard.SuspendLayout();
 			pnlWantsCard.SuspendLayout();
@@ -61,6 +63,7 @@ namespace SmartCashDisbursementApp
 			// pnlHeader
 			// 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(pbSchoolIcon);
 			pnlHeader.Controls.Add(lblAppSubtitle);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Dock = DockStyle.Top;
@@ -68,6 +71,16 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Name = "pnlHeader";
 			pnlHeader.Size = new Size(800, 76);
 			pnlHeader.TabIndex = 12;
+			// 
+			// pbSchoolIcon
+			// 
+			pbSchoolIcon.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
+			pbSchoolIcon.Location = new Point(16, 11);
+			pbSchoolIcon.Name = "pbSchoolIcon";
+			pbSchoolIcon.Size = new Size(64, 54);
+			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 2;
+			pbSchoolIcon.TabStop = false;
 			// 
 			// lblAppSubtitle
 			// 
@@ -437,9 +450,6 @@ namespace SmartCashDisbursementApp
 			BackColor = Color.FromArgb(248, 249, 251);
 			ClientSize = new Size(800, 520);
 			Controls.Add(pnlFooter);
-			Controls.Add(pnlSavingsCard);
-			Controls.Add(pnlWantsCard);
-			Controls.Add(pnlNeedsCard);
 			Controls.Add(lblReview);
 			Controls.Add(lblAvailableBalance);
 			Controls.Add(lblAmountHint);
@@ -449,6 +459,9 @@ namespace SmartCashDisbursementApp
 			Controls.Add(label2);
 			Controls.Add(label1);
 			Controls.Add(pnlHeader);
+			Controls.Add(pnlSavingsCard);
+			Controls.Add(pnlWantsCard);
+			Controls.Add(pnlNeedsCard);
 			Font = new Font("Segoe UI", 10F);
 			FormBorderStyle = FormBorderStyle.None;
 			Name = "WithdrawalForm";
@@ -456,6 +469,7 @@ namespace SmartCashDisbursementApp
 			WindowState = FormWindowState.Maximized;
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlAmount.ResumeLayout(false);
 			pnlAmount.PerformLayout();
 			pnlNeedsCard.ResumeLayout(false);
@@ -470,6 +484,7 @@ namespace SmartCashDisbursementApp
 		}
 
 		private Panel pnlHeader;
+		private PictureBox pbSchoolIcon;
 		private Label lblAppName;
 		private Label lblAppSubtitle;
 		private Label label1;
