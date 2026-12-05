@@ -542,6 +542,8 @@ namespace SmartCashDisbursementApp
 
         private void CounselingHub_Resources_FormClosed(object? sender, FormClosedEventArgs e) => footerClockTimer.Stop();
 
+        private void footerClockTimer_Tick(object? sender, EventArgs e) => UpdateDateTime();
+
         private void CounselingHub_Resources_KeyDown(object? sender, KeyEventArgs e)
         {
             if (contentView.Visible)

@@ -206,7 +206,7 @@ namespace SmartCashDisbursementApp
             KeyDown += CounselingHub_Resources_KeyDown;
             FormClosed += CounselingHub_Resources_FormClosed;
             footerClockTimer.Interval = 1000;
-            footerClockTimer.Tick += (sender, e) => UpdateDateTime();
+            footerClockTimer.Tick += footerClockTimer_Tick;
             Resize += CounselingHub_Resources_Resize;
             ResumeLayout(false);
         }
