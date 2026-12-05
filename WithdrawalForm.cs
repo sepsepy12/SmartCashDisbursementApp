@@ -7,6 +7,7 @@ namespace SmartCashDisbursementApp
 	public partial class WithdrawalForm : Form
 	{
 		private readonly int userId;
+		private readonly Action endTransaction;
 		private readonly BudgetRepository budgetRepo = new BudgetRepository();
 		private readonly DecisionSupportSystem dss = new DecisionSupportSystem();
 		private readonly System.Windows.Forms.Timer dateTimeTimer = new System.Windows.Forms.Timer();
@@ -15,10 +16,11 @@ namespace SmartCashDisbursementApp
 		private decimal availableBalance;
 		private bool isSaving;
 
-		public WithdrawalForm(int userId)
+		public WithdrawalForm(int userId, Action endTransaction)
 		{
 			InitializeComponent();
 			this.userId = userId;
+			this.endTransaction = endTransaction;
 			UpdateDateTimeLabel();
 			dateTimeTimer.Interval = 1000;
 			dateTimeTimer.Tick += DateTimeTimer_Tick;
@@ -116,12 +118,39 @@ namespace SmartCashDisbursementApp
 			try
 			{
 				decimal amount = pendingAmount;
-				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out string failureReason, out bool insufficientBalance))
+				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out int transactionId, out DateTime transactionDateTime, out string failureReason, out bool insufficientBalance))
 				{
 					availableBalance = remainingBalance;
 					lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
-					MessageBox.Show($"Withdrawal successful!\n\nAmount: ₱{amount:F2}\nCategory: {selectedCategory}", "Withdrawal Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
 					ResetWithdrawal();
+					bool receiptNavigationStarted = false;
+					var receipt = new WithdrawalReceiptForm(
+						transactionId,
+						transactionDateTime,
+						amount,
+						selectedCategory,
+						remainingBalance,
+						() =>
+						{
+							receiptNavigationStarted = true;
+							Close();
+						},
+						() =>
+						{
+							receiptNavigationStarted = true;
+							Close();
+							endTransaction();
+						});
+					receipt.FormClosed += (_, _) =>
+					{
+						if (!receiptNavigationStarted && !IsDisposed)
+						{
+							Show();
+							Activate();
+						}
+					};
+					Hide();
+					receipt.Show();
 					return;
 				}
 

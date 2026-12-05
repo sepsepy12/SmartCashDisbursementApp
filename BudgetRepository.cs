@@ -320,9 +320,11 @@ namespace SmartCashDisbursementApp
             }
         }
 
-        public bool TryWithdraw(int userId, string categoryName, decimal amount, out decimal remainingBalance, out string failureReason, out bool insufficientBalance)
+        public bool TryWithdraw(int userId, string categoryName, decimal amount, out decimal remainingBalance, out int transactionId, out DateTime transactionDateTime, out string failureReason, out bool insufficientBalance)
         {
             remainingBalance = 0;
+            transactionId = 0;
+            transactionDateTime = DateTime.MinValue;
             failureReason = null;
             insufficientBalance = false;
 
@@ -409,16 +411,32 @@ namespace SmartCashDisbursementApp
                         const string insertSql = @"
                             INSERT INTO transactions (user_id, category_id, type, amount)
                             VALUES (@userId, @categoryId, 'withdrawal', @amount)";
+                        int insertedTransactionId;
                         using (var insertCommand = new MySqlCommand(insertSql, conn, transaction))
                         {
                             insertCommand.Parameters.AddWithValue("@userId", userId);
                             insertCommand.Parameters.AddWithValue("@categoryId", categoryId);
                             insertCommand.Parameters.AddWithValue("@amount", amount);
                             insertCommand.ExecuteNonQuery();
+                            insertedTransactionId = checked((int)insertCommand.LastInsertedId);
+                        }
+
+                        const string transactionDateTimeSql = "SELECT created_at FROM transactions WHERE id = @transactionId";
+                        DateTime insertedTransactionDateTime;
+                        using (var timestampCommand = new MySqlCommand(transactionDateTimeSql, conn, transaction))
+                        {
+                            timestampCommand.Parameters.AddWithValue("@transactionId", insertedTransactionId);
+                            object? createdAt = timestampCommand.ExecuteScalar();
+                            if (createdAt == null || createdAt == DBNull.Value)
+                                throw new InvalidOperationException("The withdrawal transaction timestamp could not be read.");
+
+                            insertedTransactionDateTime = Convert.ToDateTime(createdAt);
                         }
 
                         transaction.Commit();
                         remainingBalance = availableBalance - amount;
+                        transactionId = insertedTransactionId;
+                        transactionDateTime = insertedTransactionDateTime;
                         return true;
                     }
                     catch

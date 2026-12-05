@@ -41,18 +41,21 @@ namespace SmartCashDisbursementApp
                 MessageBoxIcon.Question);
 
             if (result == DialogResult.Yes)
-            {
-                IsSigningOut = true;
-                Close();
-            }
+                EndSession();
         }
 
         private void btnCashWithdrawal_Click(object sender, EventArgs e)
         {
             this.Hide();
-            var withdraw = new WithdrawalForm(userId);
+            var withdraw = new WithdrawalForm(userId, EndSession);
             withdraw.FormClosed += (s, args) => this.Show();
             withdraw.Show();
+        }
+
+        internal void EndSession()
+        {
+            IsSigningOut = true;
+            Close();
         }
 
         private void btnBudgetingCounseling_Click(object sender, EventArgs e)
