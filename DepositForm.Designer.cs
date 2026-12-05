@@ -22,7 +22,6 @@ namespace SmartCashDisbursementApp
 		private void InitializeComponent()
 		{
 			components = new Container();
-			ComponentResourceManager resources = new ComponentResourceManager(typeof(DepositForm));
 			pnlHeader = new Panel();
 			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
@@ -85,7 +84,7 @@ namespace SmartCashDisbursementApp
 			// 
 			// pbSchoolIcon
 			// 
-			pbSchoolIcon.Image = (Image)resources.GetObject("pbSchoolIcon.Image");
+			pbSchoolIcon.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
 			pbSchoolIcon.Location = new Point(16, 11);
 			pbSchoolIcon.Name = "pbSchoolIcon";
 			pbSchoolIcon.Size = new Size(64, 54);

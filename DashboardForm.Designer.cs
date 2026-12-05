@@ -21,7 +21,6 @@
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
-			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(DashboardForm));
 			pnlHeader = new Panel();
 			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
@@ -71,7 +70,7 @@
 			// 
 			// pbSchoolIcon
 			// 
-			pbSchoolIcon.Image = (Image)resources.GetObject("pbSchoolIcon.Image");
+			pbSchoolIcon.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
 			pbSchoolIcon.Location = new Point(16, 11);
 			pbSchoolIcon.Name = "pbSchoolIcon";
 			pbSchoolIcon.Size = new Size(64, 54);
