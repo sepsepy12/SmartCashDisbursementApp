@@ -29,9 +29,18 @@ namespace SmartCashDisbursementApp
 			txtAmount = new TextBox();
 			lblPeso = new Label();
 			lblAmountHint = new Label();
-			button1 = new Button();
-			button2 = new Button();
-			button3 = new Button();
+			pnlNeedsCard = new Panel();
+			lblNeedsIndex = new Label();
+			lblNeedsTitle = new Label();
+			lblNeedsDescription = new Label();
+			pnlWantsCard = new Panel();
+			lblWantsIndex = new Label();
+			lblWantsTitle = new Label();
+			lblWantsDescription = new Label();
+			pnlSavingsCard = new Panel();
+			lblSavingsIndex = new Label();
+			lblSavingsTitle = new Label();
+			lblSavingsDescription = new Label();
 			pnlFooter = new Panel();
 			pnlSecurityFooter = new Panel();
 			dateTimeLabel = new Label();
@@ -41,6 +50,9 @@ namespace SmartCashDisbursementApp
 			btnBack = new Button();
 			pnlHeader.SuspendLayout();
 			pnlAmount.SuspendLayout();
+			pnlNeedsCard.SuspendLayout();
+			pnlWantsCard.SuspendLayout();
+			pnlSavingsCard.SuspendLayout();
 			pnlFooter.SuspendLayout();
 			pnlSecurityFooter.SuspendLayout();
 			actionBar.SuspendLayout();
@@ -82,13 +94,14 @@ namespace SmartCashDisbursementApp
 			// label1
 			// 
 			label1.AutoSize = true;
-			label1.Font = new Font("Segoe UI", 16F);
+			label1.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
 			label1.ForeColor = Color.FromArgb(35, 45, 60);
 			label1.Location = new Point(315, 104);
 			label1.Name = "label1";
-			label1.Size = new Size(214, 30);
+			label1.Size = new Size(220, 30);
 			label1.TabIndex = 11;
 			label1.Text = "CASH WITHDRAWAL";
+			label1.Click += label1_Click;
 			// 
 			// label2
 			// 
@@ -188,50 +201,152 @@ namespace SmartCashDisbursementApp
 			lblAmountHint.TabIndex = 6;
 			lblAmountHint.Text = "(Enter amount via numeric keypad)";
 			// 
-			// button1
+			// pnlNeedsCard
 			// 
-			button1.BackColor = Color.White;
-			button1.FlatAppearance.BorderColor = Color.FromArgb(130, 130, 130);
-			button1.FlatStyle = FlatStyle.Flat;
-			button1.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-			button1.ForeColor = Color.FromArgb(20, 75, 115);
-			button1.Location = new Point(91, 304);
-			button1.Name = "button1";
-			button1.Size = new Size(190, 90);
-			button1.TabIndex = 3;
-			button1.Text = "A. NEEDS\n\n(WITHDRAWAL FOR\nESSENTIAL LIVING\nEXPENSES)";
-			button1.UseVisualStyleBackColor = false;
-			button1.Click += button1_Click;
+			pnlNeedsCard.BackColor = Color.White;
+			pnlNeedsCard.BorderStyle = BorderStyle.FixedSingle;
+			pnlNeedsCard.Controls.Add(lblNeedsIndex);
+			pnlNeedsCard.Controls.Add(lblNeedsTitle);
+			pnlNeedsCard.Controls.Add(lblNeedsDescription);
+			pnlNeedsCard.Cursor = Cursors.Hand;
+			pnlNeedsCard.Location = new Point(0, 0);
+			pnlNeedsCard.Name = "pnlNeedsCard";
+			pnlNeedsCard.Size = new Size(200, 100);
+			pnlNeedsCard.TabIndex = 3;
+			pnlNeedsCard.Click += button1_Click;
 			// 
-			// button2
+			// lblNeedsIndex
 			// 
-			button2.BackColor = Color.White;
-			button2.FlatAppearance.BorderColor = Color.FromArgb(130, 130, 130);
-			button2.FlatStyle = FlatStyle.Flat;
-			button2.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-			button2.ForeColor = Color.FromArgb(20, 75, 115);
-			button2.Location = new Point(305, 304);
-			button2.Name = "button2";
-			button2.Size = new Size(190, 90);
-			button2.TabIndex = 2;
-			button2.Text = "B. WANTS\n\n(WITHDRAWAL FOR\nDISCRETIONARY OR\nLEISURE SPENDING)";
-			button2.UseVisualStyleBackColor = false;
-			button2.Click += button2_Click;
+			lblNeedsIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblNeedsIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblNeedsIndex.ForeColor = Color.White;
+			lblNeedsIndex.Location = new Point(0, 0);
+			lblNeedsIndex.Name = "lblNeedsIndex";
+			lblNeedsIndex.Size = new Size(56, 56);
+			lblNeedsIndex.TabIndex = 0;
+			lblNeedsIndex.Text = "A";
+			lblNeedsIndex.TextAlign = ContentAlignment.MiddleCenter;
+			lblNeedsIndex.Click += button1_Click;
 			// 
-			// button3
+			// lblNeedsTitle
 			// 
-			button3.BackColor = Color.White;
-			button3.FlatAppearance.BorderColor = Color.FromArgb(130, 130, 130);
-			button3.FlatStyle = FlatStyle.Flat;
-			button3.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-			button3.ForeColor = Color.FromArgb(20, 75, 115);
-			button3.Location = new Point(519, 304);
-			button3.Name = "button3";
-			button3.Size = new Size(190, 90);
-			button3.TabIndex = 1;
-			button3.Text = "C. SAVINGS\n\n(WITHDRAWAL FROM\nEMERGENCY OR\nGOAL FUNDS)";
-			button3.UseVisualStyleBackColor = false;
-			button3.Click += button3_Click;
+			lblNeedsTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblNeedsTitle.Location = new Point(0, 0);
+			lblNeedsTitle.Name = "lblNeedsTitle";
+			lblNeedsTitle.Size = new Size(100, 23);
+			lblNeedsTitle.TabIndex = 1;
+			lblNeedsTitle.Text = "NEEDS";
+			lblNeedsTitle.TextAlign = ContentAlignment.MiddleLeft;
+			lblNeedsTitle.Click += button1_Click;
+			// 
+			// lblNeedsDescription
+			// 
+			lblNeedsDescription.Font = new Font("Segoe UI", 12F);
+			lblNeedsDescription.Location = new Point(0, 0);
+			lblNeedsDescription.Name = "lblNeedsDescription";
+			lblNeedsDescription.Size = new Size(100, 23);
+			lblNeedsDescription.TabIndex = 2;
+			lblNeedsDescription.Text = "WITHDRAWAL FOR ESSENTIAL LIVING EXPENSES";
+			lblNeedsDescription.TextAlign = ContentAlignment.MiddleLeft;
+			lblNeedsDescription.Click += button1_Click;
+			// 
+			// pnlWantsCard
+			// 
+			pnlWantsCard.BackColor = Color.White;
+			pnlWantsCard.BorderStyle = BorderStyle.FixedSingle;
+			pnlWantsCard.Controls.Add(lblWantsIndex);
+			pnlWantsCard.Controls.Add(lblWantsTitle);
+			pnlWantsCard.Controls.Add(lblWantsDescription);
+			pnlWantsCard.Cursor = Cursors.Hand;
+			pnlWantsCard.Location = new Point(0, 0);
+			pnlWantsCard.Name = "pnlWantsCard";
+			pnlWantsCard.Size = new Size(200, 100);
+			pnlWantsCard.TabIndex = 2;
+			pnlWantsCard.Click += button2_Click;
+			// 
+			// lblWantsIndex
+			// 
+			lblWantsIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblWantsIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblWantsIndex.ForeColor = Color.White;
+			lblWantsIndex.Location = new Point(0, 0);
+			lblWantsIndex.Name = "lblWantsIndex";
+			lblWantsIndex.Size = new Size(56, 56);
+			lblWantsIndex.TabIndex = 0;
+			lblWantsIndex.Text = "B";
+			lblWantsIndex.TextAlign = ContentAlignment.MiddleCenter;
+			lblWantsIndex.Click += button2_Click;
+			// 
+			// lblWantsTitle
+			// 
+			lblWantsTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblWantsTitle.Location = new Point(0, 0);
+			lblWantsTitle.Name = "lblWantsTitle";
+			lblWantsTitle.Size = new Size(100, 23);
+			lblWantsTitle.TabIndex = 1;
+			lblWantsTitle.Text = "WANTS";
+			lblWantsTitle.TextAlign = ContentAlignment.MiddleLeft;
+			lblWantsTitle.Click += button2_Click;
+			// 
+			// lblWantsDescription
+			// 
+			lblWantsDescription.Font = new Font("Segoe UI", 12F);
+			lblWantsDescription.Location = new Point(0, 0);
+			lblWantsDescription.Name = "lblWantsDescription";
+			lblWantsDescription.Size = new Size(100, 23);
+			lblWantsDescription.TabIndex = 2;
+			lblWantsDescription.Text = "WITHDRAWAL FOR DISCRETIONARY OR LEISURE SPENDING";
+			lblWantsDescription.TextAlign = ContentAlignment.MiddleLeft;
+			lblWantsDescription.Click += button2_Click;
+			// 
+			// pnlSavingsCard
+			// 
+			pnlSavingsCard.BackColor = Color.White;
+			pnlSavingsCard.BorderStyle = BorderStyle.FixedSingle;
+			pnlSavingsCard.Controls.Add(lblSavingsIndex);
+			pnlSavingsCard.Controls.Add(lblSavingsTitle);
+			pnlSavingsCard.Controls.Add(lblSavingsDescription);
+			pnlSavingsCard.Cursor = Cursors.Hand;
+			pnlSavingsCard.Location = new Point(0, 0);
+			pnlSavingsCard.Name = "pnlSavingsCard";
+			pnlSavingsCard.Size = new Size(200, 100);
+			pnlSavingsCard.TabIndex = 1;
+			pnlSavingsCard.Click += button3_Click;
+			// 
+			// lblSavingsIndex
+			// 
+			lblSavingsIndex.BackColor = Color.FromArgb(8, 80, 145);
+			lblSavingsIndex.Font = new Font("Segoe UI", 24F, FontStyle.Bold);
+			lblSavingsIndex.ForeColor = Color.White;
+			lblSavingsIndex.Location = new Point(0, 0);
+			lblSavingsIndex.Name = "lblSavingsIndex";
+			lblSavingsIndex.Size = new Size(56, 56);
+			lblSavingsIndex.TabIndex = 0;
+			lblSavingsIndex.Text = "C";
+			lblSavingsIndex.TextAlign = ContentAlignment.MiddleCenter;
+			lblSavingsIndex.Click += button3_Click;
+			// 
+			// lblSavingsTitle
+			// 
+			lblSavingsTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblSavingsTitle.Location = new Point(0, 0);
+			lblSavingsTitle.Name = "lblSavingsTitle";
+			lblSavingsTitle.Size = new Size(100, 23);
+			lblSavingsTitle.TabIndex = 1;
+			lblSavingsTitle.Text = "SAVINGS";
+			lblSavingsTitle.TextAlign = ContentAlignment.MiddleLeft;
+			lblSavingsTitle.Click += button3_Click;
+			// 
+			// lblSavingsDescription
+			// 
+			lblSavingsDescription.Font = new Font("Segoe UI", 12F);
+			lblSavingsDescription.Location = new Point(0, 0);
+			lblSavingsDescription.Name = "lblSavingsDescription";
+			lblSavingsDescription.Size = new Size(100, 23);
+			lblSavingsDescription.TabIndex = 2;
+			lblSavingsDescription.Text = "WITHDRAWAL FROM EMERGENCY OR GOAL FUNDS";
+			lblSavingsDescription.TextAlign = ContentAlignment.MiddleLeft;
+			lblSavingsDescription.Click += button3_Click;
 			// 
 			// pnlFooter
 			// 
@@ -322,9 +437,9 @@ namespace SmartCashDisbursementApp
 			BackColor = Color.FromArgb(248, 249, 251);
 			ClientSize = new Size(800, 520);
 			Controls.Add(pnlFooter);
-			Controls.Add(button3);
-			Controls.Add(button2);
-			Controls.Add(button1);
+			Controls.Add(pnlSavingsCard);
+			Controls.Add(pnlWantsCard);
+			Controls.Add(pnlNeedsCard);
 			Controls.Add(lblReview);
 			Controls.Add(lblAvailableBalance);
 			Controls.Add(lblAmountHint);
@@ -343,6 +458,9 @@ namespace SmartCashDisbursementApp
 			pnlHeader.PerformLayout();
 			pnlAmount.ResumeLayout(false);
 			pnlAmount.PerformLayout();
+			pnlNeedsCard.ResumeLayout(false);
+			pnlWantsCard.ResumeLayout(false);
+			pnlSavingsCard.ResumeLayout(false);
 			pnlFooter.ResumeLayout(false);
 			pnlSecurityFooter.ResumeLayout(false);
 			pnlSecurityFooter.PerformLayout();
@@ -364,9 +482,18 @@ namespace SmartCashDisbursementApp
 		private Label lblPeso;
 		private TextBox txtAmount;
 		private Label lblAmountHint;
-		private Button button1;
-		private Button button2;
-		private Button button3;
+		private Panel pnlNeedsCard;
+		private Label lblNeedsIndex;
+		private Label lblNeedsTitle;
+		private Label lblNeedsDescription;
+		private Panel pnlWantsCard;
+		private Label lblWantsIndex;
+		private Label lblWantsTitle;
+		private Label lblWantsDescription;
+		private Panel pnlSavingsCard;
+		private Label lblSavingsIndex;
+		private Label lblSavingsTitle;
+		private Label lblSavingsDescription;
 		private Panel pnlFooter;
 		private Panel pnlSecurityFooter;
 		private Panel actionBar;

@@ -1,5 +1,6 @@
 using System;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
@@ -27,6 +28,7 @@ namespace SmartCashDisbursementApp
 			dateTimeTimer.Start();
 			LoadAvailableBalance();
 			Resize += WithdrawalForm_Resize;
+			Shown += WithdrawalForm_Shown;
 			pnlSecurityFooter.Resize += PnlSecurityFooter_Resize;
 			ApplyResponsiveLayout();
 		}
@@ -183,9 +185,9 @@ namespace SmartCashDisbursementApp
 
 		private void SetCategoryButtonsEnabled(bool enabled)
 		{
-			button1.Enabled = enabled;
-			button2.Enabled = enabled;
-			button3.Enabled = enabled;
+			pnlNeedsCard.Enabled = enabled;
+			pnlWantsCard.Enabled = enabled;
+			pnlSavingsCard.Enabled = enabled;
 		}
 
 		private bool TryGetAmount(out decimal amount)
@@ -270,13 +272,19 @@ namespace SmartCashDisbursementApp
 			ApplyResponsiveLayout();
 		}
 
+		private void WithdrawalForm_Shown(object sender, EventArgs e)
+		{
+			ApplyResponsiveLayout();
+		}
+
 		private void ApplyResponsiveLayout()
 		{
-			if (pnlAmount == null)
+			if (pnlAmount == null || pnlNeedsCard == null || pnlWantsCard == null || pnlSavingsCard == null)
 				return;
 
-			int contentWidth = Math.Min(760, Math.Max(0, ClientSize.Width - 48));
-			int contentLeft = (ClientSize.Width - contentWidth) / 2;
+			int horizontalMargin = Math.Clamp(ClientSize.Width / 22, 24, 96);
+			int contentWidth = Math.Max(1, ClientSize.Width - (horizontalMargin * 2));
+			int contentLeft = horizontalMargin;
 			int y = pnlHeader.Bottom + 28;
 
 			label1.Location = new Point(contentLeft + (contentWidth - label1.Width) / 2, y);
@@ -292,22 +300,75 @@ namespace SmartCashDisbursementApp
 			lblAmountHint.Location = new Point(contentLeft + (contentWidth - lblAmountHint.Width) / 2, y);
 			y = lblAmountHint.Bottom + 8;
 
-			label4.Location = new Point(contentLeft, y);
-			int balanceWidth = Math.Min(310, contentWidth);
-			lblAvailableBalance.Bounds = new Rectangle(contentLeft + contentWidth - balanceWidth, y, balanceWidth, 22);
+			int categoryGap = Math.Min(24, Math.Max(12, contentWidth / 24));
+			int cardWidth = Math.Min(520, Math.Max(1, (contentWidth - categoryGap * 2) / 3));
+			int categoryGroupWidth = cardWidth * 3 + categoryGap * 2;
+			int categoryLeft = contentLeft + (contentWidth - categoryGroupWidth) / 2;
+			label4.Location = new Point(categoryLeft, y);
+			int balanceWidth = Math.Min(310, categoryGroupWidth);
+			lblAvailableBalance.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth, y, balanceWidth, 22);
 			y = Math.Max(label4.Bottom, lblAvailableBalance.Bottom) + 10;
 
-			int categoryGap = Math.Min(24, Math.Max(12, contentWidth / 24));
-			int categoryButtonWidth = Math.Min(190, Math.Max(1, (contentWidth - categoryGap * 2) / 3));
-			int categoryGroupWidth = categoryButtonWidth * 3 + categoryGap * 2;
-			int categoryLeft = contentLeft + (contentWidth - categoryGroupWidth) / 2;
-			button1.Bounds = new Rectangle(categoryLeft, y, categoryButtonWidth, 90);
-			button2.Bounds = new Rectangle(categoryLeft + categoryButtonWidth + categoryGap, y, categoryButtonWidth, 90);
-			button3.Bounds = new Rectangle(categoryLeft + (categoryButtonWidth + categoryGap) * 2, y, categoryButtonWidth, 90);
+			int cardHeight = Math.Clamp((int)((pnlFooter.Top - y - 64) * 0.64), 200, 320);
+			LayoutCategoryCard(pnlNeedsCard, lblNeedsIndex, lblNeedsTitle, lblNeedsDescription, categoryLeft, y, cardWidth, cardHeight);
+			LayoutCategoryCard(pnlWantsCard, lblWantsIndex, lblWantsTitle, lblWantsDescription, categoryLeft + cardWidth + categoryGap, y, cardWidth, cardHeight);
+			LayoutCategoryCard(pnlSavingsCard, lblSavingsIndex, lblSavingsTitle, lblSavingsDescription, categoryLeft + (cardWidth + categoryGap) * 2, y, cardWidth, cardHeight);
 
-			y = button1.Bottom + 14;
+			y += cardHeight + 14;
 			lblReview.Bounds = new Rectangle(contentLeft, y, contentWidth, 44);
 			PositionDateTimeLabel();
+		}
+
+		private void LayoutCategoryCard(Panel card, Label badge, Label title, Label description, int left, int top, int width, int height)
+		{
+			card.Bounds = new Rectangle(left, top, width, height);
+
+			int padding = Math.Max(18, width / 22);
+			int badgeSize = Math.Min(96, Math.Min((int)(width * 0.22), (int)(height * 0.28)));
+			int titleHeight = Math.Max(48, (int)(height * 0.24));
+			int descriptionHeight = Math.Max(60, (int)(height * 0.28));
+			int textGap = Math.Max(8, padding / 2);
+			int textBlockHeight = titleHeight + textGap + descriptionHeight;
+			int textTop = Math.Max(padding, (height - textBlockHeight) / 2);
+			int textLeft = padding + badgeSize + Math.Max(12, padding / 2);
+			int textWidth = Math.Max(1, width - textLeft - padding);
+			bool badgeDimensionsChanged = badge.Width != badgeSize || badge.Height != badgeSize;
+
+			badge.Location = new Point(padding, textTop + (textBlockHeight - badgeSize) / 2);
+			badge.Size = new Size(badgeSize, badgeSize);
+			SetCategoryFontSize(badge, Math.Clamp(badgeSize * 0.28F, 22F, 28F));
+			if (badgeDimensionsChanged)
+			{
+				badge.Region?.Dispose();
+				using (var badgePath = new GraphicsPath())
+				{
+					badgePath.AddEllipse(0, 0, badgeSize, badgeSize);
+					badge.Region = new Region(badgePath);
+				}
+			}
+
+			title.Location = new Point(textLeft, textTop);
+			title.Size = new Size(textWidth, titleHeight);
+			SetCategoryFontSize(title, Math.Clamp(width * 0.055F, 18F, 22F));
+
+			description.Location = new Point(textLeft, textTop + titleHeight + textGap);
+			description.Size = new Size(textWidth, descriptionHeight);
+			SetCategoryFontSize(description, Math.Clamp(width * 0.032F, 12F, 14F));
+		}
+
+		private void SetCategoryFontSize(Label label, float size)
+		{
+			if (Math.Abs(label.Font.Size - size) < 0.1F)
+				return;
+
+			Font previousFont = label.Font;
+			label.Font = new Font(previousFont.FontFamily, size, previousFont.Style, previousFont.Unit, previousFont.GdiCharSet, previousFont.GdiVerticalFont);
+			previousFont.Dispose();
+		}
+
+		private void label1_Click(object sender, EventArgs e)
+		{
+
 		}
 	}
 }
