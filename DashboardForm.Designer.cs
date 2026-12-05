@@ -21,7 +21,9 @@
 		private void InitializeComponent()
 		{
 			components = new System.ComponentModel.Container();
+			System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(DashboardForm));
 			pnlHeader = new Panel();
+			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
 			lblAppSubtitle = new Label();
 			btnSignOut = new Button();
@@ -45,6 +47,7 @@
 			lblDateTime = new Label();
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlHeader.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlMain.SuspendLayout();
 			pnlCashDeposit.SuspendLayout();
 			pnlCashWithdrawal.SuspendLayout();
@@ -55,6 +58,7 @@
 			// pnlHeader
 			// 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(pbSchoolIcon);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Controls.Add(lblAppSubtitle);
 			pnlHeader.Controls.Add(btnSignOut);
@@ -64,6 +68,16 @@
 			pnlHeader.Padding = new Padding(10);
 			pnlHeader.Size = new Size(800, 76);
 			pnlHeader.TabIndex = 3;
+			// 
+			// pbSchoolIcon
+			// 
+			pbSchoolIcon.Image = (Image)resources.GetObject("pbSchoolIcon.Image");
+			pbSchoolIcon.Location = new Point(16, 11);
+			pbSchoolIcon.Name = "pbSchoolIcon";
+			pbSchoolIcon.Size = new Size(64, 54);
+			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 4;
+			pbSchoolIcon.TabStop = false;
 			// 
 			// lblAppName
 			// 
@@ -338,6 +352,7 @@
 			Load += DashboardForm_Load;
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlMain.ResumeLayout(false);
 			pnlCashDeposit.ResumeLayout(false);
 			pnlCashWithdrawal.ResumeLayout(false);
@@ -349,6 +364,7 @@
 		}
 
 		private System.Windows.Forms.Panel pnlHeader;
+		private System.Windows.Forms.PictureBox pbSchoolIcon;
         private System.Windows.Forms.Label lblAppName;
         private System.Windows.Forms.Label lblAppSubtitle;
         private System.Windows.Forms.Button btnSignOut;
