@@ -180,7 +180,7 @@
 			lblCashDepositAssistance.Size = new Size(180, 18);
 			lblCashDepositAssistance.TabIndex = 3;
 			lblCashDepositAssistance.Text = "(Ask for Assistance)";
-			lblCashDepositAssistance.TextAlign = ContentAlignment.MiddleCenter;
+			lblCashDepositAssistance.TextAlign = ContentAlignment.MiddleLeft;
 			// 
 			// lblAName
 			// 

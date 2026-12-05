@@ -116,17 +116,12 @@ namespace SmartCashDisbursementApp
             lblWelcome.Top = lblSubtitle.Bottom + 4;
             pnlMain.Top = contentTop + Math.Max(0, (contentHeight - cardHeight) / 2);
 
-            LayoutCard(pnlCashDeposit, lblAIndex, lblAName, 0, cardWidth, cardHeight, 22F);
-            LayoutCard(pnlCashWithdrawal, lblBIndex, lblBName, cardWidth + spacing, cardWidth, cardHeight, 22F);
-            LayoutCard(pnlBudgeting, lblCIndex, lblCName, (cardWidth + spacing) * 2, cardWidth, cardHeight, 22F);
-
-            int assistanceHeight = Math.Max(20, (int)(cardHeight * 0.07));
-            int cardPadding = Math.Max(14, cardWidth / 22);
-            lblCashDepositAssistance.Location = new Point(cardPadding, cardHeight - cardPadding - assistanceHeight);
-            lblCashDepositAssistance.Size = new Size(cardWidth - (cardPadding * 2), assistanceHeight);
+            LayoutCard(pnlCashDeposit, lblAIndex, lblAName, lblCashDepositAssistance, 0, cardWidth, cardHeight, 22F);
+            LayoutCard(pnlCashWithdrawal, lblBIndex, lblBName, null, cardWidth + spacing, cardWidth, cardHeight, 22F);
+            LayoutCard(pnlBudgeting, lblCIndex, lblCName, null, (cardWidth + spacing) * 2, cardWidth, cardHeight, 22F);
         }
 
-        private void LayoutCard(Panel card, Label badge, Label name, int left, int width, int height, float fontSize)
+        private void LayoutCard(Panel card, Label badge, Label name, Label? assistance, int left, int width, int height, float fontSize)
         {
             card.Location = new Point(left, 0);
             card.Size = new Size(width, height);
@@ -155,9 +150,16 @@ namespace SmartCashDisbursementApp
             }
 
             int nameLeft = padding + badgeSize + textGap;
+            int nameWidth = Math.Max(1, width - nameLeft - padding);
             name.Location = new Point(nameLeft, rowTop);
-            name.Size = new Size(Math.Max(1, width - nameLeft - padding), rowHeight);
+            name.Size = new Size(nameWidth, rowHeight);
             SetFontSize(name, Math.Clamp(width * 0.055F, fontSize - 2F, fontSize));
+
+            if (assistance != null)
+            {
+                assistance.Location = new Point(nameLeft, rowTop + rowHeight + Math.Max(2, padding / 4));
+                assistance.Size = new Size(nameWidth, assistanceHeight);
+            }
         }
 
         private void SetFontSize(Label label, float size)
