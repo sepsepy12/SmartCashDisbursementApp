@@ -22,16 +22,14 @@ namespace SmartCashDisbursementApp
 		private void InitializeComponent()
 		{
 			components = new Container();
+			ComponentResourceManager resources = new ComponentResourceManager(typeof(DepositForm));
 			pnlHeader = new Panel();
+			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
-			lblSectionTitle = new Label();
 			lblSubTitle = new Label();
+			lblSectionTitle = new Label();
 			pnlContent = new Panel();
-			pnlAmountBox = new Panel();
-			lblPeso = new Label();
-			txtAmountDisplay = new TextBox();
-			lblAmountHint = new Label();
-			lblChooseMethod = new Label();
+			label1 = new Label();
 			pnlOptions = new Panel();
 			pnlAuto = new Panel();
 			lblAutoIndex = new Label();
@@ -42,28 +40,33 @@ namespace SmartCashDisbursementApp
 			lblSpecificTitle = new Label();
 			lblSpecificDesc = new Label();
 			pnlCategorySelection = new Panel();
-			btnNeeds = new Button();
-			btnWants = new Button();
 			btnSavings = new Button();
+			btnWants = new Button();
+			btnNeeds = new Button();
 			pnlSpecificReview = new Panel();
 			lblSpecificReview = new Label();
 			btnChangeCategory = new Button();
+			lblChooseMethod = new Label();
+			lblAmountHint = new Label();
+			pnlAmountBox = new Panel();
+			lblPeso = new Label();
+			txtAmountDisplay = new TextBox();
 			pnlFooter = new Panel();
-			pnlActionBar = new Panel();
-			lblFooter = new Label();
 			lblDateTime = new Label();
+			lblFooter = new Label();
+			pnlActionBar = new Panel();
 			btnBack = new Button();
 			btnConfirm = new Button();
-			label1 = new Label();
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlHeader.SuspendLayout();
+			((ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlContent.SuspendLayout();
-			pnlAmountBox.SuspendLayout();
 			pnlOptions.SuspendLayout();
 			pnlAuto.SuspendLayout();
 			pnlSpecific.SuspendLayout();
 			pnlCategorySelection.SuspendLayout();
 			pnlSpecificReview.SuspendLayout();
+			pnlAmountBox.SuspendLayout();
 			pnlFooter.SuspendLayout();
 			pnlActionBar.SuspendLayout();
 			SuspendLayout();
@@ -71,6 +74,7 @@ namespace SmartCashDisbursementApp
 			// pnlHeader
 			// 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(pbSchoolIcon);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Controls.Add(lblSubTitle);
 			pnlHeader.Dock = DockStyle.Top;
@@ -78,6 +82,16 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Name = "pnlHeader";
 			pnlHeader.Size = new Size(800, 76);
 			pnlHeader.TabIndex = 6;
+			// 
+			// pbSchoolIcon
+			// 
+			pbSchoolIcon.Image = (Image)resources.GetObject("pbSchoolIcon.Image");
+			pbSchoolIcon.Location = new Point(16, 11);
+			pbSchoolIcon.Name = "pbSchoolIcon";
+			pbSchoolIcon.Size = new Size(64, 54);
+			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 7;
+			pbSchoolIcon.TabStop = false;
 			// 
 			// lblAppName
 			// 
@@ -90,16 +104,6 @@ namespace SmartCashDisbursementApp
 			lblAppName.TabIndex = 0;
 			lblAppName.Text = "SMART CASH DISBURSEMENT";
 			// 
-			// lblSectionTitle
-			// 
-			lblSectionTitle.AutoSize = true;
-			lblSectionTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
-			lblSectionTitle.Location = new Point(330, 16);
-			lblSectionTitle.Name = "lblSectionTitle";
-			lblSectionTitle.Size = new Size(149, 30);
-			lblSectionTitle.TabIndex = 5;
-			lblSectionTitle.Text = "CASH DEPOSIT";
-			// 
 			// lblSubTitle
 			// 
 			lblSubTitle.AutoSize = true;
@@ -107,61 +111,48 @@ namespace SmartCashDisbursementApp
 			lblSubTitle.ForeColor = Color.FromArgb(164, 213, 255);
 			lblSubTitle.Location = new Point(98, 42);
 			lblSubTitle.Name = "lblSubTitle";
-			lblSubTitle.Size = new Size(190, 20);
+			lblSubTitle.Size = new Size(171, 20);
 			lblSubTitle.TabIndex = 4;
 			lblSubTitle.Text = "BUDGETING MACHINE";
 			// 
-			// pnlAmountBox
+			// lblSectionTitle
 			// 
-			pnlAmountBox.BackColor = Color.WhiteSmoke;
-			pnlAmountBox.BorderStyle = BorderStyle.FixedSingle;
-			pnlAmountBox.Controls.Add(lblPeso);
-			pnlAmountBox.Controls.Add(txtAmountDisplay);
-			pnlAmountBox.Location = new Point(140, 76);
-			pnlAmountBox.Name = "pnlAmountBox";
-			pnlAmountBox.Size = new Size(520, 70);
-			pnlAmountBox.TabIndex = 3;
-			pnlAmountBox.Paint += pnlAmountBox_Paint;
+			lblSectionTitle.AutoSize = true;
+			lblSectionTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+			lblSectionTitle.Location = new Point(330, 16);
+			lblSectionTitle.Name = "lblSectionTitle";
+			lblSectionTitle.Size = new Size(168, 30);
+			lblSectionTitle.TabIndex = 5;
+			lblSectionTitle.Text = "CASH DEPOSIT";
 			// 
-			// lblPeso
+			// pnlContent
 			// 
-			lblPeso.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-			lblPeso.Location = new Point(20, 12);
-			lblPeso.Name = "lblPeso";
-			lblPeso.Size = new Size(40, 40);
-			lblPeso.TabIndex = 0;
-			lblPeso.Text = "₱";
-			lblPeso.TextAlign = ContentAlignment.MiddleCenter;
+			pnlContent.AutoScroll = true;
+			pnlContent.BackColor = Color.WhiteSmoke;
+			pnlContent.Controls.Add(label1);
+			pnlContent.Controls.Add(pnlOptions);
+			pnlContent.Controls.Add(pnlCategorySelection);
+			pnlContent.Controls.Add(pnlSpecificReview);
+			pnlContent.Controls.Add(lblChooseMethod);
+			pnlContent.Controls.Add(lblAmountHint);
+			pnlContent.Controls.Add(pnlAmountBox);
+			pnlContent.Controls.Add(lblSectionTitle);
+			pnlContent.Dock = DockStyle.Fill;
+			pnlContent.Location = new Point(0, 76);
+			pnlContent.Name = "pnlContent";
+			pnlContent.Size = new Size(800, 408);
+			pnlContent.TabIndex = 0;
 			// 
-			// txtAmountDisplay
+			// label1
 			// 
-			txtAmountDisplay.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
-			txtAmountDisplay.Location = new Point(70, 12);
-			txtAmountDisplay.Name = "txtAmountDisplay";
-			txtAmountDisplay.Size = new Size(430, 39);
-			txtAmountDisplay.TabIndex = 1;
-			txtAmountDisplay.Text = "0.00";
-			txtAmountDisplay.TextAlign = HorizontalAlignment.Center;
-			// 
-			// lblAmountHint
-			// 
-			lblAmountHint.AutoSize = true;
-			lblAmountHint.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
-			lblAmountHint.Location = new Point(330, 149);
-			lblAmountHint.Name = "lblAmountHint";
-			lblAmountHint.Size = new Size(192, 15);
-			lblAmountHint.TabIndex = 2;
-			lblAmountHint.Text = "(Enter amount via numeric keypad)";
-			// 
-			// lblChooseMethod
-			// 
-			lblChooseMethod.AutoSize = true;
-			lblChooseMethod.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			lblChooseMethod.Location = new Point(140, 164);
-			lblChooseMethod.Name = "lblChooseMethod";
-			lblChooseMethod.Size = new Size(212, 21);
-			lblChooseMethod.TabIndex = 1;
-			lblChooseMethod.Text = "2. Choose deposit method:";
+			label1.AutoSize = true;
+			label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			label1.Location = new Point(140, 52);
+			label1.Name = "label1";
+			label1.Size = new Size(313, 21);
+			label1.TabIndex = 8;
+			label1.Text = "1. How much would you like to deposit?";
+			label1.Click += label1_Click;
 			// 
 			// pnlOptions
 			// 
@@ -278,58 +269,6 @@ namespace SmartCashDisbursementApp
 			pnlCategorySelection.Size = new Size(520, 70);
 			pnlCategorySelection.TabIndex = 9;
 			pnlCategorySelection.Visible = false;
-			pnlSpecificReview.BackColor = Color.White;
-			pnlSpecificReview.BorderStyle = BorderStyle.FixedSingle;
-			pnlSpecificReview.Controls.Add(lblSpecificReview);
-			pnlSpecificReview.Controls.Add(btnChangeCategory);
-			pnlSpecificReview.Location = new Point(140, 344);
-			pnlSpecificReview.Name = "pnlSpecificReview";
-			pnlSpecificReview.Size = new Size(520, 70);
-			pnlSpecificReview.Visible = false;
-			lblSpecificReview.Dock = DockStyle.Top;
-			lblSpecificReview.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			lblSpecificReview.Height = 40;
-			lblSpecificReview.ForeColor = Color.FromArgb(20, 42, 78);
-			lblSpecificReview.TextAlign = ContentAlignment.MiddleCenter;
-			btnChangeCategory.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-			btnChangeCategory.BackColor = Color.FromArgb(90, 100, 115);
-			btnChangeCategory.FlatAppearance.BorderSize = 0;
-			btnChangeCategory.FlatStyle = FlatStyle.Flat;
-			btnChangeCategory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-			btnChangeCategory.ForeColor = Color.White;
-			btnChangeCategory.Location = new Point(360, 40);
-			btnChangeCategory.Name = "btnChangeCategory";
-			btnChangeCategory.Size = new Size(150, 26);
-			btnChangeCategory.Text = "CHANGE CATEGORY";
-			btnChangeCategory.UseVisualStyleBackColor = false;
-			btnChangeCategory.Click += btnChangeCategory_Click;
-			// btnNeeds
-			// 
-			btnNeeds.BackColor = Color.WhiteSmoke;
-			btnNeeds.FlatStyle = FlatStyle.Flat;
-			btnNeeds.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-			btnNeeds.Location = new Point(0, 10);
-			btnNeeds.Name = "btnNeeds";
-			btnNeeds.Size = new Size(165, 50);
-			btnNeeds.TabIndex = 0;
-			btnNeeds.Tag = "Needs";
-			btnNeeds.Text = "NEEDS";
-			btnNeeds.UseVisualStyleBackColor = false;
-			btnNeeds.Click += CategoryButton_Click;
-			// 
-			// btnWants
-			// 
-			btnWants.BackColor = Color.WhiteSmoke;
-			btnWants.FlatStyle = FlatStyle.Flat;
-			btnWants.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-			btnWants.Location = new Point(177, 10);
-			btnWants.Name = "btnWants";
-			btnWants.Size = new Size(165, 50);
-			btnWants.TabIndex = 1;
-			btnWants.Tag = "Wants";
-			btnWants.Text = "WANTS";
-			btnWants.UseVisualStyleBackColor = false;
-			btnWants.Click += CategoryButton_Click;
 			// 
 			// btnSavings
 			// 
@@ -345,6 +284,125 @@ namespace SmartCashDisbursementApp
 			btnSavings.UseVisualStyleBackColor = false;
 			btnSavings.Click += CategoryButton_Click;
 			// 
+			// btnWants
+			// 
+			btnWants.BackColor = Color.WhiteSmoke;
+			btnWants.FlatStyle = FlatStyle.Flat;
+			btnWants.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+			btnWants.Location = new Point(177, 10);
+			btnWants.Name = "btnWants";
+			btnWants.Size = new Size(165, 50);
+			btnWants.TabIndex = 1;
+			btnWants.Tag = "Wants";
+			btnWants.Text = "WANTS";
+			btnWants.UseVisualStyleBackColor = false;
+			btnWants.Click += CategoryButton_Click;
+			// 
+			// btnNeeds
+			// 
+			btnNeeds.BackColor = Color.WhiteSmoke;
+			btnNeeds.FlatStyle = FlatStyle.Flat;
+			btnNeeds.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+			btnNeeds.Location = new Point(0, 10);
+			btnNeeds.Name = "btnNeeds";
+			btnNeeds.Size = new Size(165, 50);
+			btnNeeds.TabIndex = 0;
+			btnNeeds.Tag = "Needs";
+			btnNeeds.Text = "NEEDS";
+			btnNeeds.UseVisualStyleBackColor = false;
+			btnNeeds.Click += CategoryButton_Click;
+			// 
+			// pnlSpecificReview
+			// 
+			pnlSpecificReview.BackColor = Color.White;
+			pnlSpecificReview.BorderStyle = BorderStyle.FixedSingle;
+			pnlSpecificReview.Controls.Add(lblSpecificReview);
+			pnlSpecificReview.Controls.Add(btnChangeCategory);
+			pnlSpecificReview.Location = new Point(140, 344);
+			pnlSpecificReview.Name = "pnlSpecificReview";
+			pnlSpecificReview.Size = new Size(520, 70);
+			pnlSpecificReview.TabIndex = 10;
+			pnlSpecificReview.Visible = false;
+			// 
+			// lblSpecificReview
+			// 
+			lblSpecificReview.Dock = DockStyle.Top;
+			lblSpecificReview.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblSpecificReview.ForeColor = Color.FromArgb(20, 42, 78);
+			lblSpecificReview.Location = new Point(0, 0);
+			lblSpecificReview.Name = "lblSpecificReview";
+			lblSpecificReview.Size = new Size(518, 40);
+			lblSpecificReview.TabIndex = 0;
+			lblSpecificReview.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// btnChangeCategory
+			// 
+			btnChangeCategory.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+			btnChangeCategory.BackColor = Color.FromArgb(90, 100, 115);
+			btnChangeCategory.FlatAppearance.BorderSize = 0;
+			btnChangeCategory.FlatStyle = FlatStyle.Flat;
+			btnChangeCategory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			btnChangeCategory.ForeColor = Color.White;
+			btnChangeCategory.Location = new Point(360, 40);
+			btnChangeCategory.Name = "btnChangeCategory";
+			btnChangeCategory.Size = new Size(150, 26);
+			btnChangeCategory.TabIndex = 1;
+			btnChangeCategory.Text = "CHANGE CATEGORY";
+			btnChangeCategory.UseVisualStyleBackColor = false;
+			btnChangeCategory.Click += btnChangeCategory_Click;
+			// 
+			// lblChooseMethod
+			// 
+			lblChooseMethod.AutoSize = true;
+			lblChooseMethod.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblChooseMethod.Location = new Point(140, 164);
+			lblChooseMethod.Name = "lblChooseMethod";
+			lblChooseMethod.Size = new Size(212, 21);
+			lblChooseMethod.TabIndex = 1;
+			lblChooseMethod.Text = "2. Choose deposit method:";
+			// 
+			// lblAmountHint
+			// 
+			lblAmountHint.AutoSize = true;
+			lblAmountHint.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+			lblAmountHint.Location = new Point(330, 149);
+			lblAmountHint.Name = "lblAmountHint";
+			lblAmountHint.Size = new Size(192, 15);
+			lblAmountHint.TabIndex = 2;
+			lblAmountHint.Text = "(Enter amount via numeric keypad)";
+			// 
+			// pnlAmountBox
+			// 
+			pnlAmountBox.BackColor = Color.WhiteSmoke;
+			pnlAmountBox.BorderStyle = BorderStyle.FixedSingle;
+			pnlAmountBox.Controls.Add(lblPeso);
+			pnlAmountBox.Controls.Add(txtAmountDisplay);
+			pnlAmountBox.Location = new Point(140, 76);
+			pnlAmountBox.Name = "pnlAmountBox";
+			pnlAmountBox.Size = new Size(520, 70);
+			pnlAmountBox.TabIndex = 3;
+			pnlAmountBox.Paint += pnlAmountBox_Paint;
+			// 
+			// lblPeso
+			// 
+			lblPeso.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+			lblPeso.Location = new Point(20, 12);
+			lblPeso.Name = "lblPeso";
+			lblPeso.Size = new Size(40, 40);
+			lblPeso.TabIndex = 0;
+			lblPeso.Text = "₱";
+			lblPeso.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// txtAmountDisplay
+			// 
+			txtAmountDisplay.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+			txtAmountDisplay.Location = new Point(70, 12);
+			txtAmountDisplay.Name = "txtAmountDisplay";
+			txtAmountDisplay.Size = new Size(430, 39);
+			txtAmountDisplay.TabIndex = 1;
+			txtAmountDisplay.Text = "0.00";
+			txtAmountDisplay.TextAlign = HorizontalAlignment.Center;
+			// 
 			// pnlFooter
 			// 
 			pnlFooter.BackColor = Color.FromArgb(8, 52, 105);
@@ -352,20 +410,25 @@ namespace SmartCashDisbursementApp
 			pnlFooter.Controls.Add(lblFooter);
 			pnlFooter.Controls.Add(pnlActionBar);
 			pnlFooter.Dock = DockStyle.Bottom;
+			pnlFooter.Location = new Point(0, 484);
 			pnlFooter.Name = "pnlFooter";
-			pnlFooter.Visible = true;
-			pnlFooter.Height = 116;
+			pnlFooter.Size = new Size(800, 116);
 			pnlFooter.TabIndex = 7;
-			pnlActionBar.BackColor = Color.FromArgb(8, 52, 105);
-			pnlActionBar.Controls.Add(btnBack);
-			pnlActionBar.Controls.Add(btnConfirm);
-			pnlActionBar.Dock = DockStyle.Top;
-			pnlActionBar.Visible = true;
-			pnlActionBar.Height = 52;
+			// 
+			// lblDateTime
+			// 
+			lblDateTime.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
+			lblDateTime.AutoSize = true;
+			lblDateTime.Font = new Font("Segoe UI", 10F);
+			lblDateTime.ForeColor = Color.White;
+			lblDateTime.Location = new Point(1220, 75);
+			lblDateTime.Name = "lblDateTime";
+			lblDateTime.Size = new Size(0, 19);
+			lblDateTime.TabIndex = 0;
+			lblDateTime.TextAlign = ContentAlignment.MiddleRight;
 			// 
 			// lblFooter
 			// 
-			lblFooter.AutoSize = false;
 			lblFooter.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblFooter.ForeColor = Color.White;
 			lblFooter.Location = new Point(24, 60);
@@ -374,16 +437,20 @@ namespace SmartCashDisbursementApp
 			lblFooter.TabIndex = 0;
 			lblFooter.Text = "SECURE SYSTEM\r\nYour security is our priority.";
 			lblFooter.TextAlign = ContentAlignment.MiddleLeft;
-			lblDateTime.Anchor = AnchorStyles.Right | AnchorStyles.Bottom;
-			lblDateTime.AutoSize = true;
-			lblDateTime.Font = new Font("Segoe UI", 10F);
-			lblDateTime.ForeColor = Color.White;
-			lblDateTime.Location = new Point(620, 75);
-			lblDateTime.TextAlign = ContentAlignment.MiddleRight;
+			// 
+			// pnlActionBar
+			// 
+			pnlActionBar.BackColor = Color.FromArgb(8, 52, 105);
+			pnlActionBar.Controls.Add(btnBack);
+			pnlActionBar.Controls.Add(btnConfirm);
+			pnlActionBar.Dock = DockStyle.Top;
+			pnlActionBar.Location = new Point(0, 0);
+			pnlActionBar.Name = "pnlActionBar";
+			pnlActionBar.Size = new Size(800, 52);
+			pnlActionBar.TabIndex = 1;
 			// 
 			// btnBack
 			// 
-			btnBack.Anchor = AnchorStyles.Left | AnchorStyles.Top;
 			btnBack.BackColor = Color.FromArgb(90, 100, 115);
 			btnBack.Cursor = Cursors.Hand;
 			btnBack.FlatAppearance.BorderSize = 0;
@@ -400,51 +467,31 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnConfirm
 			// 
-			btnConfirm.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+			btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			btnConfirm.BackColor = Color.FromArgb(10, 125, 55);
 			btnConfirm.Cursor = Cursors.Hand;
 			btnConfirm.FlatAppearance.BorderSize = 0;
 			btnConfirm.FlatStyle = FlatStyle.Flat;
 			btnConfirm.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			btnConfirm.ForeColor = Color.White;
-			btnConfirm.Location = new Point(626, 7);
+			btnConfirm.Location = new Point(1226, 7);
 			btnConfirm.Name = "btnConfirm";
 			btnConfirm.Size = new Size(150, 38);
 			btnConfirm.TabIndex = 2;
 			btnConfirm.Text = "CONFIRM";
-			btnConfirm.Visible = true;
 			btnConfirm.UseVisualStyleBackColor = false;
 			btnConfirm.Click += button4_Click;
 			// 
-			// label1
+			// clockTimer
 			// 
-			label1.AutoSize = true;
-			label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label1.Location = new Point(140, 52);
-			label1.Name = "label1";
-			label1.Size = new Size(313, 21);
-			label1.TabIndex = 8;
-			label1.Text = "1. How much would you like to deposit?";
-			label1.Click += label1_Click;
+			clockTimer.Interval = 1000;
+			clockTimer.Tick += clockTimer_Tick;
 			// 
 			// DepositForm
 			// 
 			AutoScaleDimensions = new SizeF(12F, 30F);
 			AutoScaleMode = AutoScaleMode.Font;
 			ClientSize = new Size(800, 600);
-			pnlContent.AutoScroll = true;
-			pnlContent.BackColor = Color.WhiteSmoke;
-			pnlContent.Controls.Add(label1);
-			pnlContent.Controls.Add(pnlOptions);
-			pnlContent.Controls.Add(pnlCategorySelection);
-			pnlContent.Controls.Add(pnlSpecificReview);
-			pnlContent.Controls.Add(lblChooseMethod);
-			pnlContent.Controls.Add(lblAmountHint);
-			pnlContent.Controls.Add(pnlAmountBox);
-			pnlContent.Controls.Add(lblSectionTitle);
-			pnlContent.Dock = DockStyle.Fill;
-			pnlContent.Name = "pnlContent";
-			pnlContent.TabIndex = 0;
 			Controls.Add(pnlContent);
 			Controls.Add(pnlHeader);
 			Controls.Add(pnlFooter);
@@ -453,29 +500,28 @@ namespace SmartCashDisbursementApp
 			Name = "DepositForm";
 			Text = "Deposit";
 			WindowState = FormWindowState.Maximized;
-			Load += DepositForm_Load;
 			FormClosed += DepositForm_FormClosed;
-			clockTimer.Interval = 1000;
-			clockTimer.Tick += clockTimer_Tick;
+			Load += DepositForm_Load;
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
+			((ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlContent.ResumeLayout(false);
 			pnlContent.PerformLayout();
-			pnlAmountBox.ResumeLayout(false);
-			pnlAmountBox.PerformLayout();
 			pnlOptions.ResumeLayout(false);
 			pnlAuto.ResumeLayout(false);
 			pnlSpecific.ResumeLayout(false);
 			pnlCategorySelection.ResumeLayout(false);
 			pnlSpecificReview.ResumeLayout(false);
+			pnlAmountBox.ResumeLayout(false);
+			pnlAmountBox.PerformLayout();
 			pnlFooter.ResumeLayout(false);
 			pnlFooter.PerformLayout();
 			pnlActionBar.ResumeLayout(false);
 			ResumeLayout(false);
-			PerformLayout();
 		}
 
 		private Panel pnlHeader;
+		private PictureBox pbSchoolIcon;
         private Label lblAppName;
         private Label lblSectionTitle;
         private Label lblSubTitle;
