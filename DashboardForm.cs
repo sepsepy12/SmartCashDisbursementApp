@@ -116,9 +116,9 @@ namespace SmartCashDisbursementApp
             lblWelcome.Top = lblSubtitle.Bottom + 4;
             pnlMain.Top = contentTop + Math.Max(0, (contentHeight - cardHeight) / 2);
 
-            LayoutCard(pnlCashDeposit, pbA, lblAIndex, lblAName, 0, cardWidth, cardHeight, spacing, 22F);
-            LayoutCard(pnlCashWithdrawal, pbB, lblBIndex, lblBName, cardWidth + spacing, cardWidth, cardHeight, spacing, 22F);
-            LayoutCard(pnlBudgeting, pbC, lblCIndex, lblCName, (cardWidth + spacing) * 2, cardWidth, cardHeight, spacing, 20F);
+            LayoutCard(pnlCashDeposit, lblAIndex, lblAName, 0, cardWidth, cardHeight, 22F);
+            LayoutCard(pnlCashWithdrawal, lblBIndex, lblBName, cardWidth + spacing, cardWidth, cardHeight, 22F);
+            LayoutCard(pnlBudgeting, lblCIndex, lblCName, (cardWidth + spacing) * 2, cardWidth, cardHeight, 22F);
 
             int assistanceHeight = Math.Max(20, (int)(cardHeight * 0.07));
             int cardPadding = Math.Max(14, cardWidth / 22);
@@ -126,20 +126,17 @@ namespace SmartCashDisbursementApp
             lblCashDepositAssistance.Size = new Size(cardWidth - (cardPadding * 2), assistanceHeight);
         }
 
-        private void LayoutCard(Panel card, PictureBox icon, Label badge, Label name, int left, int width, int height, int spacing, float fontSize)
+        private void LayoutCard(Panel card, Label badge, Label name, int left, int width, int height, float fontSize)
         {
             card.Location = new Point(left, 0);
             card.Size = new Size(width, height);
 
             int padding = Math.Max(14, width / 22);
-            int iconSize = Math.Min(128, Math.Min((int)(width * 0.3), (int)(height * 0.36)));
-            icon.Size = new Size(iconSize, iconSize);
-            icon.Location = new Point((width - iconSize) / 2, padding);
-
             int badgeSize = Math.Min(96, Math.Min((int)(width * 0.22), (int)(height * 0.28)));
             int rowHeight = Math.Max(badgeSize, (int)Math.Ceiling(fontSize * 2.4));
             int assistanceHeight = Math.Max(20, (int)(height * 0.07));
-            int rowTop = height - padding - rowHeight - assistanceHeight - spacing / 2;
+            int contentHeight = Math.Max(rowHeight, height - (padding * 2) - assistanceHeight);
+            int rowTop = padding + Math.Max(0, (contentHeight - rowHeight) / 2);
             int textGap = Math.Max(12, padding / 2);
             float badgeFontSize = Math.Clamp(badgeSize * 0.28F, 22F, 28F);
             bool badgeDimensionsChanged = badge.Width != badgeSize || badge.Height != badgeSize;
@@ -160,7 +157,7 @@ namespace SmartCashDisbursementApp
             int nameLeft = padding + badgeSize + textGap;
             name.Location = new Point(nameLeft, rowTop);
             name.Size = new Size(Math.Max(1, width - nameLeft - padding), rowHeight);
-            SetFontSize(name, Math.Clamp(width * (fontSize == 20F ? 0.05F : 0.055F), fontSize - 2F, fontSize));
+            SetFontSize(name, Math.Clamp(width * 0.055F, fontSize - 2F, fontSize));
         }
 
         private void SetFontSize(Label label, float size)
