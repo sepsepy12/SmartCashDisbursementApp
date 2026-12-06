@@ -20,11 +20,31 @@ namespace SmartCashDisbursementApp
         {
             InitializeComponent();
             this.userId = userId;
+            selectionTitleLabel.Paint += selectionTitleLabel_Paint;
             UpdateDateTime();
             SelectOption('A');
             selectedOption = null;
             UpdateCardStyles();
             footerClockTimer.Start();
+        }
+
+        private void selectionTitleLabel_Paint(object? sender, PaintEventArgs e)
+        {
+            Size titleSize = TextRenderer.MeasureText(selectionTitleLabel.Text, selectionTitleLabel.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+            int titleStart = (selectionTitleLabel.ClientSize.Width - titleSize.Width) / 2;
+            int titleEnd = titleStart + titleSize.Width;
+            int lineY = selectionTitleLabel.ClientSize.Height / 2;
+            const int edgePadding = 24;
+            const int titleGap = 14;
+
+            using (var pen = new Pen(Color.FromArgb(65, 112, 166), 2F))
+            {
+                if (titleStart > edgePadding + titleGap)
+                    e.Graphics.DrawLine(pen, edgePadding, lineY, titleStart - titleGap, lineY);
+
+                if (titleEnd + titleGap < selectionTitleLabel.ClientSize.Width - edgePadding)
+                    e.Graphics.DrawLine(pen, titleEnd + titleGap, lineY, selectionTitleLabel.ClientSize.Width - edgePadding, lineY);
+            }
         }
 
         public void SelectOption(char option)

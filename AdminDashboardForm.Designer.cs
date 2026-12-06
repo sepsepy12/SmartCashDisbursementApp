@@ -4,6 +4,7 @@ namespace SmartCashDisbursementApp
 	{
 		private System.ComponentModel.IContainer components = null;
 		private Panel pnlHeader;
+		private PictureBox pbSchoolIcon;
 		private Label lblAppName;
 		private Panel pnlNavigation;
 		private FlowLayoutPanel flpNavigation;
@@ -33,6 +34,7 @@ namespace SmartCashDisbursementApp
 		{
 			components = new System.ComponentModel.Container();
 			pnlHeader = new Panel();
+			pbSchoolIcon = new PictureBox();
 			lblAppName = new Label();
 			pnlNavigation = new Panel();
 			flpNavigation = new FlowLayoutPanel();
@@ -50,6 +52,7 @@ namespace SmartCashDisbursementApp
 			lblContentTitle = new Label();
 			lblContentMessage = new Label();
 			pnlHeader.SuspendLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlNavigation.SuspendLayout();
 			flpNavigation.SuspendLayout();
 			pnlContent.SuspendLayout();
@@ -58,6 +61,7 @@ namespace SmartCashDisbursementApp
 			// pnlHeader
 			// 
 			pnlHeader.BackColor = Color.FromArgb(7, 57, 113);
+			pnlHeader.Controls.Add(pbSchoolIcon);
 			pnlHeader.Controls.Add(lblAppName);
 			pnlHeader.Dock = DockStyle.Top;
 			pnlHeader.Location = new Point(0, 0);
@@ -65,12 +69,22 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Size = new Size(1100, 82);
 			pnlHeader.TabIndex = 0;
 			// 
+			// pbSchoolIcon
+			// 
+			pbSchoolIcon.Image = Properties.Resources.PLMUN_AND_CITCS_icon;
+			pbSchoolIcon.Location = new Point(16, 11);
+			pbSchoolIcon.Name = "pbSchoolIcon";
+			pbSchoolIcon.Size = new Size(64, 54);
+			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 1;
+			pbSchoolIcon.TabStop = false;
+			// 
 			// lblAppName
 			// 
 			lblAppName.AutoSize = true;
 			lblAppName.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
 			lblAppName.ForeColor = Color.White;
-			lblAppName.Location = new Point(28, 22);
+			lblAppName.Location = new Point(96, 22);
 			lblAppName.Name = "lblAppName";
 			lblAppName.Size = new Size(469, 32);
 			lblAppName.TabIndex = 0;
@@ -222,6 +236,7 @@ namespace SmartCashDisbursementApp
 			WindowState = FormWindowState.Maximized;
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
+			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlNavigation.ResumeLayout(false);
 			flpNavigation.ResumeLayout(false);
 			pnlContent.ResumeLayout(false);
