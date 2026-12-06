@@ -28,6 +28,7 @@ namespace SmartCashDisbursementApp
 		{
 			InitializeComponent();
 			this.userId = userId;
+			lblTitle.Paint += lblTitle_Paint;
 		}
 
 		private void SpendingAnalyticsForm_Load(object sender, EventArgs e)
@@ -58,7 +59,7 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Width = pnlScroll.ClientSize.Width;
 			lblTitle.Location = new Point(contentLeft + margin, 84);
 			lblTitle.Width = Math.Max(1, contentWidth - margin * 2);
-			lblSubtitle.Location = new Point(contentLeft + margin, 120);
+			lblSubtitle.Location = new Point(contentLeft + margin, 124);
 			lblSubtitle.Width = Math.Max(1, contentWidth - margin * 2);
 			pnlOverview.Location = new Point(leftX, pnlOverview.Top);
 			pnlOverview.Width = leftWidth;
@@ -107,6 +108,25 @@ namespace SmartCashDisbursementApp
 		private void SpendingAnalyticsForm_FormClosed(object sender, FormClosedEventArgs e) => clockTimer.Stop();
 
 		private void UpdateDateTime() => lblDateTime.Text = DateTime.Now.ToString("MMM dd, yyyy | hh:mm tt");
+
+		private void lblTitle_Paint(object sender, PaintEventArgs e)
+		{
+			Size titleSize = TextRenderer.MeasureText(lblTitle.Text, lblTitle.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+			int titleStart = (lblTitle.ClientSize.Width - titleSize.Width) / 2;
+			int titleEnd = titleStart + titleSize.Width;
+			int lineY = lblTitle.ClientSize.Height / 2;
+			const int edgePadding = 24;
+			const int titleGap = 14;
+
+			using (var pen = new Pen(Color.FromArgb(65, 112, 166), 2F))
+			{
+				if (titleStart > edgePadding + titleGap)
+					e.Graphics.DrawLine(pen, edgePadding, lineY, titleStart - titleGap, lineY);
+
+				if (titleEnd + titleGap < lblTitle.ClientSize.Width - edgePadding)
+					e.Graphics.DrawLine(pen, titleEnd + titleGap, lineY, lblTitle.ClientSize.Width - edgePadding, lineY);
+			}
+		}
 
 		private void insightsList_MeasureItem(object sender, MeasureItemEventArgs e)
 		{

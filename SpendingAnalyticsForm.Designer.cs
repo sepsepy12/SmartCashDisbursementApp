@@ -27,8 +27,8 @@ namespace SmartCashDisbursementApp
 			pnlHeader.Controls.Add(schoolIconPictureBox);
 			pnlHeader.Controls.Add(new Label { Text = "SMART CASH DISBURSEMENT", Location = new Point(96, 13), AutoSize = true, Font = new Font("Segoe UI", 17F, FontStyle.Bold), ForeColor = Color.White });
 			pnlHeader.Controls.Add(new Label { Text = "BUDGETING MACHINE", Location = new Point(98, 42), AutoSize = true, Font = new Font("Segoe UI", 11F, FontStyle.Bold), ForeColor = Color.FromArgb(164, 213, 255) });
-			lblTitle = new Label { Text = "SPENDING ANALYTICS", Location = new Point(24, 84), Size = new Size(1032, 36), Font = new Font("Segoe UI", 20F, FontStyle.Bold), ForeColor = Color.FromArgb(13, 49, 108), TextAlign = ContentAlignment.MiddleCenter };
-			lblSubtitle = new Label { Text = "ANALYZE YOUR PAST SPENDING DATA", Location = new Point(24, 120), Size = new Size(1032, 28), Font = new Font("Segoe UI", 11F), ForeColor = Color.FromArgb(55, 75, 105), TextAlign = ContentAlignment.MiddleCenter };
+			lblTitle = new Label { Text = "SPENDING ANALYTICS", Location = new Point(24, 84), Size = new Size(1032, 40), Font = new Font("Segoe UI", 26F, FontStyle.Bold), ForeColor = Color.FromArgb(8, 39, 78), TextAlign = ContentAlignment.MiddleCenter };
+			lblSubtitle = new Label { Text = "ANALYZE YOUR PAST SPENDING DATA", Location = new Point(24, 124), Size = new Size(1032, 32), Font = new Font("Segoe UI", 17F, FontStyle.Bold), ForeColor = Color.FromArgb(8, 39, 78), TextAlign = ContentAlignment.MiddleCenter };
 			pnlOverview = Section("1. OVERVIEW SUMMARY", 20, 160, 700, 130);
 			pnlCategories = Section("2. SPENDING BY SECTION", 20, 305, 700, 300);
 			pnlTrend = Section("3. SPENDING TREND (LAST 14 DAYS)", 20, 620, 700, 280);
