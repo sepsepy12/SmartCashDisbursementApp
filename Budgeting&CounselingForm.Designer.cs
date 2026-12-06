@@ -29,6 +29,8 @@ namespace SmartCashDisbursementApp
 			lblTitle = new Label();
 			lblSection = new Label();
 			lblInstruction = new Label();
+			pnlTitleRuleLeft = new Panel();
+			pnlTitleRuleRight = new Panel();
 			pnlContent = new Panel();
 			pnlMain = new Panel();
 			pnlOptionA = new Panel();
@@ -110,32 +112,52 @@ namespace SmartCashDisbursementApp
 			// lblTitle
 			// 
 			lblTitle.AutoSize = true;
-			lblTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+			lblTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			lblTitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblTitle.Location = new Point(360, 20);
 			lblTitle.Name = "lblTitle";
-			lblTitle.Size = new Size(443, 30);
+			lblTitle.Size = new Size(711, 47);
 			lblTitle.TabIndex = 3;
 			lblTitle.Text = "BUDGETING AND COUNSELING SERVICES";
 			// 
 			// lblSection
 			// 
 			lblSection.AutoSize = true;
-			lblSection.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblSection.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			lblSection.ForeColor = Color.FromArgb(8, 39, 78);
 			lblSection.Location = new Point(300, 55);
 			lblSection.Name = "lblSection";
-			lblSection.Size = new Size(109, 21);
+			lblSection.Size = new Size(239, 47);
 			lblSection.TabIndex = 2;
 			lblSection.Text = "DASHBOARD";
 			// 
 			// lblInstruction
 			// 
 			lblInstruction.AutoSize = true;
-			lblInstruction.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblInstruction.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			lblInstruction.ForeColor = Color.FromArgb(8, 39, 78);
 			lblInstruction.Location = new Point(140, 85);
 			lblInstruction.Name = "lblInstruction";
-			lblInstruction.Size = new Size(393, 21);
+			lblInstruction.Size = new Size(535, 31);
 			lblInstruction.TabIndex = 1;
-			lblInstruction.Text = "1. SELECT A COUNSELING OR BUDGETING OPTION:";
+			lblInstruction.Text = "SELECT A COUNSELING OR BUDGETING OPTION:";
+			lblInstruction.Click += lblInstruction_Click;
+			// 
+			// pnlTitleRuleLeft
+			// 
+			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleLeft.Location = new Point(40, 35);
+			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
+			pnlTitleRuleLeft.Size = new Size(200, 2);
+			pnlTitleRuleLeft.TabIndex = 4;
+			// 
+			// pnlTitleRuleRight
+			// 
+			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleRight.Location = new Point(560, 35);
+			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
+			pnlTitleRuleRight.Size = new Size(200, 2);
+			pnlTitleRuleRight.TabIndex = 5;
 			// 
 			// pnlContent
 			// 
@@ -145,6 +167,8 @@ namespace SmartCashDisbursementApp
 			pnlContent.Controls.Add(lblInstruction);
 			pnlContent.Controls.Add(lblSection);
 			pnlContent.Controls.Add(lblTitle);
+			pnlContent.Controls.Add(pnlTitleRuleLeft);
+			pnlContent.Controls.Add(pnlTitleRuleRight);
 			pnlContent.Dock = DockStyle.Fill;
 			pnlContent.Location = new Point(0, 76);
 			pnlContent.Name = "pnlContent";
@@ -293,7 +317,7 @@ namespace SmartCashDisbursementApp
 			lblCTitle.Name = "lblCTitle";
 			lblCTitle.Size = new Size(130, 60);
 			lblCTitle.TabIndex = 0;
-			lblCTitle.Text = "COUNSELING HUB\r\n& RESOURCES";
+			lblCTitle.Text = "COUNSELING HUB\r\nAND RESOURCES";
 			lblCTitle.TextAlign = ContentAlignment.MiddleLeft;
 			lblCTitle.Click += button3_Click;
 			// 
@@ -304,7 +328,7 @@ namespace SmartCashDisbursementApp
 			lblCDesc.Name = "lblCDesc";
 			lblCDesc.Size = new Size(180, 40);
 			lblCDesc.TabIndex = 0;
-			lblCDesc.Text = "(REQUEST ADVICE & ACCESS MATERIALS)";
+			lblCDesc.Text = "(REQUEST ADVICE AND ACCESS MATERIALS)";
 			lblCDesc.TextAlign = ContentAlignment.MiddleLeft;
 			lblCDesc.Click += button3_Click;
 			// 
@@ -414,6 +438,7 @@ namespace SmartCashDisbursementApp
 			Load += BudgetingCounselingForm_Load_1;
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
+			((ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlContent.ResumeLayout(false);
 			pnlContent.PerformLayout();
 			pnlMain.ResumeLayout(false);
@@ -434,6 +459,8 @@ namespace SmartCashDisbursementApp
         private Label lblTitle;
         private Label lblSection;
         private Label lblInstruction;
+		private Panel pnlTitleRuleLeft;
+		private Panel pnlTitleRuleRight;
         private Panel pnlContent;
         private Panel pnlMain;
         private Panel pnlOptionA;
