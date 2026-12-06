@@ -27,6 +27,8 @@ namespace SmartCashDisbursementApp
 			lblAppName = new Label();
 			lblSubTitle = new Label();
 			lblSectionTitle = new Label();
+			pnlTitleRuleLeft = new Panel();
+			pnlTitleRuleRight = new Panel();
 			pnlContent = new Panel();
 			label1 = new Label();
 			pnlOptions = new Panel();
@@ -117,12 +119,29 @@ namespace SmartCashDisbursementApp
 			// lblSectionTitle
 			// 
 			lblSectionTitle.AutoSize = true;
-			lblSectionTitle.Font = new Font("Segoe UI", 16F, FontStyle.Bold);
+			lblSectionTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			lblSectionTitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblSectionTitle.Location = new Point(330, 16);
 			lblSectionTitle.Name = "lblSectionTitle";
 			lblSectionTitle.Size = new Size(168, 30);
 			lblSectionTitle.TabIndex = 5;
 			lblSectionTitle.Text = "CASH DEPOSIT";
+			// 
+			// pnlTitleRuleLeft
+			// 
+			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleLeft.Location = new Point(40, 35);
+			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
+			pnlTitleRuleLeft.Size = new Size(200, 2);
+			pnlTitleRuleLeft.TabIndex = 9;
+			// 
+			// pnlTitleRuleRight
+			// 
+			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleRight.Location = new Point(560, 35);
+			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
+			pnlTitleRuleRight.Size = new Size(200, 2);
+			pnlTitleRuleRight.TabIndex = 10;
 			// 
 			// pnlContent
 			// 
@@ -136,6 +155,8 @@ namespace SmartCashDisbursementApp
 			pnlContent.Controls.Add(lblAmountHint);
 			pnlContent.Controls.Add(pnlAmountBox);
 			pnlContent.Controls.Add(lblSectionTitle);
+			pnlContent.Controls.Add(pnlTitleRuleLeft);
+			pnlContent.Controls.Add(pnlTitleRuleRight);
 			pnlContent.Dock = DockStyle.Fill;
 			pnlContent.Location = new Point(0, 76);
 			pnlContent.Name = "pnlContent";
@@ -145,7 +166,8 @@ namespace SmartCashDisbursementApp
 			// label1
 			// 
 			label1.AutoSize = true;
-			label1.Font = new Font("Segoe UI", 12F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			label1.Font = new Font("Segoe UI", 14F, FontStyle.Bold, GraphicsUnit.Point, 0);
+			label1.ForeColor = Color.FromArgb(8, 39, 78);
 			label1.Location = new Point(140, 52);
 			label1.Name = "label1";
 			label1.Size = new Size(313, 21);
@@ -353,7 +375,8 @@ namespace SmartCashDisbursementApp
 			// lblChooseMethod
 			// 
 			lblChooseMethod.AutoSize = true;
-			lblChooseMethod.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			lblChooseMethod.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+			lblChooseMethod.ForeColor = Color.FromArgb(8, 39, 78);
 			lblChooseMethod.Location = new Point(140, 164);
 			lblChooseMethod.Name = "lblChooseMethod";
 			lblChooseMethod.Size = new Size(212, 21);
@@ -524,6 +547,8 @@ namespace SmartCashDisbursementApp
         private Label lblAppName;
         private Label lblSectionTitle;
         private Label lblSubTitle;
+		private Panel pnlTitleRuleLeft;
+		private Panel pnlTitleRuleRight;
 		private Panel pnlContent;
         private Panel pnlAmountBox;
         private Label lblPeso;

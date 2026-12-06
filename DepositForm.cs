@@ -492,13 +492,30 @@ namespace SmartCashDisbursementApp
             int contentHeight = pnlContent.ClientSize.Height;
             int horizontalMargin = Math.Clamp(contentWidth / 22, 24, 96);
             int contentLeft = Math.Max(24, (contentWidth - pnlAmountBox.Width) / 2);
+
+            lblSectionTitle.Left = (contentWidth - lblSectionTitle.Width) / 2;
+            lblSectionTitle.Top = 14;
+            label1.Left = (contentWidth - label1.Width) / 2;
+            label1.Top = lblSectionTitle.Bottom + 12;
             pnlAmountBox.Left = contentLeft;
+            pnlAmountBox.Top = label1.Bottom + 10;
             pnlCategorySelection.Left = Math.Max(24, (contentWidth - pnlCategorySelection.Width) / 2);
             pnlSpecificReview.Left = Math.Max(24, (contentWidth - pnlSpecificReview.Width) / 2);
-            label1.Left = contentLeft;
-            lblChooseMethod.Left = contentLeft;
             lblAmountHint.Left = contentLeft + Math.Max(0, (pnlAmountBox.Width - lblAmountHint.Width) / 2);
-            lblSectionTitle.Left = Math.Max(24, (contentWidth - lblSectionTitle.Width) / 2);
+            lblAmountHint.Top = pnlAmountBox.Bottom + 4;
+            lblChooseMethod.Left = (contentWidth - lblChooseMethod.Width) / 2;
+            lblChooseMethod.Top = lblAmountHint.Bottom + 4;
+
+            int ruleMargin = Math.Clamp(contentWidth / 30, 24, 64);
+            int ruleGap = Math.Max(20, contentWidth / 60);
+            int ruleTop = lblSectionTitle.Top + (lblSectionTitle.Height / 2);
+            int leftRuleWidth = Math.Max(0, lblSectionTitle.Left - ruleMargin - ruleGap);
+            int rightRuleLeft = lblSectionTitle.Right + ruleGap;
+            int rightRuleWidth = Math.Max(0, contentWidth - ruleMargin - rightRuleLeft);
+            pnlTitleRuleLeft.Bounds = new Rectangle(ruleMargin, ruleTop, leftRuleWidth, 2);
+            pnlTitleRuleRight.Bounds = new Rectangle(rightRuleLeft, ruleTop, rightRuleWidth, 2);
+            pnlTitleRuleLeft.Visible = leftRuleWidth >= 16;
+            pnlTitleRuleRight.Visible = rightRuleWidth >= 16;
 
             int spacing = Math.Clamp(contentWidth / 32, 20, 48);
             int optionsWidth = Math.Min(1500, contentWidth - (horizontalMargin * 2));
