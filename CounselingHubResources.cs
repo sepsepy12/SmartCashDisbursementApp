@@ -174,7 +174,9 @@ namespace SmartCashDisbursementApp
                             label.MaximumSize = new Size(Math.Max(180, width - card.Padding.Horizontal - 4), 0);
                         else if (child is FlowLayoutPanel nestedCard)
                         {
-                            nestedCard.Width = Math.Max(180, width - card.Padding.Horizontal - 4);
+                            int nestedCardWidth = Math.Max(180, width - card.Padding.Horizontal - 4);
+                            nestedCard.Width = nestedCardWidth;
+                            nestedCard.MinimumSize = new Size(nestedCardWidth, 0);
                             foreach (Control nestedChild in nestedCard.Controls)
                                 if (nestedChild is Label nestedLabel)
                                     nestedLabel.MaximumSize = new Size(Math.Max(160, nestedCard.Width - nestedCard.Padding.Horizontal - 4), 0);
@@ -220,16 +222,18 @@ namespace SmartCashDisbursementApp
             foreach (CounselingRecommendation recommendation in recommendations)
             {
                 (Color foreground, Color background) = GetPriorityColors(recommendation.Priority);
+                int itemWidth = GetContentCardWidth() - 42;
                 var item = new FlowLayoutPanel
                 {
                     AutoSize = true,
-                    AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                    AutoSizeMode = AutoSizeMode.GrowOnly,
                     BackColor = Color.FromArgb(249, 250, 252),
                     BorderStyle = BorderStyle.FixedSingle,
                     FlowDirection = FlowDirection.TopDown,
                     Margin = new Padding(0, 0, 0, 8),
                     Padding = new Padding(10),
-                    Width = GetContentCardWidth() - 42,
+                    MinimumSize = new Size(itemWidth, 0),
+                    Width = itemWidth,
                     WrapContents = false
                 };
                 var priorityLabel = new Label
@@ -399,7 +403,7 @@ namespace SmartCashDisbursementApp
 
         private void BuildContactContent()
         {
-            AddContentCard("▣", "Institution or school", "Pamantasan ng Lungsod ng Muntinlupa", Color.FromArgb(7, 57, 113));
+            AddContentCard("▣", "School", "Pamantasan ng Lungsod ng Muntinlupa", Color.FromArgb(7, 57, 113));
             AddContentCard("✉", "Email addresses", "inesraymon_bsit@plmun.edu.ph, mangaojosephjhon_bsit@plmun.edu.ph, delatorreandrew_bsit@plmun.edu.ph", Color.FromArgb(7, 57, 113));
             AddContentCard("☎", "Contact numbers", " Mobile: 09910153884", Color.FromArgb(7, 57, 113));
             AddContentCard("ⓘ", "Available assistance", "Financial guidance can help you understand your options and make a plan when managing money feels difficult. You can seek guidance if you are having trouble managing your budget, controlling expenses, or reaching savings goals. Discussing your situation can help identify practical next steps.", Color.FromArgb(34, 139, 94));
