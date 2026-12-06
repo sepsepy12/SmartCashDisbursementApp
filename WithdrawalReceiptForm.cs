@@ -26,7 +26,6 @@ namespace SmartCashDisbursementApp
 		private readonly Panel rightRule = new();
 		private readonly Label completeLabel = new();
 		private readonly Label thankYouLabel = new();
-		private readonly Label receiptLabel = new();
 		private readonly Label messageLabel = new();
 		private readonly ReceiptCardPanel receiptCard = new();
 		private readonly Label[] detailLabels = new Label[6];
@@ -94,7 +93,7 @@ namespace SmartCashDisbursementApp
 			content.Dock = DockStyle.Fill;
 			content.BackColor = Color.FromArgb(248, 249, 251);
 
-			dashboardLabel.Text = "DASHBOARD";
+			dashboardLabel.Text = "RECEIPT";
 			dashboardLabel.Font = new Font("Segoe UI", 15F, FontStyle.Regular);
 			dashboardLabel.ForeColor = Color.FromArgb(13, 49, 108);
 			dashboardLabel.TextAlign = ContentAlignment.MiddleCenter;
@@ -109,10 +108,6 @@ namespace SmartCashDisbursementApp
 			thankYouLabel.Font = new Font("Segoe UI", 32F, FontStyle.Bold);
 			thankYouLabel.ForeColor = Color.FromArgb(112, 112, 112);
 			thankYouLabel.TextAlign = ContentAlignment.MiddleCenter;
-			receiptLabel.Text = "RECEIPT";
-			receiptLabel.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-			receiptLabel.ForeColor = Color.FromArgb(8, 52, 105);
-			receiptLabel.TextAlign = ContentAlignment.MiddleCenter;
 			messageLabel.Text = "Thank you! Please find your transaction details below.";
 			messageLabel.Font = new Font("Segoe UI", 10F);
 			messageLabel.ForeColor = Color.FromArgb(22, 38, 68);
@@ -157,7 +152,7 @@ namespace SmartCashDisbursementApp
 
 			content.Controls.AddRange(new Control[]
 			{
-				dashboardLabel, leftRule, rightRule, completeLabel, thankYouLabel, receiptLabel,
+				dashboardLabel, leftRule, rightRule, completeLabel, thankYouLabel,
 				messageLabel, receiptCard, homeButton, endButton, homeIcon, endIcon
 			});
 
@@ -211,7 +206,7 @@ namespace SmartCashDisbursementApp
 			int contentWidth = Math.Max(0, width - 48);
 			int contentHeight = content.ClientSize.Height;
 			int center = width / 2;
-			const int headingHeight = 180;
+			const int headingHeight = 153;
 			const int cardHeight = 232;
 			const int actionsHeight = 91;
 			const int minimumSectionGap = 18;
@@ -228,8 +223,7 @@ namespace SmartCashDisbursementApp
 			rightRule.Bounds = new Rectangle(center + 120, top + 14, Math.Max(0, width - center - 144), 2);
 			completeLabel.Bounds = new Rectangle(24, top + 34, contentWidth, 44);
 			thankYouLabel.Bounds = new Rectangle(24, top + 76, contentWidth, 48);
-			receiptLabel.Bounds = new Rectangle(24, top + 126, contentWidth, 27);
-			messageLabel.Bounds = new Rectangle(24, top + 153, contentWidth, 27);
+			messageLabel.Bounds = new Rectangle(24, top + 126, contentWidth, 27);
 			int cardTop = top + headingHeight + sectionGap;
 			receiptCard.Bounds = new Rectangle(center - cardWidth / 2, cardTop, cardWidth, cardHeight);
 
