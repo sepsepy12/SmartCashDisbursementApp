@@ -179,14 +179,14 @@ namespace SmartCashDisbursementApp
 			savedGoalsGrid.Columns.Add("TargetDate", "Target Date");
 			savedGoalsGrid.Columns.Add("Status", "Status");
 			lblTitle.Dock = DockStyle.Top;
-			lblTitle.Font = new Font("Segoe UI", 25F, FontStyle.Bold);
-			lblTitle.ForeColor = Color.FromArgb(8, 57, 113);
+			lblTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			lblTitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblTitle.Height = 51;
 			lblTitle.Text = "GOAL PLANNING HUB";
 			lblTitle.TextAlign = ContentAlignment.BottomCenter;
 			lblSubtitle.Dock = DockStyle.Top;
-			lblSubtitle.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
-			lblSubtitle.ForeColor = Color.FromArgb(20, 42, 78);
+			lblSubtitle.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			lblSubtitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblSubtitle.Height = 42;
 			lblSubtitle.Text = "SET & TRACK SAVINGS TARGETS";
 			lblSubtitle.TextAlign = ContentAlignment.MiddleCenter;

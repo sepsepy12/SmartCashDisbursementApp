@@ -17,6 +17,7 @@ namespace SmartCashDisbursementApp
 		{
 			InitializeComponent();
 			this.userId = userId;
+			lblTitle.Paint += lblTitle_Paint;
 
 			button1.Click += button1_Click;
 			button2.Click += button2_Click;
@@ -243,6 +244,25 @@ namespace SmartCashDisbursementApp
 				"Overdue" => Color.Firebrick,
 				_ => Color.FromArgb(29, 109, 190)
 			};
+		}
+
+		private void lblTitle_Paint(object sender, PaintEventArgs e)
+		{
+			Size titleSize = TextRenderer.MeasureText(lblTitle.Text, lblTitle.Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+			int titleStart = (lblTitle.ClientSize.Width - titleSize.Width) / 2;
+			int titleEnd = titleStart + titleSize.Width;
+			int lineY = lblTitle.ClientSize.Height - titleSize.Height / 2;
+			const int edgePadding = 24;
+			const int titleGap = 14;
+
+			using (var pen = new Pen(Color.FromArgb(65, 112, 166), 2F))
+			{
+				if (titleStart > edgePadding + titleGap)
+					e.Graphics.DrawLine(pen, edgePadding, lineY, titleStart - titleGap, lineY);
+
+				if (titleEnd + titleGap < lblTitle.ClientSize.Width - edgePadding)
+					e.Graphics.DrawLine(pen, titleEnd + titleGap, lineY, lblTitle.ClientSize.Width - edgePadding, lineY);
+			}
 		}
 
 		private void savedGoalsGrid_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
