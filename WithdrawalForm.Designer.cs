@@ -21,6 +21,8 @@ namespace SmartCashDisbursementApp
 			lblAppSubtitle = new Label();
 			lblAppName = new Label();
 			label1 = new Label();
+			pnlTitleRuleLeft = new Panel();
+			pnlTitleRuleRight = new Panel();
 			label2 = new Label();
 			label3 = new Label();
 			label4 = new Label();
@@ -107,8 +109,8 @@ namespace SmartCashDisbursementApp
 			// label1
 			// 
 			label1.AutoSize = true;
-			label1.Font = new Font("Segoe UI", 15.75F, FontStyle.Bold, GraphicsUnit.Point, 0);
-			label1.ForeColor = Color.FromArgb(35, 45, 60);
+			label1.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			label1.ForeColor = Color.FromArgb(8, 39, 78);
 			label1.Location = new Point(315, 104);
 			label1.Name = "label1";
 			label1.Size = new Size(220, 30);
@@ -116,10 +118,27 @@ namespace SmartCashDisbursementApp
 			label1.Text = "CASH WITHDRAWAL";
 			label1.Click += label1_Click;
 			// 
+			// pnlTitleRuleLeft
+			// 
+			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleLeft.Location = new Point(40, 120);
+			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
+			pnlTitleRuleLeft.Size = new Size(200, 2);
+			pnlTitleRuleLeft.TabIndex = 12;
+			// 
+			// pnlTitleRuleRight
+			// 
+			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleRight.Location = new Point(560, 120);
+			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
+			pnlTitleRuleRight.Size = new Size(200, 2);
+			pnlTitleRuleRight.TabIndex = 13;
+			// 
 			// label2
 			// 
 			label2.AutoSize = true;
-			label2.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			label2.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			label2.ForeColor = Color.FromArgb(8, 39, 78);
 			label2.Location = new Point(300, 132);
 			label2.Name = "label2";
 			label2.Size = new Size(184, 21);
@@ -130,7 +149,8 @@ namespace SmartCashDisbursementApp
 			// label3
 			// 
 			label3.AutoSize = true;
-			label3.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			label3.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+			label3.ForeColor = Color.FromArgb(8, 39, 78);
 			label3.Location = new Point(235, 164);
 			label3.Name = "label3";
 			label3.Size = new Size(383, 21);
@@ -140,7 +160,8 @@ namespace SmartCashDisbursementApp
 			// label4
 			// 
 			label4.AutoSize = true;
-			label4.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
+			label4.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+			label4.ForeColor = Color.FromArgb(8, 39, 78);
 			label4.Location = new Point(24, 274);
 			label4.Name = "label4";
 			label4.Size = new Size(322, 21);
@@ -458,6 +479,8 @@ namespace SmartCashDisbursementApp
 			Controls.Add(label3);
 			Controls.Add(label2);
 			Controls.Add(label1);
+			Controls.Add(pnlTitleRuleLeft);
+			Controls.Add(pnlTitleRuleRight);
 			Controls.Add(pnlHeader);
 			Controls.Add(pnlSavingsCard);
 			Controls.Add(pnlWantsCard);
@@ -488,6 +511,8 @@ namespace SmartCashDisbursementApp
 		private Label lblAppName;
 		private Label lblAppSubtitle;
 		private Label label1;
+		private Panel pnlTitleRuleLeft;
+		private Panel pnlTitleRuleRight;
 		private Label label2;
 		private Label label3;
 		private Label label4;

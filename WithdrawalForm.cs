@@ -288,6 +288,17 @@ namespace SmartCashDisbursementApp
 			int y = pnlHeader.Bottom + 28;
 
 			label1.Location = new Point(contentLeft + (contentWidth - label1.Width) / 2, y);
+			int ruleMargin = Math.Clamp(ClientSize.Width / 30, 24, 64);
+			int ruleGap = Math.Max(20, ClientSize.Width / 60);
+			int ruleTop = label1.Top + (label1.Height / 2);
+			int leftRuleWidth = Math.Max(0, label1.Left - ruleMargin - ruleGap);
+			int rightRuleLeft = label1.Right + ruleGap;
+			int rightRuleWidth = Math.Max(0, ClientSize.Width - ruleMargin - rightRuleLeft);
+			pnlTitleRuleLeft.Bounds = new Rectangle(ruleMargin, ruleTop, leftRuleWidth, 2);
+			pnlTitleRuleRight.Bounds = new Rectangle(rightRuleLeft, ruleTop, rightRuleWidth, 2);
+			pnlTitleRuleLeft.Visible = leftRuleWidth >= 16;
+			pnlTitleRuleRight.Visible = rightRuleWidth >= 16;
+
 			y = label1.Bottom + 4;
 			label2.Location = new Point(contentLeft + (contentWidth - label2.Width) / 2, y);
 			y = label2.Bottom + 10;
