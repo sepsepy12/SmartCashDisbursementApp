@@ -93,6 +93,24 @@ namespace SmartCashDisbursementApp
             if (pnlMain == null || lblTitle == null || lblSubtitle == null || lblWelcome == null || pnlHeader == null || pnlFooter == null)
                 return;
 
+            lblTitle.Left = (ClientSize.Width - lblTitle.Width) / 2;
+            lblTitle.Top = pnlHeader.Bottom + 14;
+            lblSubtitle.Left = (ClientSize.Width - lblSubtitle.Width) / 2;
+            lblSubtitle.Top = lblTitle.Bottom + 8;
+            lblWelcome.Left = (ClientSize.Width - lblWelcome.Width) / 2;
+            lblWelcome.Top = lblSubtitle.Bottom + 6;
+
+            int ruleMargin = Math.Clamp(ClientSize.Width / 30, 24, 64);
+            int ruleGap = Math.Max(20, ClientSize.Width / 60);
+            int ruleTop = lblTitle.Top + (lblTitle.Height / 2);
+            int leftRuleWidth = Math.Max(0, lblTitle.Left - ruleMargin - ruleGap);
+            int rightRuleLeft = lblTitle.Right + ruleGap;
+            int rightRuleWidth = Math.Max(0, ClientSize.Width - ruleMargin - rightRuleLeft);
+            pnlTitleRuleLeft.Bounds = new Rectangle(ruleMargin, ruleTop, leftRuleWidth, 2);
+            pnlTitleRuleRight.Bounds = new Rectangle(rightRuleLeft, ruleTop, rightRuleWidth, 2);
+            pnlTitleRuleLeft.Visible = leftRuleWidth >= 16;
+            pnlTitleRuleRight.Visible = rightRuleWidth >= 16;
+
             int horizontalMargin = Math.Clamp(ClientSize.Width / 22, 24, 96);
             int spacing = Math.Clamp(ClientSize.Width / 32, 20, 48);
             int cardWidth = Math.Min(520, (ClientSize.Width - (horizontalMargin * 2) - (spacing * 2)) / 3);
@@ -107,13 +125,6 @@ namespace SmartCashDisbursementApp
 
             pnlMain.Size = new Size(groupWidth, cardHeight);
             pnlMain.Left = Math.Max(0, (ClientSize.Width - groupWidth) / 2);
-            lblTitle.Left = Math.Max(24, (ClientSize.Width - lblTitle.Width) / 2);
-            lblSubtitle.Left = Math.Max(24, (ClientSize.Width - lblSubtitle.Width) / 2);
-            lblWelcome.Left = Math.Max(24, (ClientSize.Width - lblWelcome.Width) / 2);
-
-            lblTitle.Top = contentTop + 14;
-            lblSubtitle.Top = lblTitle.Bottom + 6;
-            lblWelcome.Top = lblSubtitle.Bottom + 4;
             pnlMain.Top = contentTop + Math.Max(0, (contentHeight - cardHeight) / 2);
 
             LayoutCard(pnlCashDeposit, lblAIndex, lblAName, lblCashDepositAssistance, 0, cardWidth, cardHeight, 22F);

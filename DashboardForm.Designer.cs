@@ -29,6 +29,8 @@
 			lblTitle = new Label();
 			lblSubtitle = new Label();
 			lblWelcome = new Label();
+			pnlTitleRuleLeft = new Panel();
+			pnlTitleRuleRight = new Panel();
 			pnlMain = new Panel();
 			pnlCashDeposit = new Panel();
 			lblAIndex = new Label();
@@ -119,7 +121,8 @@
 			// lblTitle
 			// 
 			lblTitle.AutoSize = true;
-			lblTitle.Font = new Font("Segoe UI", 20F, FontStyle.Bold);
+			lblTitle.Font = new Font("Segoe UI", 26F, FontStyle.Bold);
+			lblTitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblTitle.Location = new Point(340, 112);
 			lblTitle.Name = "lblTitle";
 			lblTitle.Size = new Size(186, 37);
@@ -129,18 +132,35 @@
 			// lblSubtitle
 			// 
 			lblSubtitle.AutoSize = true;
-			lblSubtitle.Font = new Font("Segoe UI", 15F);
+			lblSubtitle.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			lblSubtitle.ForeColor = Color.FromArgb(8, 39, 78);
 			lblSubtitle.Location = new Point(260, 151);
 			lblSubtitle.Name = "lblSubtitle";
 			lblSubtitle.Size = new Size(383, 28);
 			lblSubtitle.TabIndex = 1;
 			lblSubtitle.Text = "MAIN MENU - PLEASE SELECT AN OPTION";
 			// 
+			// pnlTitleRuleLeft
+			// 
+			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleLeft.Location = new Point(40, 130);
+			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
+			pnlTitleRuleLeft.Size = new Size(200, 2);
+			pnlTitleRuleLeft.TabIndex = 6;
+			// 
+			// pnlTitleRuleRight
+			// 
+			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleRight.Location = new Point(560, 130);
+			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
+			pnlTitleRuleRight.Size = new Size(200, 2);
+			pnlTitleRuleRight.TabIndex = 7;
+			// 
 			// lblWelcome
 			// 
 			lblWelcome.AutoSize = true;
-			lblWelcome.Font = new Font("Segoe UI", 10F);
-			lblWelcome.ForeColor = Color.FromArgb(55, 75, 105);
+			lblWelcome.Font = new Font("Segoe UI", 15F);
+			lblWelcome.ForeColor = Color.FromArgb(13, 79, 156);
 			lblWelcome.Location = new Point(350, 176);
 			lblWelcome.Name = "lblWelcome";
 			lblWelcome.Size = new Size(64, 19);
@@ -340,6 +360,8 @@
 			Controls.Add(lblWelcome);
 			Controls.Add(lblSubtitle);
 			Controls.Add(lblTitle);
+			Controls.Add(pnlTitleRuleLeft);
+			Controls.Add(pnlTitleRuleRight);
 			Controls.Add(pnlHeader);
 			Controls.Add(pnlFooter);
 			Font = new Font("Segoe UI", 16F);
@@ -370,6 +392,8 @@
         private System.Windows.Forms.Label lblTitle;
         private System.Windows.Forms.Label lblSubtitle;
         private System.Windows.Forms.Label lblWelcome;
+		private System.Windows.Forms.Panel pnlTitleRuleLeft;
+		private System.Windows.Forms.Panel pnlTitleRuleRight;
         private System.Windows.Forms.Panel pnlMain;
         private System.Windows.Forms.Panel pnlCashDeposit;
         private System.Windows.Forms.Label lblAIndex;
