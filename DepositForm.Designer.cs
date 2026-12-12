@@ -483,7 +483,7 @@ namespace SmartCashDisbursementApp
 			btnBack.Name = "btnBack";
 			btnBack.Size = new Size(110, 38);
 			btnBack.TabIndex = 1;
-			btnBack.Text = "←  BACK";
+			btnBack.Text = "* BACK";
 			btnBack.UseVisualStyleBackColor = false;
 			btnBack.Click += button3_Click;
 			// 
@@ -500,7 +500,7 @@ namespace SmartCashDisbursementApp
 			btnConfirm.Name = "btnConfirm";
 			btnConfirm.Size = new Size(150, 38);
 			btnConfirm.TabIndex = 2;
-			btnConfirm.Text = "CONFIRM";
+			btnConfirm.Text = "# CONFIRM";
 			btnConfirm.UseVisualStyleBackColor = false;
 			btnConfirm.Click += button4_Click;
 			// 

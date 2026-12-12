@@ -63,7 +63,7 @@ namespace SmartCashDisbursementApp
 			pnlSecurityFooter.Controls.Add(lblDateTime);
 			pnlFooter.Controls.Add(pnlSecurityFooter);
 			pnlFooter.Controls.Add(actionBar);
-			btnBack = ActionButton("BACK", 24, 7, 110, actionBar, btnBack_Click);
+			btnBack = ActionButton("* BACK", 24, 7, 110, actionBar, btnBack_Click);
 			btnBack.Anchor = AnchorStyles.Left | AnchorStyles.Top;
 			btnBack.BackColor = Color.FromArgb(90, 100, 115);
 			btnBack.Cursor = Cursors.Hand;

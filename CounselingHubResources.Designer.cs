@@ -172,7 +172,7 @@ namespace SmartCashDisbursementApp
             backButton.ForeColor = Color.White;
             backButton.Location = new Point(24, 7);
             backButton.Size = new Size(110, 38);
-            backButton.Text = "←  BACK";
+            backButton.Text = "* BACK";
             backButton.Click += backButton_Click;
             confirmButton.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             confirmButton.BackColor = Color.FromArgb(10, 125, 55);
@@ -183,7 +183,7 @@ namespace SmartCashDisbursementApp
             confirmButton.ForeColor = Color.White;
             confirmButton.Size = new Size(150, 38);
             confirmButton.Location = new Point(926, 7);
-            confirmButton.Text = "✓  CONFIRM";
+            confirmButton.Text = "# CONFIRM";
             confirmButton.Click += confirmButton_Click;
             contentBackButton.BackColor = Color.FromArgb(90, 100, 115);
             contentBackButton.FlatStyle = FlatStyle.Flat;

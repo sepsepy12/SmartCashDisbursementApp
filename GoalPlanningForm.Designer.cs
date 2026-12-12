@@ -260,9 +260,9 @@ namespace SmartCashDisbursementApp
 			actionLayout.Padding = new Padding(24, 0, 24, 0);
 			actionLayout.RowCount = 1;
 			actionLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-			ConfigureActionButton(button4, "←  BACK", Color.FromArgb(110, 110, 110));
+			ConfigureActionButton(button4, "* BACK", Color.FromArgb(110, 110, 110));
 			ConfigureActionButton(button6, "CLEAR", Color.FromArgb(90, 100, 115));
-			ConfigureActionButton(button5, "✓  CONFIRM", Color.FromArgb(39, 125, 48));
+			ConfigureActionButton(button5, "# CONFIRM", Color.FromArgb(39, 125, 48));
 			button4.Anchor = AnchorStyles.Left | AnchorStyles.Top;
 			button4.BackColor = Color.FromArgb(90, 100, 115);
 			button4.Cursor = Cursors.Hand;

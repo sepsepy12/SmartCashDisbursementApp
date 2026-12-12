@@ -201,7 +201,7 @@ namespace SmartCashDisbursementApp
 			btnBack.Name = "btnBack";
 			btnBack.Size = new Size(180, 46);
 			btnBack.TabIndex = 10;
-			btnBack.Text = "Back";
+			btnBack.Text = "* BACK";
 			btnBack.UseVisualStyleBackColor = false;
 			btnBack.Click += btnBack_Click;
 			// 
