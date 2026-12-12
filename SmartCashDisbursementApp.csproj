@@ -8,26 +8,27 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
-	<PropertyGroup>
-		<NoWarn>$(NoWarn);WFO1000</NoWarn>
-	</PropertyGroup>
+  <PropertyGroup>
+    <NoWarn>$(NoWarn);WFO1000</NoWarn>
+  </PropertyGroup>
 
-	<ItemGroup>
-	  <None Include=".github\copilot-instructions.md" />
-	  <None Include="AdminBootstrap\AdminBootstrap.csproj" />
-	</ItemGroup>
+  <ItemGroup>
+    <None Include=".github\\copilot-instructions.md" />
+    <None Include="AdminBootstrap\\AdminBootstrap.csproj" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageReference Include="MySql.Data" Version="9.7.0" />
+    <PackageReference Include="System.IO.Ports" Version="10.0.0" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Remove="AdminBootstrap\**\*.cs" />
+    <Compile Remove="AdminBootstrap\\**\\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Update="Properties\Resources.Designer.cs">
+    <Compile Update="Properties\\Resources.Designer.cs">
       <DesignTime>True</DesignTime>
       <AutoGen>True</AutoGen>
       <DependentUpon>Resources.resx</DependentUpon>
@@ -35,7 +36,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <EmbeddedResource Update="Properties\Resources.resx">
+    <EmbeddedResource Update="Properties\\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
     </EmbeddedResource>
