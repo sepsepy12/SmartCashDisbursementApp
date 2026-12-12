@@ -1,3 +1,8 @@
+
+using System;
+using System.Windows.Forms;
+using MySql.Data.MySqlClient;
+
 namespace SmartCashDisbursementApp
 {
     public partial class Form1 : Form
@@ -17,7 +22,8 @@ namespace SmartCashDisbursementApp
             string rfidUid = txtRfidUid.Text.Trim();
             string enteredPin = txtPin.Text.Trim();
 
-            if (string.IsNullOrEmpty(rfidUid) || string.IsNullOrEmpty(enteredPin))
+            if (string.IsNullOrEmpty(rfidUid) ||
+                string.IsNullOrEmpty(enteredPin))
             {
                 MessageBox.Show("Please enter both RFID UID and PIN.");
                 return;
@@ -27,34 +33,54 @@ namespace SmartCashDisbursementApp
             string authenticatedFullName = string.Empty;
             string? authenticatedRole = null;
             bool loginSucceeded = false;
+
             try
             {
                 using (var conn = DatabaseHelper.GetConnection())
                 {
                     conn.Open();
-                    string sql = "SELECT id, password_hash, full_name, role, is_active FROM users WHERE rfid_uid = @uid";
-                    using (var cmd = new MySql.Data.MySqlClient.MySqlCommand(sql, conn))
+
+                    string sql = @"SELECT id, password_hash, full_name,
+                                          role, is_active
+                                   FROM users
+                                   WHERE rfid_uid = @uid";
+
+                    using (var cmd = new MySqlCommand(sql, conn))
                     {
                         cmd.Parameters.AddWithValue("@uid", rfidUid);
+
                         using (var reader = cmd.ExecuteReader())
                         {
                             if (reader.Read())
                             {
                                 int userId = reader.GetInt32("id");
-                                string storedHash = reader.GetString("password_hash");
-                                string fullName = reader.GetString("full_name");
-                                string? role = reader["role"] is DBNull ? null : Convert.ToString(reader["role"]);
-                                bool isActive = reader["is_active"] is not DBNull && Convert.ToBoolean(reader["is_active"]);
 
-                                if (BCrypt.Net.BCrypt.Verify(enteredPin, storedHash))
+                                string storedHash =
+                                    reader.GetString("password_hash");
+
+                                string fullName =
+                                    reader.GetString("full_name");
+
+                                string? role = reader["role"] is DBNull
+                                    ? null
+                                    : Convert.ToString(reader["role"]);
+
+                                bool isActive =
+                                    reader["is_active"] is not DBNull &&
+                                    Convert.ToBoolean(reader["is_active"]);
+
+                                if (BCrypt.Net.BCrypt.Verify(
+                                    enteredPin, storedHash))
                                 {
                                     if (!isActive)
                                     {
-                                        MessageBox.Show("This account is inactive. Please contact an administrator.");
+                                        MessageBox.Show(
+                                            "This account is inactive. Please contact an administrator.");
                                     }
                                     else if (role != "user" && role != "admin")
                                     {
-                                        MessageBox.Show("This account has an invalid role and cannot log in.");
+                                        MessageBox.Show(
+                                            "This account has an invalid role and cannot log in.");
                                     }
                                     else
                                     {
@@ -77,17 +103,35 @@ namespace SmartCashDisbursementApp
                     }
 
                     if (loginSucceeded && authenticatedRole == "admin")
-                        SystemActivityLogger.Log(conn, authenticatedUserId, "ADMIN_LOGIN", null, "Administrator signed in.");
+                    {
+                        SystemActivityLogger.Log(
+                            conn,
+                            authenticatedUserId,
+                            "ADMIN_LOGIN",
+                            null,
+                            "Administrator signed in."
+                        );
+                    }
                 }
             }
-            catch (MySql.Data.MySqlClient.MySqlException)
+            catch (MySqlException ex)
             {
-                MessageBox.Show("The login could not be completed because of a database error. Please try again.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    $"Database Error:\n{ex.Message}\n\nError Code: {ex.Number}",
+                    "Login Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
                 return;
             }
-            catch (Exception)
+            catch (Exception ex)
             {
-                MessageBox.Show("The login could not be completed. Please try again.", "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(
+                    $"Application Error:\n{ex.Message}",
+                    "Login Error",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Error
+                );
                 return;
             }
 
@@ -95,19 +139,29 @@ namespace SmartCashDisbursementApp
                 return;
 
             this.Hide();
+
             Form dashboard = authenticatedRole == "admin"
-                ? new AdminDashboardForm(authenticatedUserId, authenticatedFullName)
-                : new DashboardForm(authenticatedUserId, authenticatedFullName, authenticatedRole!);
+                ? new AdminDashboardForm(
+                    authenticatedUserId,
+                    authenticatedFullName)
+                : new DashboardForm(
+                    authenticatedUserId,
+                    authenticatedFullName,
+                    authenticatedRole!);
+
             dashboard.FormClosed += (s, args) =>
             {
-                bool isSigningOut = dashboard is AdminDashboardForm adminDashboard
-                    ? adminDashboard.IsSigningOut
-                    : dashboard is DashboardForm userDashboard && userDashboard.IsSigningOut;
+                bool isSigningOut =
+                    dashboard is AdminDashboardForm adminDashboard
+                        ? adminDashboard.IsSigningOut
+                        : dashboard is DashboardForm userDashboard &&
+                          userDashboard.IsSigningOut;
 
                 if (isSigningOut)
                 {
                     txtRfidUid.Clear();
                     txtPin.Clear();
+
                     WindowState = FormWindowState.Normal;
                     Show();
                     Activate();
@@ -118,12 +172,12 @@ namespace SmartCashDisbursementApp
                     Close();
                 }
             };
+
             dashboard.Show();
         }
 
         private void txtRfidUid_TextChanged(object sender, EventArgs e)
         {
-
         }
     }
 }
