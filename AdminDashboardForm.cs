@@ -19,6 +19,7 @@ namespace SmartCashDisbursementApp
 			this.userId = userId;
 			this.fullName = fullName;
 			lblWelcome.Text = $"Welcome, {fullName}";
+			SetActiveNavigationButton(btnDashboardOverview);
 		}
 
 		private void btnNavigation_Click(object sender, EventArgs e)
@@ -48,6 +49,7 @@ namespace SmartCashDisbursementApp
 
 			if (module != null)
 			{
+				SetActiveNavigationButton(button);
 				ShowModule(module);
 				return;
 			}
@@ -117,6 +119,7 @@ namespace SmartCashDisbursementApp
 		private void ShowDashboardOverview()
 		{
 			CloseActiveModule();
+			SetActiveNavigationButton(btnDashboardOverview);
 			pnlContent.Padding = new Padding(36);
 			lblPageTitle.Visible = true;
 			lblWelcome.Visible = true;
@@ -128,6 +131,30 @@ namespace SmartCashDisbursementApp
 			lblWelcome.BringToFront();
 			lblContentTitle.BringToFront();
 			lblContentMessage.BringToFront();
+		}
+
+		private void SetActiveNavigationButton(Button activeButton)
+		{
+			Color activeBackColor = Color.FromArgb(7, 57, 113);
+			Color activeForeColor = Color.White;
+			Color inactiveBackColor = Color.White;
+			Color inactiveForeColor = Color.FromArgb(7, 57, 113);
+
+			foreach (Button button in new[]
+			{
+				btnDashboardOverview,
+				btnAccountRegistration,
+				btnAdministratorManagement,
+				btnUserManagement,
+				btnTransactionMonitoring,
+				btnAuthorizationHistory,
+				btnActivityLogs
+			})
+			{
+				bool isActive = button == activeButton;
+				button.BackColor = isActive ? activeBackColor : inactiveBackColor;
+				button.ForeColor = isActive ? activeForeColor : inactiveForeColor;
+			}
 		}
 
 		private void btnSignOut_Click(object sender, EventArgs e)
