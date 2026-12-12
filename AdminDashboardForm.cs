@@ -7,8 +7,6 @@ namespace SmartCashDisbursementApp
 	{
 		private int? userId;
 		private string? fullName;
-		private Form? activeModule;
-		private bool replacingModule;
 
 		internal int? UserId => userId;
 		internal bool IsSigningOut { get; private set; }
@@ -28,27 +26,65 @@ namespace SmartCashDisbursementApp
 
 			if (button == btnDashboardOverview)
 			{
-				ShowDashboardOverview();
+				lblContentTitle.Text = "Dashboard Overview";
+				lblContentMessage.Text = $"Welcome, {fullName}. Select a module from the navigation menu.";
 				return;
 			}
 
-			Form? module = null;
-			if (button == btnAccountRegistration && userId.HasValue)
-				module = new AccountRegistrationForm(userId.Value);
-			else if (button == btnAdministratorManagement && userId.HasValue)
-				module = new AdministratorManagementForm(userId.Value);
-			else if (button == btnUserManagement && userId.HasValue)
-				module = new UserManagementForm(userId.Value);
-			else if (button == btnTransactionMonitoring && userId.HasValue)
-				module = new TransactionMonitoringForm(userId.Value);
-			else if (button == btnAuthorizationHistory && userId.HasValue)
-				module = new DepositAuthorizationHistoryForm(userId.Value);
-			else if (button == btnActivityLogs)
-				module = new SystemActivityLogsForm();
-
-			if (module != null)
+			if (button == btnAccountRegistration)
 			{
-				ShowModule(module);
+				if (userId.HasValue)
+				{
+					using var registrationForm = new AccountRegistrationForm(userId.Value);
+					registrationForm.ShowDialog(this);
+				}
+				return;
+			}
+
+			if (button == btnAdministratorManagement)
+			{
+				if (userId.HasValue)
+				{
+					using var administratorManagementForm = new AdministratorManagementForm(userId.Value);
+					administratorManagementForm.ShowDialog(this);
+				}
+				return;
+			}
+
+			if (button == btnUserManagement)
+			{
+				if (userId.HasValue)
+				{
+					using var userManagementForm = new UserManagementForm(userId.Value);
+					userManagementForm.ShowDialog(this);
+				}
+				return;
+			}
+
+			if (button == btnTransactionMonitoring)
+			{
+				if (userId.HasValue)
+				{
+					using var transactionMonitoringForm = new TransactionMonitoringForm(userId.Value);
+					transactionMonitoringForm.ShowDialog(this);
+				}
+				return;
+			}
+
+			if (button == btnAuthorizationHistory)
+			{
+				if (userId.HasValue)
+				{
+					using var authorizationHistoryForm = new DepositAuthorizationHistoryForm(userId.Value);
+					authorizationHistoryForm.ShowDialog(this);
+				}
+				return;
+			}
+
+			if (button == btnActivityLogs)
+			{
+				using var activityLogsForm = new SystemActivityLogsForm();
+				activityLogsForm.ShowDialog(this);
 				return;
 			}
 
@@ -57,77 +93,6 @@ namespace SmartCashDisbursementApp
 				"Coming Later",
 				MessageBoxButtons.OK,
 				MessageBoxIcon.Information);
-		}
-
-		private void ShowModule(Form module)
-		{
-			CloseActiveModule();
-
-			activeModule = module;
-			lblPageTitle.Visible = false;
-			lblWelcome.Visible = false;
-			lblContentTitle.Visible = false;
-			lblContentMessage.Visible = false;
-			pnlContent.Padding = Padding.Empty;
-
-			module.TopLevel = false;
-			module.FormBorderStyle = FormBorderStyle.None;
-			module.WindowState = FormWindowState.Normal;
-			module.Dock = DockStyle.Fill;
-			module.FormClosed += ActiveModule_FormClosed;
-			pnlContent.Controls.Add(module);
-			module.Show();
-			module.BringToFront();
-		}
-
-		private void CloseActiveModule()
-		{
-			if (activeModule == null)
-				return;
-
-			Form module = activeModule;
-			activeModule = null;
-			replacingModule = true;
-			try
-			{
-				module.FormClosed -= ActiveModule_FormClosed;
-				pnlContent.Controls.Remove(module);
-				if (!module.IsDisposed)
-				{
-					module.Close();
-					module.Dispose();
-				}
-			}
-			finally
-			{
-				replacingModule = false;
-			}
-		}
-
-		private void ActiveModule_FormClosed(object? sender, FormClosedEventArgs e)
-		{
-			if (replacingModule || sender is not Form closedModule || !ReferenceEquals(activeModule, closedModule))
-				return;
-
-			pnlContent.Controls.Remove(closedModule);
-			activeModule = null;
-			ShowDashboardOverview();
-		}
-
-		private void ShowDashboardOverview()
-		{
-			CloseActiveModule();
-			pnlContent.Padding = new Padding(36);
-			lblPageTitle.Visible = true;
-			lblWelcome.Visible = true;
-			lblContentTitle.Visible = true;
-			lblContentMessage.Visible = true;
-			lblContentTitle.Text = "Dashboard Overview";
-			lblContentMessage.Text = $"Welcome, {fullName}. Select a module from the navigation menu.";
-			lblPageTitle.BringToFront();
-			lblWelcome.BringToFront();
-			lblContentTitle.BringToFront();
-			lblContentMessage.BringToFront();
 		}
 
 		private void btnSignOut_Click(object sender, EventArgs e)

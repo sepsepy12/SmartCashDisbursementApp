@@ -8,10 +8,6 @@ namespace SmartCashDisbursementApp
     {
         private int userId;
         private string fullName;
-        private Form? activeModule;
-        private readonly Stack<Form> moduleHistory = new();
-        private bool replacingModules;
-        private bool moduleContentVisible;
         public string Role { get; }
         internal bool IsSigningOut { get; private set; }
 
@@ -32,7 +28,10 @@ namespace SmartCashDisbursementApp
 
         private void btnCashDeposit_Click(object sender, EventArgs e)
         {
-            ShowEmbeddedModule(new DepositForm(userId));
+            this.Hide();
+            var deposit = new DepositForm(userId);
+            deposit.FormClosed += (s, args) => this.Show();
+            deposit.Show();
         }
 
         private void btnSignOut_Click(object sender, EventArgs e)
@@ -49,11 +48,10 @@ namespace SmartCashDisbursementApp
 
         private void btnCashWithdrawal_Click(object sender, EventArgs e)
         {
-            ShowEmbeddedModule(new WithdrawalForm(
-                userId,
-                EndSession,
-                module => ShowEmbeddedModule(module, keepCurrentModule: true),
-                ShowDashboardOverview));
+            this.Hide();
+            var withdraw = new WithdrawalForm(userId, EndSession);
+            withdraw.FormClosed += (s, args) => this.Show();
+            withdraw.Show();
         }
 
         internal void EndSession()
@@ -62,111 +60,12 @@ namespace SmartCashDisbursementApp
             Close();
         }
 
-        private void ShowEmbeddedModule(Form module, bool keepCurrentModule = false)
-        {
-            if (keepCurrentModule && activeModule != null)
-            {
-                activeModule.Hide();
-                moduleHistory.Push(activeModule);
-            }
-            else
-            {
-                ClearEmbeddedModules();
-            }
-
-            activeModule = module;
-            module.TopLevel = false;
-            module.FormBorderStyle = FormBorderStyle.None;
-            module.WindowState = FormWindowState.Normal;
-            module.Dock = DockStyle.Fill;
-            module.FormClosed += EmbeddedModule_FormClosed;
-            pnlMain.Controls.Add(module);
-            SetModuleContentVisible(true);
-            ApplyResponsiveLayout();
-            module.Show();
-            module.BringToFront();
-        }
-
-        private void EmbeddedModule_FormClosed(object? sender, FormClosedEventArgs e)
-        {
-            if (replacingModules || sender is not Form closedModule)
-                return;
-
-            pnlMain.Controls.Remove(closedModule);
-            if (ReferenceEquals(activeModule, closedModule))
-                activeModule = null;
-
-            if (moduleHistory.Count > 0)
-            {
-                activeModule = moduleHistory.Pop();
-                activeModule.Show();
-                activeModule.BringToFront();
-                return;
-            }
-
-            SetModuleContentVisible(false);
-            ApplyResponsiveLayout();
-        }
-
-        private void ShowDashboardOverview()
-        {
-            ClearEmbeddedModules();
-            SetModuleContentVisible(false);
-            ApplyResponsiveLayout();
-        }
-
-        private void ClearEmbeddedModules()
-        {
-            replacingModules = true;
-            try
-            {
-                var modules = new List<Form>();
-                if (activeModule != null)
-                    modules.Add(activeModule);
-                while (moduleHistory.Count > 0)
-                {
-                    Form previousModule = moduleHistory.Pop();
-                    if (!modules.Contains(previousModule))
-                        modules.Add(previousModule);
-                }
-
-                activeModule = null;
-                foreach (Form module in modules)
-                {
-                    module.FormClosed -= EmbeddedModule_FormClosed;
-                    pnlMain.Controls.Remove(module);
-                    if (!module.IsDisposed)
-                    {
-                        module.Close();
-                        module.Dispose();
-                    }
-                }
-            }
-            finally
-            {
-                replacingModules = false;
-            }
-        }
-
-        private void SetModuleContentVisible(bool visible)
-        {
-            moduleContentVisible = visible;
-            pnlMain.Visible = true;
-            pnlCashDeposit.Visible = !visible;
-            pnlCashWithdrawal.Visible = !visible;
-            pnlBudgeting.Visible = !visible;
-            lblTitle.Visible = !visible;
-            lblSubtitle.Visible = !visible;
-            lblWelcome.Visible = !visible;
-            pnlTitleRuleLeft.Visible = !visible;
-            pnlTitleRuleRight.Visible = !visible;
-        }
-
         private void btnBudgetingCounseling_Click(object sender, EventArgs e)
         {
-            ShowEmbeddedModule(new BudgetingCounselingForm(
-                userId,
-                module => ShowEmbeddedModule(module, keepCurrentModule: true)));
+            this.Hide();
+            var counseling = new BudgetingCounselingForm(userId);
+            counseling.FormClosed += (s, args) => this.Show();
+            counseling.Show();
         }
 
         private void pnlOptionA_Paint(object sender, PaintEventArgs e)
@@ -209,16 +108,8 @@ namespace SmartCashDisbursementApp
             int rightRuleWidth = Math.Max(0, ClientSize.Width - ruleMargin - rightRuleLeft);
             pnlTitleRuleLeft.Bounds = new Rectangle(ruleMargin, ruleTop, leftRuleWidth, 2);
             pnlTitleRuleRight.Bounds = new Rectangle(rightRuleLeft, ruleTop, rightRuleWidth, 2);
-            pnlTitleRuleLeft.Visible = !moduleContentVisible && leftRuleWidth >= 16;
-            pnlTitleRuleRight.Visible = !moduleContentVisible && rightRuleWidth >= 16;
-
-            if (moduleContentVisible)
-            {
-                int moduleTop = pnlHeader.Bottom + 12;
-                int moduleHeight = Math.Max(0, pnlFooter.Top - moduleTop - 12);
-                pnlMain.Bounds = new Rectangle(24, moduleTop, Math.Max(0, ClientSize.Width - 48), moduleHeight);
-                return;
-            }
+            pnlTitleRuleLeft.Visible = leftRuleWidth >= 16;
+            pnlTitleRuleRight.Visible = rightRuleWidth >= 16;
 
             int horizontalMargin = Math.Clamp(ClientSize.Width / 22, 24, 96);
             int spacing = Math.Clamp(ClientSize.Width / 32, 20, 48);
@@ -294,7 +185,6 @@ namespace SmartCashDisbursementApp
 
         private void DashboardForm_FormClosed(object sender, FormClosedEventArgs e)
         {
-            ClearEmbeddedModules();
             clockTimer.Stop();
         }
 
