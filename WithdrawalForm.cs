@@ -9,6 +9,8 @@ namespace SmartCashDisbursementApp
 	{
 		private readonly int userId;
 		private readonly Action endTransaction;
+		private readonly Action<Form> navigateToModule;
+		private readonly Action returnToDashboard;
 		private readonly BudgetRepository budgetRepo = new BudgetRepository();
 		private readonly DecisionSupportSystem dss = new DecisionSupportSystem();
 		private readonly System.Windows.Forms.Timer dateTimeTimer = new System.Windows.Forms.Timer();
@@ -17,11 +19,13 @@ namespace SmartCashDisbursementApp
 		private decimal availableBalance;
 		private bool isSaving;
 
-		public WithdrawalForm(int userId, Action endTransaction)
+		public WithdrawalForm(int userId, Action endTransaction, Action<Form> navigateToModule, Action returnToDashboard)
 		{
 			InitializeComponent();
 			this.userId = userId;
 			this.endTransaction = endTransaction;
+			this.navigateToModule = navigateToModule;
+			this.returnToDashboard = returnToDashboard;
 			UpdateDateTimeLabel();
 			dateTimeTimer.Interval = 1000;
 			dateTimeTimer.Tick += DateTimeTimer_Tick;
@@ -125,34 +129,19 @@ namespace SmartCashDisbursementApp
 					availableBalance = remainingBalance;
 					lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
 					ResetWithdrawal();
-					bool receiptNavigationStarted = false;
 					var receipt = new WithdrawalReceiptForm(
 						transactionId,
 						transactionDateTime,
 						amount,
 						selectedCategory,
 						remainingBalance,
+						() => returnToDashboard(),
 						() =>
 						{
-							receiptNavigationStarted = true;
-							Close();
-						},
-						() =>
-						{
-							receiptNavigationStarted = true;
-							Close();
+							returnToDashboard();
 							endTransaction();
 						});
-					receipt.FormClosed += (_, _) =>
-					{
-						if (!receiptNavigationStarted && !IsDisposed)
-						{
-							Show();
-							Activate();
-						}
-					};
-					Hide();
-					receipt.Show();
+					navigateToModule(receipt);
 					return;
 				}
 

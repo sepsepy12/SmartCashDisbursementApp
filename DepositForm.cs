@@ -119,7 +119,8 @@ namespace SmartCashDisbursementApp
             {
                 using (var authorizationDialog = new AdministratorAuthorizationDialog())
                 {
-                    if (authorizationDialog.ShowDialog(this) != DialogResult.OK)
+                    IWin32Window dialogOwner = Parent?.FindForm() ?? this;
+                    if (authorizationDialog.ShowDialog(dialogOwner) != DialogResult.OK)
                     {
                         MessageBox.Show(this,
                             "Administrator authorization was cancelled. No deposit was made.",

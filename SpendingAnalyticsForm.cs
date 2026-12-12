@@ -13,6 +13,7 @@ namespace SmartCashDisbursementApp
 	public partial class SpendingAnalyticsForm : Form
 	{
 		private readonly int userId;
+		private readonly Action<Form> navigateToModule;
 		private readonly BudgetRepository budgetRepo = new BudgetRepository();
 		private decimal monthlyCashIn;
 		private decimal monthlyWithdrawn;
@@ -24,10 +25,11 @@ namespace SmartCashDisbursementApp
 		private DateTime trendStart;
 		private DateTime trendEnd;
 
-		public SpendingAnalyticsForm(int userId)
+		public SpendingAnalyticsForm(int userId, Action<Form> navigateToModule)
 		{
 			InitializeComponent();
 			this.userId = userId;
+			this.navigateToModule = navigateToModule;
 			lblTitle.Paint += lblTitle_Paint;
 		}
 
@@ -243,21 +245,17 @@ namespace SmartCashDisbursementApp
 
 		private void btnViewAll_Click(object sender, EventArgs e)
 		{
-			Hide();
 			var history = new TransactionHistoryForm(userId);
-			history.FormClosed += (s, args) =>
-			{
-				RefreshAnalytics();
-				Show();
-			};
-			history.Show();
+			history.FormClosed += (s, args) => RefreshAnalytics();
+			navigateToModule(history);
 		}
 
 		private void btnExport_Click(object sender, EventArgs e)
 		{
 			using (var dialog = new SaveFileDialog { Filter = "CSV report (*.csv)|*.csv", FileName = $"spending-analytics-{DateTime.Today:yyyy-MM}.csv" })
 			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
+				IWin32Window dialogOwner = Parent?.FindForm() ?? this;
+				if (dialog.ShowDialog(dialogOwner) != DialogResult.OK)
 					return;
 
 				var report = new StringBuilder();

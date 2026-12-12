@@ -8,11 +8,13 @@ namespace SmartCashDisbursementApp
 	public partial class BudgetingCounselingForm : Form
 	{
 		private int userId;
+		private readonly Action<Form> navigateToModule;
 
-		public BudgetingCounselingForm(int userId)
+		public BudgetingCounselingForm(int userId, Action<Form> navigateToModule)
 		{
 			InitializeComponent();
 			this.userId = userId;
+			this.navigateToModule = navigateToModule;
 			UpdateDateTime();
 			clockTimer.Start();
 			Resize += BudgetingCounselingForm_Resize;
@@ -22,29 +24,22 @@ namespace SmartCashDisbursementApp
 
 		private void button1_Click(object sender, EventArgs e)
 		{
-			// A. Goal Planning
-			this.Hide();
-			var goalForm = new GoalPlanningForm(userId);
-			goalForm.FormClosed += (s, args) => this.Show();
-			goalForm.Show();
+			NavigateToModule(new GoalPlanningForm(userId));
 		}
 
 		private void button2_Click(object sender, EventArgs e)
 		{
-			// B. Spending Analytics
-			this.Hide();
-			var analyticsForm = new SpendingAnalyticsForm(userId);
-			analyticsForm.FormClosed += (s, args) => this.Show();
-			analyticsForm.Show();
+			NavigateToModule(new SpendingAnalyticsForm(userId, NavigateToModule));
 		}
 
 		private void button3_Click(object sender, EventArgs e)
 		{
-			// C. Counseling hub placeholder
-			this.Hide();
-			var counselinghubForm = new CounselingHub_Resources(userId);
-			counselinghubForm.FormClosed += (s, args) => this.Show();
-			counselinghubForm.Show();
+			NavigateToModule(new CounselingHub_Resources(userId));
+		}
+
+		private void NavigateToModule(Form module)
+		{
+			navigateToModule(module);
 		}
 
 		private void button5_Click(object sender, EventArgs e)
