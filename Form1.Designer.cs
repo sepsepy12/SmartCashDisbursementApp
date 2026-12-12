@@ -60,7 +60,6 @@
 			txtRfidUid.Name = "txtRfidUid";
 			txtRfidUid.Size = new Size(157, 25);
 			txtRfidUid.TabIndex = 2;
-			txtRfidUid.Text = "TESTCARD001";
 			txtRfidUid.TextAlign = HorizontalAlignment.Center;
 			txtRfidUid.TextChanged += txtRfidUid_TextChanged;
 			// 
@@ -72,7 +71,6 @@
 			txtPin.PasswordChar = '*';
 			txtPin.Size = new Size(100, 32);
 			txtPin.TabIndex = 3;
-			txtPin.Text = "1234";
 			// 
 			// btnLogin
 			// 
