@@ -172,6 +172,7 @@ namespace SmartCashDisbursementApp
 			btnClearFilters.FlatAppearance.BorderSize = 0;
 			btnClearFilters.FlatStyle = FlatStyle.Flat;
 			btnClearFilters.ForeColor = Color.White;
+			btnClearFilters.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			btnClearFilters.Location = new Point(710, 34);
 			btnClearFilters.Name = "btnClearFilters";
 			btnClearFilters.Size = new Size(135, 32);
@@ -185,6 +186,7 @@ namespace SmartCashDisbursementApp
 			btnRefresh.FlatAppearance.BorderSize = 0;
 			btnRefresh.FlatStyle = FlatStyle.Flat;
 			btnRefresh.ForeColor = Color.White;
+			btnRefresh.Anchor = AnchorStyles.Top | AnchorStyles.Right;
 			btnRefresh.Location = new Point(860, 34);
 			btnRefresh.Name = "btnRefresh";
 			btnRefresh.Size = new Size(120, 32);

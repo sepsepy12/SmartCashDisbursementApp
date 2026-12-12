@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Data;
+using MessageBox = SmartCashDisbursementApp.AdminModuleMessageBox;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 

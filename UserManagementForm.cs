@@ -1,5 +1,6 @@
 using System;
 using System.Data;
+using MessageBox = SmartCashDisbursementApp.AdminModuleMessageBox;
 using MySql.Data.MySqlClient;
 
 namespace SmartCashDisbursementApp
