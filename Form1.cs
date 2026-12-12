@@ -78,6 +78,10 @@ namespace SmartCashDisbursementApp
             {
                 // Wait for the next complete serial line.
             }
+            catch (ObjectDisposedException)
+            {
+                // The serial port was disposed while an event was pending.
+            }
             catch (InvalidOperationException)
             {
                 // The serial port or form may be closing.
@@ -85,10 +89,6 @@ namespace SmartCashDisbursementApp
             catch (IOException)
             {
                 // The Arduino may have been disconnected.
-            }
-            catch (ObjectDisposedException)
-            {
-                // The serial port was disposed while an event was pending.
             }
         }
 
