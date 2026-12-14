@@ -1,4 +1,3 @@
-
 using System;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
@@ -7,25 +6,74 @@ namespace SmartCashDisbursementApp
 {
     public partial class Form1 : Form
     {
+        private bool readerWarningShown;
+
         public Form1()
         {
             InitializeComponent();
+            ArduinoRfidReader.Shared.CardScanned += RfidReader_CardScanned;
+            FormClosed += (_, _) => ArduinoRfidReader.Shared.Dispose();
         }
 
         private void Form1_Load(object sender, EventArgs e)
         {
-            // Optional initialization when the login form loads
+            try
+            {
+                ArduinoRfidReader.Shared.Open();
+            }
+            catch (Exception ex)
+            {
+                readerWarningShown = true;
+                MessageBox.Show(
+                    $"The RFID reader could not be opened on {ArduinoRfidReader.Shared.PortName}.\n\n" +
+                    "Close Arduino Serial Monitor and check the USB connection/COM port. " +
+                    "You can still enter the UID manually.\n\n" + ex.Message,
+                    "RFID Reader Unavailable",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+            }
+        }
+
+        private void RfidReader_CardScanned(string uid)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (IsDisposed || !Visible && WindowState == FormWindowState.Minimized)
+                        return;
+
+                    txtRfidUid.Text = uid;
+                    txtPin.Clear();
+                    txtPin.Focus();
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+            }
         }
 
         private void btnLogin_Click(object sender, EventArgs e)
         {
-            string rfidUid = txtRfidUid.Text.Trim();
+            string rfidUid = RfidUidNormalizer.Normalize(txtRfidUid.Text);
             string enteredPin = txtPin.Text.Trim();
 
-            if (string.IsNullOrEmpty(rfidUid) ||
-                string.IsNullOrEmpty(enteredPin))
+            if (!RfidUidNormalizer.IsValid(rfidUid))
             {
-                MessageBox.Show("Please enter both RFID UID and PIN.");
+                MessageBox.Show("Scan a registered RFID card or enter a valid hexadecimal RFID UID.",
+                    "Invalid RFID UID", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRfidUid.Focus();
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(enteredPin))
+            {
+                MessageBox.Show("Please enter your PIN.", "PIN Required",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtPin.Focus();
                 return;
             }
 
@@ -40,10 +88,9 @@ namespace SmartCashDisbursementApp
                 {
                     conn.Open();
 
-                    string sql = @"SELECT id, password_hash, full_name,
-                                          role, is_active
-                                   FROM users
-                                   WHERE rfid_uid = @uid";
+                    const string sql = @"SELECT id, password_hash, full_name, role, is_active
+                                         FROM users
+                                         WHERE rfid_uid = @uid";
 
                     using (var cmd = new MySqlCommand(sql, conn))
                     {
@@ -54,100 +101,73 @@ namespace SmartCashDisbursementApp
                             if (reader.Read())
                             {
                                 int userId = reader.GetInt32("id");
-
-                                string storedHash =
-                                    reader.GetString("password_hash");
-
-                                string fullName =
-                                    reader.GetString("full_name");
-
+                                string storedHash = reader.GetString("password_hash");
+                                string fullName = reader.GetString("full_name");
                                 string? role = reader["role"] is DBNull
                                     ? null
                                     : Convert.ToString(reader["role"]);
+                                bool isActive = reader["is_active"] is not DBNull &&
+                                                Convert.ToBoolean(reader["is_active"]);
 
-                                bool isActive =
-                                    reader["is_active"] is not DBNull &&
-                                    Convert.ToBoolean(reader["is_active"]);
-
-                                if (BCrypt.Net.BCrypt.Verify(
-                                    enteredPin, storedHash))
+                                if (!BCrypt.Net.BCrypt.Verify(enteredPin, storedHash))
                                 {
-                                    if (!isActive)
-                                    {
-                                        MessageBox.Show(
-                                            "This account is inactive. Please contact an administrator.");
-                                    }
-                                    else if (role != "user" && role != "admin")
-                                    {
-                                        MessageBox.Show(
-                                            "This account has an invalid role and cannot log in.");
-                                    }
-                                    else
-                                    {
-                                        authenticatedUserId = userId;
-                                        authenticatedFullName = fullName;
-                                        authenticatedRole = role;
-                                        loginSucceeded = true;
-                                    }
+                                    MessageBox.Show("Incorrect PIN.", "Login Failed",
+                                        MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                }
+                                else if (!isActive)
+                                {
+                                    MessageBox.Show("This account is inactive. Please contact an administrator.",
+                                        "Account Inactive", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                                }
+                                else if (role != "user" && role != "admin")
+                                {
+                                    MessageBox.Show("This account has an invalid role and cannot log in.",
+                                        "Login Failed", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                                 }
                                 else
                                 {
-                                    MessageBox.Show("Incorrect PIN.");
+                                    authenticatedUserId = userId;
+                                    authenticatedFullName = fullName;
+                                    authenticatedRole = role;
+                                    loginSucceeded = true;
                                 }
                             }
                             else
                             {
-                                MessageBox.Show("RFID card not recognized.");
+                                MessageBox.Show("RFID card not recognized.", "Login Failed",
+                                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
                             }
                         }
                     }
 
                     if (loginSucceeded && authenticatedRole == "admin")
                     {
-                        SystemActivityLogger.Log(
-                            conn,
-                            authenticatedUserId,
-                            "ADMIN_LOGIN",
-                            null,
-                            "Administrator signed in."
-                        );
+                        SystemActivityLogger.Log(conn, authenticatedUserId, "ADMIN_LOGIN",
+                            null, "Administrator signed in.");
                     }
                 }
             }
             catch (MySqlException ex)
             {
-                MessageBox.Show(
-                    $"Database Error:\n{ex.Message}\n\nError Code: {ex.Number}",
-                    "Login Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show($"Database Error:\n{ex.Message}\n\nError Code: {ex.Number}",
+                    "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
             catch (Exception ex)
             {
-                MessageBox.Show(
-                    $"Application Error:\n{ex.Message}",
-                    "Login Error",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Error
-                );
+                MessageBox.Show($"Application Error:\n{ex.Message}",
+                    "Login Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
 
             if (!loginSucceeded)
                 return;
 
-            this.Hide();
+            Hide();
 
             Form dashboard = authenticatedRole == "admin"
-                ? new AdminDashboardForm(
-                    authenticatedUserId,
-                    authenticatedFullName)
-                : new DashboardForm(
-                    authenticatedUserId,
-                    authenticatedFullName,
-                    authenticatedRole!);
+                ? new AdminDashboardForm(authenticatedUserId, authenticatedFullName)
+                : new DashboardForm(authenticatedUserId, authenticatedFullName, authenticatedRole!);
 
             dashboard.FormClosed += (s, args) =>
             {
@@ -161,7 +181,6 @@ namespace SmartCashDisbursementApp
                 {
                     txtRfidUid.Clear();
                     txtPin.Clear();
-
                     WindowState = FormWindowState.Normal;
                     Show();
                     Activate();
