@@ -58,15 +58,15 @@ namespace SmartCashDisbursementApp
                     {
                         return;
                     }
+                    catch (ObjectDisposedException)
+                    {
+                        return;
+                    }
                     catch (InvalidOperationException)
                     {
                         return;
                     }
                     catch (IOException)
-                    {
-                        return;
-                    }
-                    catch (ObjectDisposedException)
                     {
                         return;
                     }
