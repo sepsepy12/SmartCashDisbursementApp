@@ -248,7 +248,7 @@ namespace SmartCashDisbursementApp
             bool isActive;
             using (var command = new MySqlCommand(sql, connection, transaction))
             {
-                command.Parameters.AddWithValue("@rfidUid", rfidUid);
+                command.Parameters.AddWithValue("@rfidUid", RfidUidNormalizer.Normalize(rfidUid));
                 using (var reader = command.ExecuteReader())
                 {
                     if (!reader.Read())
