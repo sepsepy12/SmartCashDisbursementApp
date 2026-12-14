@@ -6,8 +6,6 @@ namespace SmartCashDisbursementApp
 {
     public partial class Form1 : Form
     {
-        private bool readerWarningShown;
-
         public Form1()
         {
             InitializeComponent();
@@ -23,8 +21,7 @@ namespace SmartCashDisbursementApp
             }
             catch (Exception ex)
             {
-                readerWarningShown = true;
-                MessageBox.Show(
+                    MessageBox.Show(
                     $"The RFID reader could not be opened on {ArduinoRfidReader.Shared.PortName}.\n\n" +
                     "Close Arduino Serial Monitor and check the USB connection/COM port. " +
                     "You can still enter the UID manually.\n\n" + ex.Message,
@@ -43,7 +40,7 @@ namespace SmartCashDisbursementApp
             {
                 BeginInvoke(new Action(() =>
                 {
-                    if (IsDisposed || !Visible && WindowState == FormWindowState.Minimized)
+                    if (IsDisposed || !Visible)
                         return;
 
                     txtRfidUid.Text = uid;
