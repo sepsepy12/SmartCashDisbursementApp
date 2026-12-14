@@ -32,7 +32,6 @@ namespace SmartCashDisbursementApp
 
 		private void InitializeComponent()
 		{
-			components = new Container();
 			pnlHeader = new Panel();
 			lblTitle = new Label();
 			lblSubtitle = new Label();
@@ -68,7 +67,7 @@ namespace SmartCashDisbursementApp
 			lblTitle.ForeColor = Color.White;
 			lblTitle.Location = new Point(34, 14);
 			lblTitle.Name = "lblTitle";
-			lblTitle.Size = new Size(350, 32);
+			lblTitle.Size = new Size(332, 32);
 			lblTitle.TabIndex = 0;
 			lblTitle.Text = "Administrator Management";
 			// 
@@ -79,7 +78,7 @@ namespace SmartCashDisbursementApp
 			lblSubtitle.ForeColor = Color.FromArgb(164, 213, 255);
 			lblSubtitle.Location = new Point(37, 53);
 			lblSubtitle.Name = "lblSubtitle";
-			lblSubtitle.Size = new Size(383, 19);
+			lblSubtitle.Size = new Size(400, 19);
 			lblSubtitle.TabIndex = 1;
 			lblSubtitle.Text = "Register an administrator account using their PLMUN RFID UID.";
 			// 
@@ -90,9 +89,42 @@ namespace SmartCashDisbursementApp
 			lblFullName.ForeColor = Color.FromArgb(7, 57, 113);
 			lblFullName.Location = new Point(80, 135);
 			lblFullName.Name = "lblFullName";
-			lblFullName.Size = new Size(77, 19);
+			lblFullName.Size = new Size(76, 19);
 			lblFullName.TabIndex = 0;
 			lblFullName.Text = "Full Name";
+			// 
+			// lblRfidUid
+			// 
+			lblRfidUid.AutoSize = true;
+			lblRfidUid.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			lblRfidUid.ForeColor = Color.FromArgb(7, 57, 113);
+			lblRfidUid.Location = new Point(80, 210);
+			lblRfidUid.Name = "lblRfidUid";
+			lblRfidUid.Size = new Size(121, 19);
+			lblRfidUid.TabIndex = 2;
+			lblRfidUid.Text = "PLMUN RFID UID";
+			// 
+			// lblPin
+			// 
+			lblPin.AutoSize = true;
+			lblPin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			lblPin.ForeColor = Color.FromArgb(7, 57, 113);
+			lblPin.Location = new Point(80, 285);
+			lblPin.Name = "lblPin";
+			lblPin.Size = new Size(33, 19);
+			lblPin.TabIndex = 4;
+			lblPin.Text = "PIN";
+			// 
+			// lblConfirmPin
+			// 
+			lblConfirmPin.AutoSize = true;
+			lblConfirmPin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			lblConfirmPin.ForeColor = Color.FromArgb(7, 57, 113);
+			lblConfirmPin.Location = new Point(80, 360);
+			lblConfirmPin.Name = "lblConfirmPin";
+			lblConfirmPin.Size = new Size(91, 19);
+			lblConfirmPin.TabIndex = 6;
+			lblConfirmPin.Text = "Confirm PIN";
 			// 
 			// txtFullName
 			// 
@@ -103,17 +135,6 @@ namespace SmartCashDisbursementApp
 			txtFullName.Size = new Size(594, 27);
 			txtFullName.TabIndex = 1;
 			// 
-			// lblRfidUid
-			// 
-			lblRfidUid.AutoSize = true;
-			lblRfidUid.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			lblRfidUid.ForeColor = Color.FromArgb(7, 57, 113);
-			lblRfidUid.Location = new Point(80, 210);
-			lblRfidUid.Name = "lblRfidUid";
-			lblRfidUid.Size = new Size(120, 19);
-			lblRfidUid.TabIndex = 2;
-			lblRfidUid.Text = "PLMUN RFID UID";
-			// 
 			// txtRfidUid
 			// 
 			txtRfidUid.Font = new Font("Segoe UI", 11F);
@@ -122,17 +143,6 @@ namespace SmartCashDisbursementApp
 			txtRfidUid.Name = "txtRfidUid";
 			txtRfidUid.Size = new Size(594, 27);
 			txtRfidUid.TabIndex = 3;
-			// 
-			// lblPin
-			// 
-			lblPin.AutoSize = true;
-			lblPin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			lblPin.ForeColor = Color.FromArgb(7, 57, 113);
-			lblPin.Location = new Point(80, 285);
-			lblPin.Name = "lblPin";
-			lblPin.Size = new Size(30, 19);
-			lblPin.TabIndex = 4;
-			lblPin.Text = "PIN";
 			// 
 			// txtPin
 			// 
@@ -143,17 +153,6 @@ namespace SmartCashDisbursementApp
 			txtPin.PasswordChar = '*';
 			txtPin.Size = new Size(594, 27);
 			txtPin.TabIndex = 5;
-			// 
-			// lblConfirmPin
-			// 
-			lblConfirmPin.AutoSize = true;
-			lblConfirmPin.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			lblConfirmPin.ForeColor = Color.FromArgb(7, 57, 113);
-			lblConfirmPin.Location = new Point(80, 360);
-			lblConfirmPin.Name = "lblConfirmPin";
-			lblConfirmPin.Size = new Size(86, 19);
-			lblConfirmPin.TabIndex = 6;
-			lblConfirmPin.Text = "Confirm PIN";
 			// 
 			// txtConfirmPin
 			// 
@@ -189,7 +188,7 @@ namespace SmartCashDisbursementApp
 			btnClear.Name = "btnClear";
 			btnClear.Size = new Size(180, 46);
 			btnClear.TabIndex = 9;
-			btnClear.Text = "Clear Fields";
+			btnClear.Text = "Clear";
 			btnClear.UseVisualStyleBackColor = false;
 			btnClear.Click += btnClear_Click;
 			// 
