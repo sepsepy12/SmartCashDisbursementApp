@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.IO.Ports;
 
 namespace SmartCashDisbursementApp
@@ -6,13 +7,16 @@ namespace SmartCashDisbursementApp
     internal sealed class ArduinoRfidReader : IDisposable
     {
         private readonly SerialPort serialPort;
+        private readonly object readLock = new();
+        private bool disposed;
+
         internal static ArduinoRfidReader Shared { get; } = new ArduinoRfidReader();
 
         internal event Action<string>? CardScanned;
 
         private ArduinoRfidReader()
         {
-            string portName = Environment.GetEnvironmentVariable("SMARTCASH_RFID_PORT");
+            string? portName = Environment.GetEnvironmentVariable("SMARTCASH_RFID_PORT");
             if (string.IsNullOrWhiteSpace(portName))
                 portName = "COM15";
 
@@ -29,36 +33,60 @@ namespace SmartCashDisbursementApp
 
         internal void Open()
         {
+            ObjectDisposedException.ThrowIf(disposed, this);
             if (!serialPort.IsOpen)
                 serialPort.Open();
         }
 
         private void SerialPort_DataReceived(object? sender, SerialDataReceivedEventArgs e)
         {
-            try
+            lock (readLock)
             {
-                string line = serialPort.ReadLine();
-                string uid = RfidUidNormalizer.Normalize(line);
-                if (RfidUidNormalizer.IsValid(uid))
-                    CardScanned?.Invoke(uid);
-            }
-            catch (TimeoutException)
-            {
-            }
-            catch (InvalidOperationException)
-            {
-            }
-            catch (IOException)
-            {
+                if (disposed || !serialPort.IsOpen)
+                    return;
+
+                while (serialPort.BytesToRead > 0)
+                {
+                    try
+                    {
+                        string line = serialPort.ReadLine();
+                        string uid = RfidUidNormalizer.Normalize(line);
+                        if (RfidUidNormalizer.IsValid(uid))
+                            CardScanned?.Invoke(uid);
+                    }
+                    catch (TimeoutException)
+                    {
+                        return;
+                    }
+                    catch (InvalidOperationException)
+                    {
+                        return;
+                    }
+                    catch (IOException)
+                    {
+                        return;
+                    }
+                    catch (ObjectDisposedException)
+                    {
+                        return;
+                    }
+                }
             }
         }
 
         public void Dispose()
         {
-            serialPort.DataReceived -= SerialPort_DataReceived;
-            if (serialPort.IsOpen)
-                serialPort.Close();
-            serialPort.Dispose();
+            lock (readLock)
+            {
+                if (disposed)
+                    return;
+
+                disposed = true;
+                serialPort.DataReceived -= SerialPort_DataReceived;
+                if (serialPort.IsOpen)
+                    serialPort.Close();
+                serialPort.Dispose();
+            }
         }
     }
 }
