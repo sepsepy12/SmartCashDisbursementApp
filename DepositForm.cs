@@ -157,7 +157,7 @@ namespace SmartCashDisbursementApp
                                 const string updateSql = @"
                                     UPDATE budget_categories
                                     SET allocated_amount = allocated_amount + @amount
-                                    WHERE user_id = @userId AND id = @categoryId";
+                                    WHERE user_id = @userId AND bc_id = @categoryId";
                                 using (var updateCommand = new MySqlCommand(updateSql, conn, transaction))
                                 {
                                     updateCommand.Parameters.AddWithValue("@amount", allocation.Value);

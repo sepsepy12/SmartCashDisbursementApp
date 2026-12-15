@@ -39,7 +39,7 @@ namespace SmartCashDisbursementApp
 						SELECT t.*, bc.category_name AS joined_category_name
 						FROM transactions t
 						LEFT JOIN budget_categories bc
-							ON bc.id = t.category_id
+							ON bc.bc_id = t.category_id
 						   AND bc.user_id = @userId
 						WHERE t.user_id = @userId";
 

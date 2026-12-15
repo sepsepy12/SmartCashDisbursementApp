@@ -78,7 +78,7 @@ namespace SmartCashDisbursementApp
                     SELECT bc.category_name,
                            (SELECT COALESCE(SUM(t.amount), 0)
                             FROM transactions t
-                            WHERE t.category_id = bc.id
+                            WHERE t.category_id = bc.bc_id
                               AND t.user_id = bc.user_id
                               AND t.type = 'withdrawal'
                               AND t.created_at >= @monthStart
@@ -86,7 +86,7 @@ namespace SmartCashDisbursementApp
                            bc.allocated_amount AS available_balance
                     FROM budget_categories bc
                     WHERE bc.user_id = @userId
-                    ORDER BY bc.id";
+                    ORDER BY bc.bc_id";
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@userId", userId);
@@ -157,7 +157,7 @@ namespace SmartCashDisbursementApp
                            COALESCE(bc.category_name, 'Uncategorized') AS category_name
                     FROM transactions t
                     LEFT JOIN budget_categories bc
-                      ON bc.id = t.category_id
+                      ON bc.bc_id = t.category_id
                      AND bc.user_id = t.user_id
                     WHERE t.user_id = @userId
                     ORDER BY t.created_at DESC, t.id DESC
@@ -172,7 +172,7 @@ namespace SmartCashDisbursementApp
                         {
                             transactions.Add(new RecentTransaction
                             {
-                                Id = reader.GetInt32("id"),
+                                Id = reader.GetInt32("bc_id"),
                                 Type = reader.GetString("type"),
                                 CategoryName = reader.GetString("category_name"),
                                 Amount = reader.GetDecimal("amount"),
@@ -196,7 +196,7 @@ namespace SmartCashDisbursementApp
                            COALESCE(bc.category_name, 'Uncategorized') AS category_name
                     FROM transactions t
                     LEFT JOIN budget_categories bc
-                      ON bc.id = t.category_id
+                      ON bc.bc_id = t.category_id
                      AND bc.user_id = t.user_id
                     WHERE t.user_id = @userId
                       AND t.type IN ('deposit', 'withdrawal')
@@ -214,7 +214,7 @@ namespace SmartCashDisbursementApp
                         {
                             transactions.Add(new RecentTransaction
                             {
-                                Id = reader.GetInt32("id"),
+                                Id = reader.GetInt32("bc_id"),
                                 Type = reader.GetString("type"),
                                 CategoryName = reader.GetString("category_name"),
                                 Amount = reader.GetDecimal("amount"),
@@ -235,16 +235,16 @@ namespace SmartCashDisbursementApp
             {
                 conn.Open();
                 string sql = @"
-                    SELECT bc.id, bc.category_name,
+                    SELECT bc.bc_id, bc.category_name,
                            bc.allocated_amount AS allocated,
                            (SELECT COALESCE(SUM(t.amount), 0)
                             FROM transactions t
-                            WHERE t.category_id = bc.id
+                            WHERE t.category_id = bc.bc_id
                               AND t.user_id = bc.user_id
                               AND t.type = 'withdrawal') AS spent
                     FROM budget_categories bc
                     WHERE bc.user_id = @userId
-                    ORDER BY bc.id";
+                    ORDER BY bc.bc_id";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
@@ -269,7 +269,7 @@ namespace SmartCashDisbursementApp
 
         public int GetOrCreateCategoryId(int userId, string categoryName, MySqlConnection conn, MySqlTransaction transaction = null)
         {
-            string selectSql = "SELECT id FROM budget_categories WHERE user_id = @userId AND category_name = @name";
+            string selectSql = "SELECT bc_id FROM budget_categories WHERE user_id = @userId AND category_name = @name";
             using (var cmd = transaction == null
                 ? new MySqlCommand(selectSql, conn)
                 : new MySqlCommand(selectSql, conn, transaction))
@@ -296,7 +296,7 @@ namespace SmartCashDisbursementApp
             using (var conn = DatabaseHelper.GetConnection())
             {
                 conn.Open();
-                const string sql = "SELECT id FROM budget_categories WHERE user_id = @userId AND category_name = @name";
+                const string sql = "SELECT bc_id FROM budget_categories WHERE user_id = @userId AND category_name = @name";
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
                     cmd.Parameters.AddWithValue("@userId", userId);
@@ -348,7 +348,7 @@ namespace SmartCashDisbursementApp
                     try
                     {
                         const string categorySql = @"
-                            SELECT id, allocated_amount
+                            SELECT bc_id, allocated_amount
                             FROM budget_categories
                             WHERE user_id = @userId AND category_name = @categoryName
                             FOR UPDATE";
@@ -365,7 +365,7 @@ namespace SmartCashDisbursementApp
                                 categoryFound = reader.Read();
                                 if (categoryFound)
                                 {
-                                    categoryId = reader.GetInt32("id");
+                                    categoryId = reader.GetInt32("bc_id");
                                     availableBalance = reader.GetDecimal("allocated_amount");
                                 }
                             }
@@ -392,7 +392,7 @@ namespace SmartCashDisbursementApp
                             UPDATE budget_categories
                             SET allocated_amount = allocated_amount - @amount
                             WHERE user_id = @userId
-                              AND id = @categoryId
+                              AND bc_id = @categoryId
                               AND allocated_amount >= @amount";
                         using (var updateCommand = new MySqlCommand(updateSql, conn, transaction))
                         {
@@ -460,7 +460,7 @@ namespace SmartCashDisbursementApp
             const string sql = @"
                 SELECT allocated_amount
                 FROM budget_categories
-                WHERE user_id = @userId AND id = @categoryId";
+                WHERE user_id = @userId AND bc_id = @categoryId";
 
             using (var cmd = transaction == null
                 ? new MySqlCommand(sql, conn)
@@ -481,24 +481,24 @@ namespace SmartCashDisbursementApp
             {
                 conn.Open();
                 const string sql = @"
-                    SELECT g.id,
+                    SELECT g.goals_id AS id,
                            bc.category_name,
                            g.target_amount,
                            g.target_date,
                            bc.allocated_amount AS current_balance
                     FROM goals g
                     INNER JOIN budget_categories bc
-                        ON bc.id = g.category_id
+                        ON bc.bc_id = g.category_id
                        AND bc.user_id = g.user_id
                     INNER JOIN (
-                        SELECT user_id, category_id, MAX(id) AS latest_goal_id
+                        SELECT user_id, category_id, MAX(goals_id) AS latest_goal_id
                         FROM goals
                         WHERE user_id = @userId
                         GROUP BY user_id, category_id
                     ) latest
-                        ON latest.latest_goal_id = g.id
+                        ON latest.latest_goal_id = g.goals_id
                     WHERE g.user_id = @userId
-                    ORDER BY g.target_date, g.id";
+                    ORDER BY g.target_date, g.goals_id";
 
                 using (var cmd = new MySqlCommand(sql, conn))
                 {
@@ -509,7 +509,7 @@ namespace SmartCashDisbursementApp
                         {
                             goals.Add(new SavedGoal
                             {
-                                Id = reader.GetInt32("id"),
+                                Id = reader.GetInt32("bc_id"),
                                 CategoryName = reader.GetString("category_name"),
                                 TargetAmount = reader.GetDecimal("target_amount"),
                                 TargetDate = reader.GetDateTime("target_date"),
@@ -538,10 +538,10 @@ namespace SmartCashDisbursementApp
                     try
                     {
                         const string findSql = @"
-                            SELECT id
+                            SELECT goals_id
                             FROM goals
                             WHERE user_id = @userId AND category_id = @categoryId
-                            ORDER BY id DESC
+                            ORDER BY goals_id DESC
                             LIMIT 1
                             FOR UPDATE";
                         int? goalId;
@@ -560,7 +560,7 @@ namespace SmartCashDisbursementApp
                             const string updateSql = @"
                                 UPDATE goals
                                 SET target_amount = @amount, target_date = @date
-                                WHERE id = @goalId AND user_id = @userId AND category_id = @categoryId";
+                                WHERE goals_id = @goalId AND user_id = @userId AND category_id = @categoryId";
                             using (var updateCommand = new MySqlCommand(updateSql, conn, transaction))
                             {
                                 updateCommand.Parameters.AddWithValue("@amount", targetAmount);

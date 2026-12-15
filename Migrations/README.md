@@ -8,7 +8,7 @@ Apply these only after the original schema has created the referenced tables and
 
 1. `Phase1AdministratorDepositAuthorization.sql` — adds/normalizes `users.role` and `users.is_active`.
 2. `Phase2EDepositAuthorizationHistory.sql` — adds the administrator reference to `transactions` and its index/foreign key.
-3. `Phase2GSystemActivityLogs.sql` — creates `admin_activity_logs` and its foreign keys.
+3. `Phase2GSystemActivityLogs.sql` — creates `admin_activity_logs` when absent and adds its foreign keys to an existing table when possible. If orphan user IDs exist, the affected constraint is skipped and the migration prints a notice; review those rows before rerunning.
 
 ## Prerequisites
 
