@@ -17,6 +17,7 @@ namespace SmartCashDisbursementApp
 		private decimal availableBalance;
 		private bool isSaving;
 		private string amountInput = string.Empty;
+		private Form withdrawalDeclinedPrompt;
 
 		public WithdrawalForm(int userId, Action endTransaction)
 		{
@@ -44,7 +45,17 @@ namespace SmartCashDisbursementApp
 			{
 				BeginInvoke(new Action(() =>
 				{
-					if (IsDisposed || !Visible || isSaving)
+					if (IsDisposed || !Visible)
+						return;
+
+					if (withdrawalDeclinedPrompt != null && !withdrawalDeclinedPrompt.IsDisposed)
+					{
+						if (key == '#')
+							withdrawalDeclinedPrompt.DialogResult = DialogResult.OK;
+						return;
+					}
+
+					if (isSaving)
 						return;
 
 					if (key >= '0' && key <= '9')
@@ -133,7 +144,7 @@ namespace SmartCashDisbursementApp
 				{
 					lblReview.Text = $"Insufficient {category} balance. Review the recommendation before retrying.";
 					string recommendation = dss.GetInsufficientBalanceRecommendation(category, availableBalance, amount);
-					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(recommendation);
 					return;
 				}
 
@@ -221,12 +232,12 @@ namespace SmartCashDisbursementApp
 				{
 					lblReview.Text = $"Insufficient {selectedCategory} balance. Review the recommendation before retrying.";
 					string recommendation = dss.GetInsufficientBalanceRecommendation(selectedCategory, availableBalance, amount);
-					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(recommendation);
 				}
 				else
 				{
 					lblReview.Text = failureReason ?? "The withdrawal was declined. Please select a category again.";
-					MessageBox.Show(failureReason ?? "The withdrawal was declined.", "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(failureReason ?? "The withdrawal was declined.");
 				}
 			}
 			catch (Exception)
@@ -238,6 +249,63 @@ namespace SmartCashDisbursementApp
 			{
 				isSaving = false;
 				SetCategoryButtonsEnabled(true);
+			}
+		}
+
+		private void ShowWithdrawalDeclinedPrompt(string message)
+		{
+			using (var prompt = new Form())
+			{
+				prompt.Text = "Withdrawal Declined";
+				prompt.StartPosition = FormStartPosition.CenterParent;
+				prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
+				prompt.MaximizeBox = false;
+				prompt.MinimizeBox = false;
+				prompt.ShowInTaskbar = false;
+				prompt.ClientSize = new Size(520, 230);
+				prompt.BackColor = Color.White;
+
+				var heading = new Label
+				{
+					Text = "WITHDRAWAL DECLINED",
+					Font = new Font("Segoe UI", 17F, FontStyle.Bold),
+					ForeColor = Color.FromArgb(8, 39, 78),
+					TextAlign = ContentAlignment.MiddleCenter,
+					Bounds = new Rectangle(24, 22, 472, 38)
+				};
+				var details = new Label
+				{
+					Text = message + Environment.NewLine + Environment.NewLine + "Press # to return to the withdrawal form.",
+					Font = new Font("Segoe UI", 10F),
+					ForeColor = Color.FromArgb(55, 65, 80),
+					TextAlign = ContentAlignment.MiddleCenter,
+					Bounds = new Rectangle(28, 70, 464, 92)
+				};
+				var confirm = new Button
+				{
+					Text = "CONFIRM (#)",
+					Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+					BackColor = Color.FromArgb(8, 80, 145),
+					ForeColor = Color.White,
+					FlatStyle = FlatStyle.Flat,
+					Bounds = new Rectangle(180, 176, 160, 38),
+					DialogResult = DialogResult.OK
+				};
+				confirm.FlatAppearance.BorderSize = 0;
+				prompt.Controls.Add(heading);
+				prompt.Controls.Add(details);
+				prompt.Controls.Add(confirm);
+				prompt.AcceptButton = confirm;
+
+				withdrawalDeclinedPrompt = prompt;
+				try
+				{
+					prompt.ShowDialog(this);
+				}
+				finally
+				{
+					withdrawalDeclinedPrompt = null;
+				}
 			}
 		}
 
@@ -296,6 +364,11 @@ namespace SmartCashDisbursementApp
 		private void btnBack_Click(object sender, EventArgs e)
 		{
 			HandleBackNavigation();
+		}
+
+		private void btnClear_Click(object sender, EventArgs e)
+		{
+			ClearWithdrawalInput();
 		}
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
