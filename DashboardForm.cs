@@ -10,6 +10,7 @@ namespace SmartCashDisbursementApp
         private string fullName;
         public string Role { get; }
         internal bool IsSigningOut { get; private set; }
+        private Form? signOutPrompt;
 
         public DashboardForm(int userId, string fullName, string role)
         {
@@ -37,6 +38,17 @@ namespace SmartCashDisbursementApp
             {
                 BeginInvoke(new Action(() =>
                 {
+                    // While the sign-out prompt is open, * means YES and # means NO.
+                    if (signOutPrompt != null && !signOutPrompt.IsDisposed)
+                    {
+                        if (key == '*')
+                            signOutPrompt.DialogResult = DialogResult.Yes;
+                        else if (key == '#')
+                            signOutPrompt.DialogResult = DialogResult.No;
+
+                        return;
+                    }
+
                     // Parent dashboards remain alive while child pages are displayed.
                     if (IsDisposed || !Visible)
                         return;
@@ -73,11 +85,67 @@ namespace SmartCashDisbursementApp
 
         private void btnSignOut_Click(object sender, EventArgs e)
         {
-            var result = MessageBox.Show(
-                "Are you sure you want to sign out?",
-                "Sign Out",
-                MessageBoxButtons.YesNo,
-                MessageBoxIcon.Question);
+            using var prompt = new Form
+            {
+                Text = "Confirm Sign Out",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(420, 190),
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ShowInTaskbar = false
+            };
+
+            var message = new Label
+            {
+                Text = "Are you sure you want to sign out?",
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                Location = new Point(20, 25),
+                Size = new Size(380, 45)
+            };
+
+            var choices = new Label
+            {
+                Text = "*  YES                         #  NO",
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleCenter,
+                Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+                Location = new Point(20, 85),
+                Size = new Size(380, 35)
+            };
+
+            var yesButton = new Button
+            {
+                Text = "* YES",
+                DialogResult = DialogResult.Yes,
+                Location = new Point(90, 140),
+                Size = new Size(100, 32)
+            };
+
+            var noButton = new Button
+            {
+                Text = "# NO",
+                DialogResult = DialogResult.No,
+                Location = new Point(230, 140),
+                Size = new Size(100, 32)
+            };
+
+            prompt.Controls.AddRange(new Control[] { message, choices, yesButton, noButton });
+            prompt.AcceptButton = yesButton;
+            prompt.CancelButton = noButton;
+            signOutPrompt = prompt;
+
+            DialogResult result;
+            try
+            {
+                result = prompt.ShowDialog(this);
+            }
+            finally
+            {
+                signOutPrompt = null;
+            }
 
             if (result == DialogResult.Yes)
                 EndSession();
