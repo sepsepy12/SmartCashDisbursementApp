@@ -57,6 +57,7 @@ namespace SmartCashDisbursementApp
 			lblFooter = new Label();
 			pnlActionBar = new Panel();
 			btnBack = new Button();
+			btnClear = new Button();
 			btnConfirm = new Button();
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlHeader.SuspendLayout();
@@ -464,6 +465,7 @@ namespace SmartCashDisbursementApp
 			// 
 			pnlActionBar.BackColor = Color.FromArgb(8, 52, 105);
 			pnlActionBar.Controls.Add(btnBack);
+			pnlActionBar.Controls.Add(btnClear);
 			pnlActionBar.Controls.Add(btnConfirm);
 			pnlActionBar.Dock = DockStyle.Top;
 			pnlActionBar.Location = new Point(0, 0);
