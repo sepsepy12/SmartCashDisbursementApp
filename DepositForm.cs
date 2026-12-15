@@ -84,7 +84,7 @@ namespace SmartCashDisbursementApp
                             ClearDepositInput();
                             break;
                         case '*':
-                            Close();
+                            HandleBackNavigation();
                             break;
                         case '#':
                             button4_Click(this, EventArgs.Empty);
@@ -137,7 +137,48 @@ namespace SmartCashDisbursementApp
             UpdateSpecificPreview();
         }
 
-        private void button3_Click(object sender, EventArgs e) => Close();
+        private void button3_Click(object sender, EventArgs e) => HandleBackNavigation();
+
+        private void HandleBackNavigation()
+        {
+            if (isSaving)
+                return;
+
+            // Step back from the selected-category review to the category choices.
+            if (pnlSpecificReview.Visible)
+            {
+                pnlSpecificReview.Visible = false;
+                pnlCategorySelection.Visible = true;
+                btnConfirm.Visible = true;
+                UpdateCategoryButtonStyles();
+                return;
+            }
+
+            // Step back from category choices to the deposit-method screen.
+            if (pnlCategorySelection.Visible)
+            {
+                pnlCategorySelection.Visible = false;
+                pnlSpecificReview.Visible = false;
+                selectedMethod = null;
+                pendingAllocation = null;
+                pendingSpecificCategory = null;
+                pendingSpecificAmount = 0;
+                pendingDepositAmount = 0;
+                lblSpecificDesc.Text = "(Select a specific budget category)";
+                UpdateCategoryButtonStyles();
+                return;
+            }
+
+            // Undo a chosen deposit method without clearing the entered amount.
+            if (!string.IsNullOrEmpty(selectedMethod))
+            {
+                ClearPendingDepositState();
+                return;
+            }
+
+            // The deposit form is the first screen in this flow; only here return to Dashboard.
+            Close();
+        }
 
         private void btnClear_Click(object sender, EventArgs e)
         {
