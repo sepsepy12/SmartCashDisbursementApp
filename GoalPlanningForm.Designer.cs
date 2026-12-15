@@ -303,13 +303,13 @@ namespace SmartCashDisbursementApp
             detailsLayout.Controls.Add(textBox1, 0, 1);
             detailsLayout.Controls.Add(txtTargetDate, 1, 1);
             detailsLayout.Dock = DockStyle.Fill;
-            detailsLayout.Location = new Point(0, 0);
+            detailsLayout.Location = new Point(0, 42);
             detailsLayout.Name = "detailsLayout";
             detailsLayout.Padding = new Padding(28, 12, 28, 15);
             detailsLayout.RowCount = 2;
             detailsLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 29F));
             detailsLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            detailsLayout.Size = new Size(1135, 178);
+            detailsLayout.Size = new Size(1135, 136);
             detailsLayout.TabIndex = 0;
             // 
             // lblAmount
@@ -358,15 +358,14 @@ namespace SmartCashDisbursementApp
             // 
             // lblStep2
             // 
-            lblStep2.Location = new Point(0, 0);
-            lblStep2.Name = "lblStep2";
-            lblStep2.Size = new Size(100, 23);
-            lblStep2.TabIndex = 1;
-            lblStep2.Text = "STEP 2: ENTER YOUR TARGET";
+            lblStep2.Dock = DockStyle.Top;
             lblStep2.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             lblStep2.ForeColor = Color.FromArgb(20, 42, 78);
-            lblStep2.Dock = DockStyle.Top;
-            lblStep2.Height = 42;
+            lblStep2.Location = new Point(0, 0);
+            lblStep2.Name = "lblStep2";
+            lblStep2.Size = new Size(1135, 42);
+            lblStep2.TabIndex = 1;
+            lblStep2.Text = "STEP 2: ENTER YOUR TARGET";
             lblStep2.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // pnlStep1
@@ -386,10 +385,10 @@ namespace SmartCashDisbursementApp
             categoryLayout.Controls.Add(button2);
             categoryLayout.Controls.Add(button3);
             categoryLayout.Dock = DockStyle.Fill;
-            categoryLayout.Location = new Point(0, 48);
+            categoryLayout.Location = new Point(0, 84);
             categoryLayout.Name = "categoryLayout";
             categoryLayout.Padding = new Padding(42, 20, 42, 20);
-            categoryLayout.Size = new Size(1135, 222);
+            categoryLayout.Size = new Size(1135, 186);
             categoryLayout.TabIndex = 0;
             categoryLayout.WrapContents = false;
             categoryLayout.Paint += categoryLayout_Paint;
@@ -441,7 +440,7 @@ namespace SmartCashDisbursementApp
             lblChooseCategory.Dock = DockStyle.Top;
             lblChooseCategory.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             lblChooseCategory.ForeColor = Color.FromArgb(20, 42, 78);
-            lblChooseCategory.Location = new Point(0, 0);
+            lblChooseCategory.Location = new Point(0, 36);
             lblChooseCategory.Name = "lblChooseCategory";
             lblChooseCategory.Size = new Size(1135, 48);
             lblChooseCategory.TabIndex = 1;
@@ -450,15 +449,14 @@ namespace SmartCashDisbursementApp
             // 
             // lblStep1
             // 
-            lblStep1.Location = new Point(0, 0);
-            lblStep1.Name = "lblStep1";
-            lblStep1.Size = new Size(100, 23);
-            lblStep1.TabIndex = 2;
-            lblStep1.Text = "STEP 1: SELECT A CATEGORY";
+            lblStep1.Dock = DockStyle.Top;
             lblStep1.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
             lblStep1.ForeColor = Color.FromArgb(20, 42, 78);
-            lblStep1.Height = 36;
-            lblStep1.Dock = DockStyle.Top;
+            lblStep1.Location = new Point(0, 0);
+            lblStep1.Name = "lblStep1";
+            lblStep1.Size = new Size(1135, 36);
+            lblStep1.TabIndex = 2;
+            lblStep1.Text = "STEP 1: SELECT A CATEGORY";
             lblStep1.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblSubtitle
@@ -519,15 +517,15 @@ namespace SmartCashDisbursementApp
             // 
             button4.BackColor = Color.FromArgb(90, 100, 115);
             button4.Cursor = Cursors.Hand;
+            button4.FlatStyle = FlatStyle.Flat;
             button4.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            button4.ForeColor = Color.White;
             button4.Location = new Point(24, 7);
             button4.Margin = new Padding(0, 7, 0, 0);
             button4.Name = "button4";
             button4.Size = new Size(110, 38);
             button4.TabIndex = 0;
             button4.Text = "BACK";
-            button4.ForeColor = Color.White;
-            button4.FlatStyle = FlatStyle.Flat;
             button4.UseVisualStyleBackColor = false;
             // 
             // button6
@@ -535,15 +533,15 @@ namespace SmartCashDisbursementApp
             button6.Anchor = AnchorStyles.Top;
             button6.BackColor = Color.FromArgb(90, 100, 115);
             button6.Cursor = Cursors.Hand;
+            button6.FlatStyle = FlatStyle.Flat;
             button6.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            button6.ForeColor = Color.White;
             button6.Location = new Point(520, 7);
             button6.Margin = new Padding(0, 7, 0, 0);
             button6.Name = "button6";
             button6.Size = new Size(110, 38);
             button6.TabIndex = 1;
             button6.Text = "D  CLEAR";
-            button6.ForeColor = Color.White;
-            button6.FlatStyle = FlatStyle.Flat;
             button6.UseVisualStyleBackColor = false;
             // 
             // button5
@@ -551,15 +549,15 @@ namespace SmartCashDisbursementApp
             button5.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             button5.BackColor = Color.FromArgb(10, 125, 55);
             button5.Cursor = Cursors.Hand;
+            button5.FlatStyle = FlatStyle.Flat;
             button5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            button5.ForeColor = Color.White;
             button5.Location = new Point(978, 7);
             button5.Margin = new Padding(0, 7, 0, 0);
             button5.Name = "button5";
             button5.Size = new Size(150, 38);
             button5.TabIndex = 2;
             button5.Text = "CONFIRM  #";
-            button5.ForeColor = Color.White;
-            button5.FlatStyle = FlatStyle.Flat;
             button5.UseVisualStyleBackColor = false;
             // 
             // pnlFooter
