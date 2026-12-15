@@ -10,6 +10,7 @@ namespace SmartCashDisbursementApp
         {
             InitializeComponent();
             ArduinoRfidReader.Shared.CardScanned += RfidReader_CardScanned;
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
             FormClosed += (_, _) => ArduinoRfidReader.Shared.Dispose();
         }
 
@@ -21,13 +22,46 @@ namespace SmartCashDisbursementApp
             }
             catch (Exception ex)
             {
-                    MessageBox.Show(
+                MessageBox.Show(
                     $"The RFID reader could not be opened on {ArduinoRfidReader.Shared.PortName}.\n\n" +
                     "Close Arduino Serial Monitor and check the USB connection/COM port. " +
                     "You can still enter the UID manually.\n\n" + ex.Message,
                     "RFID Reader Unavailable",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Warning);
+            }
+        }
+
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    // The login form stays alive but hidden while other forms are open.
+                    if (IsDisposed || !Visible)
+                        return;
+
+                    if (key >= '0' && key <= '9')
+                    {
+                        if (txtPin.Text.Length < txtPin.MaxLength)
+                            txtPin.AppendText(key.ToString());
+                    }
+                    else if (key == '*' && txtPin.TextLength > 0)
+                    {
+                        txtPin.Text = txtPin.Text.Substring(0, txtPin.TextLength - 1);
+                    }
+                    else if (key == '#')
+                    {
+                        btnLogin.PerformClick();
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
             }
         }
 
