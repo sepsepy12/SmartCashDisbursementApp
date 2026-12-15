@@ -33,6 +33,8 @@ namespace SmartCashDisbursementApp
 			Resize += WithdrawalForm_Resize;
 			Shown += WithdrawalForm_Shown;
 			pnlSecurityFooter.Resize += PnlSecurityFooter_Resize;
+			actionBar.Resize += ActionBar_Resize;
+			PositionClearButton();
 			ApplyResponsiveLayout();
 		}
 
@@ -393,6 +395,17 @@ namespace SmartCashDisbursementApp
 		private void PnlSecurityFooter_Resize(object sender, EventArgs e)
 		{
 			PositionDateTimeLabel();
+		}
+
+		private void ActionBar_Resize(object sender, EventArgs e)
+		{
+			PositionClearButton();
+		}
+
+		private void PositionClearButton()
+		{
+			if (actionBar != null && btnClear != null)
+				btnClear.Left = (actionBar.ClientSize.Width - btnClear.Width) / 2;
 		}
 
 		private void PositionDateTimeLabel()
