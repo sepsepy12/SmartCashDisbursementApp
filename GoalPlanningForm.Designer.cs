@@ -230,7 +230,7 @@ namespace SmartCashDisbursementApp
 			detailsLayout.Controls.Add(textBox1, 0, 1);
 			detailsLayout.Controls.Add(txtTargetDate, 1, 1);
 			ConfigureInputLabel(lblAmount, "ENTER AMOUNT (₱)");
-			ConfigureInputLabel(lblDate, "ENTER DATE (YYYY-MM-DD)");
+			ConfigureInputLabel(lblDate, "ENTER DATE (YYYYMMDD)");
 			lblAmount.Dock = DockStyle.Fill;
 			lblAmount.Margin = new Padding(0, 0, 18, 0);
 			lblDate.Dock = DockStyle.Fill;
@@ -244,7 +244,7 @@ namespace SmartCashDisbursementApp
 			txtTargetDate.Font = new Font("Segoe UI", 14F);
 			txtTargetDate.Margin = new Padding(18, 2, 0, 0);
 			txtTargetDate.MaxLength = 10;
-			txtTargetDate.PlaceholderText = "YYYY-MM-DD";
+			txtTargetDate.PlaceholderText = "YYYYMMDD";
 
 			actionLayout.ColumnCount = 4;
 			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
