@@ -122,9 +122,11 @@ namespace SmartCashDisbursementApp
 				return;
 			}
 
-			if (!DateTime.TryParseExact(txtTargetDate.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime targetDate))
+			string enteredDate = txtTargetDate.Text.Trim();
+			string[] acceptedDateFormats = { "yyyy-MM-dd", "yyyyMMdd" };
+			if (!DateTime.TryParseExact(enteredDate, acceptedDateFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime targetDate))
 			{
-				ShowValidation("Please enter a valid date (YYYYMMDD).");
+				ShowValidation("Please enter a valid date (YYYYMMDD or YYYY-MM-DD).");
 				txtTargetDate.Focus();
 				return;
 			}
