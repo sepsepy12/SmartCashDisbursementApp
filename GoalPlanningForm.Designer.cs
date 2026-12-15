@@ -282,6 +282,7 @@ namespace SmartCashDisbursementApp
 			button6.Size = new Size(110, 38);
 
 			lblValidation.Dock = DockStyle.Bottom;
+			lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			lblValidation.ForeColor = Color.Firebrick;
 			lblValidation.Height = 25;
 			lblValidation.TextAlign = ContentAlignment.MiddleCenter;
