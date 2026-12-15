@@ -482,6 +482,7 @@ namespace SmartCashDisbursementApp
                 conn.Open();
                 const string sql = @"
                     SELECT g.goals_id AS id,
+                           bc.bc_id,
                            bc.category_name,
                            g.target_amount,
                            g.target_date,
