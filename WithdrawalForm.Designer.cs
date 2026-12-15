@@ -195,7 +195,7 @@ namespace SmartCashDisbursementApp
 			// 
 			// lblReview
 			// 
-			lblReview.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+			lblReview.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblReview.ForeColor = Color.FromArgb(45, 65, 85);
 			lblReview.Location = new Point(24, 408);
 			lblReview.Name = "lblReview";
