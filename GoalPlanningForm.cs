@@ -527,11 +527,13 @@ namespace SmartCashDisbursementApp
                             CultureInfo.InvariantCulture),
                         status);
 
+                    // Use column positions so loading still works even if the
+                    // designer changes the internal DataGridView column names.
                     savedGoalsGrid.Rows[rowIndex]
-                        .Cells["Progress"].Style.Format = "0.#'%'";
+                        .Cells[3].Style.Format = "0.#'%'";
 
                     savedGoalsGrid.Rows[rowIndex]
-                        .Cells["Status"].Style.ForeColor = GetStatusColor(status);
+                        .Cells[6].Style.ForeColor = GetStatusColor(status);
                 }
             }
             catch (Exception ex)
@@ -617,7 +619,7 @@ namespace SmartCashDisbursementApp
         {
             if (e.RowIndex < 0 ||
                 e.ColumnIndex < 0 ||
-                savedGoalsGrid.Columns[e.ColumnIndex].Name != "Progress")
+                e.ColumnIndex != 3)
                 return;
 
             if (!decimal.TryParse(
