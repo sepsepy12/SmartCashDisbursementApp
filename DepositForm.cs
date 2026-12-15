@@ -19,10 +19,12 @@ namespace SmartCashDisbursementApp
         private decimal pendingDepositAmount;
         private string selectedMethod;
         private bool isSaving;
+        private string amountInput = string.Empty;
 
         public DepositForm(int userId)
         {
             InitializeComponent();
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
             btnConfirm.Parent = pnlActionBar;
             pnlFooter.Visible = true;
             pnlActionBar.Visible = true;
@@ -34,6 +36,72 @@ namespace SmartCashDisbursementApp
             Shown += DepositForm_Shown;
             Resize += DepositForm_Resize;
             ApplyResponsiveLayout();
+        }
+
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    // Do not let the deposit page consume keys while administrator authorization is open.
+                    if (IsDisposed || !Visible || isSaving)
+                        return;
+
+                    if (key >= '0' && key <= '9')
+                    {
+                        if (amountInput.Length < 8)
+                        {
+                            amountInput += key;
+                            txtAmountDisplay.Text = decimal.Parse(amountInput).ToString("F2");
+                            ClearPendingDepositState();
+                        }
+                        return;
+                    }
+
+                    switch (key)
+                    {
+                        case 'A':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Needs");
+                            else
+                                button1_Click(this, EventArgs.Empty);
+                            break;
+                        case 'B':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Wants");
+                            else
+                                button5_Click(this, EventArgs.Empty);
+                            break;
+                        case 'C':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Savings");
+                            break;
+                        case 'D':
+                            ClearDepositInput();
+                            break;
+                        case '*':
+                            Close();
+                            break;
+                        case '#':
+                            button4_Click(this, EventArgs.Empty);
+                            break;
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        private void ClearDepositInput()
+        {
+            amountInput = string.Empty;
+            txtAmountDisplay.Text = "0.00";
+            ClearPendingDepositState();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -375,6 +443,7 @@ namespace SmartCashDisbursementApp
 
         private void ResetPendingDeposit()
         {
+            amountInput = string.Empty;
             txtAmountDisplay.Text = "0.00";
             ClearPendingDepositState();
         }
@@ -456,6 +525,9 @@ namespace SmartCashDisbursementApp
             btnConfirm.Location = new Point(
                 Math.Max(0, pnlActionBar.ClientSize.Width - btnConfirm.Width - 24),
                 7);
+            btnClear.Location = new Point(
+                Math.Max(0, (pnlActionBar.ClientSize.Width - btnClear.Width) / 2),
+                7);
         }
 
         private void WriteConfirmButtonDiagnostics()
@@ -475,6 +547,7 @@ namespace SmartCashDisbursementApp
 
         private void DepositForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+            ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
             clockTimer.Stop();
         }
 
