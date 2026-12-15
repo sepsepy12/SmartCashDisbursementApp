@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 
@@ -17,6 +17,8 @@ namespace SmartCashDisbursementApp
             this.userId = userId;
             this.fullName = fullName;
             Role = role;
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
+            FormClosed += (_, _) => ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
             lblSubtitle.Text = "MAIN MENU - PLEASE SELECT AN OPTION";
             lblWelcome.Text = $"Welcome, {fullName}";
             Resize += DashboardForm_Resize;
@@ -24,6 +26,41 @@ namespace SmartCashDisbursementApp
             ApplyResponsiveLayout();
             UpdateDateTime();
             clockTimer.Start();
+        }
+
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    // Parent dashboards remain alive while child pages are displayed.
+                    if (IsDisposed || !Visible)
+                        return;
+
+                    switch (key)
+                    {
+                        case 'A':
+                            btnCashDeposit_Click(this, EventArgs.Empty);
+                            break;
+                        case 'B':
+                            btnCashWithdrawal_Click(this, EventArgs.Empty);
+                            break;
+                        case 'C':
+                            btnBudgetingCounseling_Click(this, EventArgs.Empty);
+                            break;
+                        case 'D':
+                            btnSignOut_Click(this, EventArgs.Empty);
+                            break;
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+            }
         }
 
         private void btnCashDeposit_Click(object sender, EventArgs e)
@@ -70,12 +107,10 @@ namespace SmartCashDisbursementApp
 
         private void pnlOptionA_Paint(object sender, PaintEventArgs e)
         {
-
         }
 
         private void DashboardForm_Load(object sender, EventArgs e)
         {
-
         }
 
         private void DashboardForm_Resize(object sender, EventArgs e)
