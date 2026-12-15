@@ -481,13 +481,13 @@ namespace SmartCashDisbursementApp
                         .Cells["Status"].Style.ForeColor = GetStatusColor(status);
                 }
             }
-            catch (Exception)
+            catch (Exception ex)
             {
                 savedGoalsGrid.Rows.Clear();
                 savedGoalsGrid.Visible = false;
 
                 lblNoGoals.Text =
-                    "Saved goals could not be loaded. Please check the database connection.";
+                    "Goal loading error: " + ex.Message;
 
                 lblNoGoals.Visible = true;
             }
