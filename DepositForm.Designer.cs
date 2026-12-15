@@ -302,7 +302,7 @@ namespace SmartCashDisbursementApp
 			btnSavings.Size = new Size(165, 50);
 			btnSavings.TabIndex = 2;
 			btnSavings.Tag = "Savings";
-			btnSavings.Text = "SAVINGS";
+			btnSavings.Text = "C - SAVINGS";
 			btnSavings.UseVisualStyleBackColor = false;
 			btnSavings.Click += CategoryButton_Click;
 			// 
@@ -316,7 +316,7 @@ namespace SmartCashDisbursementApp
 			btnWants.Size = new Size(165, 50);
 			btnWants.TabIndex = 1;
 			btnWants.Tag = "Wants";
-			btnWants.Text = "WANTS";
+			btnWants.Text = "B - WANTS";
 			btnWants.UseVisualStyleBackColor = false;
 			btnWants.Click += CategoryButton_Click;
 			// 
@@ -330,7 +330,7 @@ namespace SmartCashDisbursementApp
 			btnNeeds.Size = new Size(165, 50);
 			btnNeeds.TabIndex = 0;
 			btnNeeds.Tag = "Needs";
-			btnNeeds.Text = "NEEDS";
+			btnNeeds.Text = "A - NEEDS";
 			btnNeeds.UseVisualStyleBackColor = false;
 			btnNeeds.Click += CategoryButton_Click;
 			// 
