@@ -510,7 +510,7 @@ namespace SmartCashDisbursementApp
                         {
                             goals.Add(new SavedGoal
                             {
-                                Id = reader.GetInt32("bc_id"),
+                                Id = reader.GetInt32("id"),
                                 CategoryName = reader.GetString("category_name"),
                                 TargetAmount = reader.GetDecimal("target_amount"),
                                 TargetDate = reader.GetDateTime("target_date"),

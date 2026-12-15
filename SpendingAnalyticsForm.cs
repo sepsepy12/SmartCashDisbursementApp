@@ -25,6 +25,8 @@ namespace SmartCashDisbursementApp
 		{
 			InitializeComponent();
 			this.userId = userId;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
+			FormClosed += (_, _) => ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			lblTitle.Paint += lblTitle_Paint;
 		}
 
@@ -101,6 +103,33 @@ namespace SmartCashDisbursementApp
 		private void clockTimer_Tick(object sender, EventArgs e) => UpdateDateTime();
 
 		private void SpendingAnalyticsForm_FormClosed(object sender, FormClosedEventArgs e) => clockTimer.Stop();
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					// A modal child page owns keypad input while it is open.
+					if (IsDisposed || !Visible || !Enabled)
+						return;
+
+					if (key == 'A')
+					{
+						using (var history = new TransactionHistoryForm(userId))
+							history.ShowDialog(this);
+					}
+					else if (key == '*')
+					{
+						btnBack.PerformClick();
+					}
+				}));
+			}
+			catch (InvalidOperationException) { }
+		}
 
 		private void UpdateDateTime() => lblDateTime.Text = DateTime.Now.ToString("MMM dd, yyyy | hh:mm tt");
 
