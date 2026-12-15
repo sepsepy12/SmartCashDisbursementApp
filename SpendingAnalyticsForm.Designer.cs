@@ -49,7 +49,6 @@ namespace SmartCashDisbursementApp
 			ConfigureGrid(transactionGrid, 15, 45, 290, 245, pnlRecent);
 			transactionGrid.Columns.Add("Type", "Type"); transactionGrid.Columns.Add("Section", "Section"); transactionGrid.Columns.Add("Amount", "Amount"); transactionGrid.Columns.Add("Date", "Date and Time");
 			lblTransactionEmpty = EmptyLabel("No transactions available.", 80, 150, pnlRecent);
-			btnViewAll = ActionButton("VIEW ALL TRANSACTIONS", 15, 305, 290, pnlRecent, btnViewAll_Click);
 			insightsList = new ListBox { Location = new Point(15, 45), Size = new Size(290, 255), BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9), IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, HorizontalScrollbar = false, SelectionMode = SelectionMode.None };
 			insightsList.MeasureItem += insightsList_MeasureItem;
 			insightsList.DrawItem += insightsList_DrawItem;
@@ -69,12 +68,6 @@ namespace SmartCashDisbursementApp
 			btnBack.Cursor = Cursors.Hand;
 			btnBack.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			btnBack.Size = new Size(110, 38);
-			btnViewAll.Size = new Size(220, 38);
-			btnViewAll.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			btnExport = ActionButton("EXPORT REPORT", 880, 7, 170, actionBar, btnExport_Click);
-			btnExport.BackColor = Color.FromArgb(10, 125, 55);
-			btnExport.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-			btnExport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			pnlScroll.Controls.AddRange(new Control[] { pnlHeader, lblTitle, lblSubtitle, pnlOverview, pnlCategories, pnlTrend, pnlRecent, pnlInsights });
 			BackColor = Color.FromArgb(245, 247, 250);
 			ClientSize = new Size(1100, 760);
@@ -133,7 +126,7 @@ namespace SmartCashDisbursementApp
 		private DataGridView categoryGrid, transactionGrid;
 		private Panel pieChart, trendChart;
 		private ListBox insightsList;
-		private Button btnViewAll, btnBack, btnExport;
+		private Button btnBack;
 		private System.Windows.Forms.Timer clockTimer;
 	}
 }
