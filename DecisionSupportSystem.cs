@@ -59,18 +59,61 @@ namespace SmartCashDisbursementApp
 
     public class DecisionSupportSystem
     {
-        public Dictionary<string, decimal> AutoAllocate(decimal totalAmount)
+        public Dictionary<string, decimal> AutoAllocate(
+            decimal depositAmount,
+            IReadOnlyDictionary<string, decimal> currentBalances)
         {
-            decimal needs = Math.Round(totalAmount * 0.50m, 2);
-            decimal wants = Math.Round(totalAmount * 0.30m, 2);
-            decimal savings = totalAmount - needs - wants;
+            if (depositAmount <= 0 || depositAmount % 50m != 0)
+                throw new ArgumentOutOfRangeException(nameof(depositAmount), "Automated deposits must be positive multiples of ₱50.");
 
-            return new Dictionary<string, decimal>
+            currentBalances ??= new Dictionary<string, decimal>();
+
+            string[] priorityOrder = { "Needs", "Wants", "Savings" };
+            var balances = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+            var allocations = new Dictionary<string, decimal>(StringComparer.OrdinalIgnoreCase);
+
+            foreach (string category in priorityOrder)
             {
-                { "Needs", needs },
-                { "Wants", wants },
-                { "Savings", savings }
-            };
+                decimal balance = currentBalances.TryGetValue(category, out decimal value) ? value : 0m;
+                if (balance < 0)
+                    throw new ArgumentOutOfRangeException(nameof(currentBalances), "Category balances cannot be negative.");
+
+                balances[category] = balance;
+                allocations[category] = 0m;
+            }
+
+            decimal runningTotal = balances.Values.Sum();
+            int increments = checked((int)(depositAmount / 50m));
+
+            for (int i = 0; i < increments; i++)
+            {
+                decimal nextTotal = runningTotal + 50m;
+                decimal largestShortfall = decimal.MinValue;
+                string selectedCategory = priorityOrder[0];
+
+                foreach (string category in priorityOrder)
+                {
+                    decimal targetPercentage = category == "Needs" ? 0.50m
+                        : category == "Wants" ? 0.30m
+                        : 0.20m;
+                    decimal targetBalance = nextTotal * targetPercentage;
+                    decimal shortfall = targetBalance - balances[category];
+
+                    // Strict greater-than preserves the stated tie-break order:
+                    // Needs first, then Wants, then Savings.
+                    if (shortfall > largestShortfall)
+                    {
+                        largestShortfall = shortfall;
+                        selectedCategory = category;
+                    }
+                }
+
+                balances[selectedCategory] += 50m;
+                allocations[selectedCategory] += 50m;
+                runningTotal = nextTotal;
+            }
+
+            return allocations;
         }
 
         public bool CanWithdraw(BudgetCategory category, decimal requestedAmount)
