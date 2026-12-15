@@ -529,7 +529,7 @@ namespace SmartCashDisbursementApp
 			description.Location = new Point(textLeft, textTop + titleHeight + textGap);
 			description.Size = new Size(textWidth, descriptionHeight);
 			SetCategoryFontSize(description, Math.Clamp(width * 0.032F, 12F, 14F));
-			SetCategoryFontStyle(description, FontStyle.Bold);
+			SetCategoryFontStyle(description, FontStyle.Regular);
 		}
 
 		private void SetCategoryFontStyle(Label label, FontStyle style)
