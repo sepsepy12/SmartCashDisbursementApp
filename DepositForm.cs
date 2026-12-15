@@ -20,6 +20,7 @@ namespace SmartCashDisbursementApp
         private string selectedMethod;
         private bool isSaving;
         private string amountInput = string.Empty;
+        private Form depositSuccessPrompt;
 
         public DepositForm(int userId)
         {
@@ -47,6 +48,14 @@ namespace SmartCashDisbursementApp
             {
                 BeginInvoke(new Action(() =>
                 {
+                    // The success prompt is acknowledged with # from the Arduino keypad.
+                    if (depositSuccessPrompt != null && !depositSuccessPrompt.IsDisposed)
+                    {
+                        if (key == '#')
+                            depositSuccessPrompt.DialogResult = DialogResult.OK;
+                        return;
+                    }
+
                     // Do not let the deposit page consume keys while administrator authorization is open.
                     if (IsDisposed || !Visible || isSaving)
                         return;
@@ -335,7 +344,7 @@ namespace SmartCashDisbursementApp
                     }
                 }
 
-                MessageBox.Show("Deposit confirmed successfully!\n\n" + summary, "Deposit Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDepositSuccessPrompt(summary);
                 ResetPendingDeposit();
             }
             catch (MySqlException)
@@ -352,6 +361,54 @@ namespace SmartCashDisbursementApp
                 pin = string.Empty;
                 isSaving = false;
                 btnConfirm.Enabled = true;
+            }
+        }
+
+        private void ShowDepositSuccessPrompt(string summary)
+        {
+            using (var prompt = new Form
+            {
+                Text = "Deposit Successful",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(460, 250),
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ShowInTaskbar = false
+            })
+            {
+                var message = new Label
+                {
+                    Text = "DEPOSIT CONFIRMED SUCCESSFULLY!\r\n\r\n" + summary +
+                        "\r\n\r\nPress # on the keypad or click CONFIRM to continue.",
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Padding = new Padding(18)
+                };
+
+                var confirmButton = new Button
+                {
+                    Text = "CONFIRM (#)",
+                    Dock = DockStyle.Bottom,
+                    Height = 46,
+                    DialogResult = DialogResult.OK,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+                };
+
+                prompt.Controls.Add(message);
+                prompt.Controls.Add(confirmButton);
+                prompt.AcceptButton = confirmButton;
+
+                depositSuccessPrompt = prompt;
+                try
+                {
+                    prompt.ShowDialog(this);
+                }
+                finally
+                {
+                    depositSuccessPrompt = null;
+                }
             }
         }
 
