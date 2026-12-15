@@ -182,6 +182,7 @@ namespace SmartCashDisbursementApp
 		private void ClearForm(bool clearMessage = true)
 		{
 			saveSuccessPrompt = false;
+			lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
 			enteringTargetDate = false;
 			selectedCategory = null;
 			selectedCategoryButton = null;
@@ -480,6 +481,7 @@ namespace SmartCashDisbursementApp
 
 		private void ShowValidation(string message)
 		{
+			lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
 			lblValidation.ForeColor = System.Drawing.Color.Firebrick;
 			lblValidation.Text = message;
 		}
