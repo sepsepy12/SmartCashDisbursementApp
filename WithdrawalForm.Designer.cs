@@ -51,6 +51,7 @@ namespace SmartCashDisbursementApp
 			lblFooter = new Label();
 			actionBar = new Panel();
 			btnBack = new Button();
+			btnClear = new Button();
 			pnlHeader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlAmount.SuspendLayout();
@@ -441,6 +442,7 @@ namespace SmartCashDisbursementApp
 			// actionBar
 			// 
 			actionBar.BackColor = Color.FromArgb(8, 52, 105);
+			actionBar.Controls.Add(btnClear);
 			actionBar.Controls.Add(btnBack);
 			actionBar.Dock = DockStyle.Top;
 			actionBar.Location = new Point(0, 0);
@@ -463,6 +465,22 @@ namespace SmartCashDisbursementApp
 			btnBack.Text = "* BACK";
 			btnBack.UseVisualStyleBackColor = false;
 			btnBack.Click += btnBack_Click;
+			// 
+			// btnClear
+			// 
+			btnClear.BackColor = Color.FromArgb(8, 80, 145);
+			btnClear.Cursor = Cursors.Hand;
+			btnClear.FlatAppearance.BorderSize = 0;
+			btnClear.FlatStyle = FlatStyle.Flat;
+			btnClear.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			btnClear.ForeColor = Color.White;
+			btnClear.Location = new Point(150, 7);
+			btnClear.Name = "btnClear";
+			btnClear.Size = new Size(110, 38);
+			btnClear.TabIndex = 1;
+			btnClear.Text = "D CLEAR";
+			btnClear.UseVisualStyleBackColor = false;
+			btnClear.Click += btnClear_Click;
 			// 
 			// WithdrawalForm
 			// 
@@ -541,5 +559,6 @@ namespace SmartCashDisbursementApp
 		private Label lblFooterSubtitle;
 		private Label dateTimeLabel;
 		private Button btnBack;
+		private Button btnClear;
 	}
 }
