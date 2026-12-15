@@ -246,14 +246,13 @@ namespace SmartCashDisbursementApp
 			txtTargetDate.MaxLength = 10;
 			txtTargetDate.PlaceholderText = "YYYYMMDD";
 
-			actionLayout.ColumnCount = 4;
-			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 110F));
-			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 12F));
-			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 150F));
+			actionLayout.ColumnCount = 3;
+			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
+			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.34F));
+			actionLayout.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.33F));
 			actionLayout.Controls.Add(button4, 0, 0);
 			actionLayout.Controls.Add(button6, 1, 0);
-			actionLayout.Controls.Add(button5, 3, 0);
+			actionLayout.Controls.Add(button5, 2, 0);
 			actionLayout.BackColor = Color.FromArgb(8, 52, 105);
 			actionLayout.Dock = DockStyle.Top;
 			actionLayout.Height = 52;
@@ -275,7 +274,7 @@ namespace SmartCashDisbursementApp
 			button5.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			button5.Margin = new Padding(0, 7, 0, 0);
 			button5.Size = new Size(150, 38);
-			button6.Anchor = AnchorStyles.Right | AnchorStyles.Top;
+			button6.Anchor = AnchorStyles.Top;
 			button6.BackColor = Color.FromArgb(90, 100, 115);
 			button6.Cursor = Cursors.Hand;
 			button6.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
