@@ -474,7 +474,7 @@ namespace SmartCashDisbursementApp
 			btnClear.FlatStyle = FlatStyle.Flat;
 			btnClear.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			btnClear.ForeColor = Color.White;
-			btnClear.Location = new Point(150, 7);
+			btnClear.Location = new Point(345, 7);
 			btnClear.Name = "btnClear";
 			btnClear.Size = new Size(110, 38);
 			btnClear.TabIndex = 1;
