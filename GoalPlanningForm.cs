@@ -2,6 +2,7 @@ using System;
 using System.Globalization;
 using System.Drawing;
 using System.Windows.Forms;
+using System.Linq;
 
 namespace SmartCashDisbursementApp
 {
@@ -12,6 +13,8 @@ namespace SmartCashDisbursementApp
 		private string selectedCategory;
 		private Button selectedCategoryButton;
 		private bool saveInProgress;
+		private bool enteringTargetDate;
+		private bool saveSuccessPrompt;
 
 		public GoalPlanningForm(int userId)
 		{
@@ -26,6 +29,7 @@ namespace SmartCashDisbursementApp
 			button5.Click += button5_Click;
 			button6.Click += button6_Click;
 			savedGoalsGrid.CellPainting += savedGoalsGrid_CellPainting;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
 		}
 
 		private void button1_Click(object sender, EventArgs e)
@@ -84,7 +88,7 @@ namespace SmartCashDisbursementApp
 
 			if (!DateTime.TryParseExact(txtTargetDate.Text.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime targetDate))
 			{
-				ShowValidation("Please enter a valid target date (YYYY-MM-DD).");
+				ShowValidation("Please enter a valid date (YYYYMMDD).");
 				txtTargetDate.Focus();
 				return;
 			}
@@ -107,10 +111,13 @@ namespace SmartCashDisbursementApp
 					int categoryId = budgetRepo.GetOrCreateCategoryId(userId, selectedCategory, conn);
 					bool created = budgetRepo.SaveGoalAndGetCreated(userId, categoryId, amount, targetDate);
 					LoadSavedGoals();
-					MessageBox.Show(created ? "Goal created successfully!" : "Goal updated successfully!", "Goal Planning", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					
 				}
 
-				ClearForm();
+				ClearForm(false);
+				saveSuccessPrompt = true;
+				lblValidation.ForeColor = System.Drawing.Color.FromArgb(43, 125, 55);
+				lblValidation.Text = "GOAL SAVED SUCCESSFULLY — PRESS # TO CONTINUE";
 			}
 			catch (Exception)
 			{
@@ -128,8 +135,10 @@ namespace SmartCashDisbursementApp
 			ClearForm();
 		}
 
-		private void ClearForm()
+		private void ClearForm(bool clearMessage = true)
 		{
+			saveSuccessPrompt = false;
+			enteringTargetDate = false;
 			selectedCategory = null;
 			selectedCategoryButton = null;
 			textBox1.Clear();
@@ -137,7 +146,8 @@ namespace SmartCashDisbursementApp
 			ResetCategoryButton(button1, System.Drawing.Color.FromArgb(43, 125, 55));
 			ResetCategoryButton(button2, System.Drawing.Color.FromArgb(29, 109, 190));
 			ResetCategoryButton(button3, System.Drawing.Color.FromArgb(239, 124, 9));
-			lblValidation.Text = string.Empty;
+			if (clearMessage)
+				lblValidation.Text = string.Empty;
 			lblValidation.ForeColor = System.Drawing.Color.Firebrick;
 		}
 
@@ -146,26 +156,89 @@ namespace SmartCashDisbursementApp
 			Close();
 		}
 
+
 		private void GoalPlanningForm_KeyDown(object sender, KeyEventArgs e)
 		{
 			if (textBox1.Focused || txtTargetDate.Focused)
 				return;
-
 			switch (e.KeyCode)
 			{
-				case Keys.A:
-					SelectCategory("Savings", button1);
-					e.Handled = true;
-					break;
-				case Keys.B:
-					SelectCategory("Wants", button2);
-					e.Handled = true;
-					break;
-				case Keys.C:
-					SelectCategory("Needs", button3);
-					e.Handled = true;
-					break;
+				case Keys.A: SelectCategory("Savings", button1); e.Handled = true; break;
+				case Keys.B: SelectCategory("Wants", button2); e.Handled = true; break;
+				case Keys.C: SelectCategory("Needs", button3); e.Handled = true; break;
 			}
+		}
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated) return;
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible) return;
+					if (saveSuccessPrompt)
+					{
+						if (key == '#') ClearForm();
+						return;
+					}
+				if (key >= '0' && key <= '9') AppendKeypadDigit(key);
+				else
+				{
+					switch (key)
+					{
+						case 'A': SelectCategory("Savings", button1); break;
+						case 'B': SelectCategory("Wants", button2); break;
+						case 'C': SelectCategory("Needs", button3); break;
+						case 'D': ClearForm(); break;
+						case '*': HandleBackKey(); break;
+						case '#': button5_Click(this, EventArgs.Empty); break;
+					}
+					}
+				}));
+			}
+			catch (InvalidOperationException) { }
+		}
+
+		private void AppendKeypadDigit(char digit)
+		{
+			if (enteringTargetDate)
+			{
+				string digits = new string(txtTargetDate.Text.Where(char.IsDigit).ToArray());
+				if (digits.Length >= 8) return;
+				digits += digit;
+				txtTargetDate.Text = digits.Length <= 4 ? digits : digits.Length <= 6 ? digits.Insert(4, "-") : digits.Insert(4, "-").Insert(7, "-");
+				txtTargetDate.SelectionStart = txtTargetDate.Text.Length;
+			}
+			else
+			{
+				if (textBox1.Text.Length >= 12) return;
+				textBox1.Text += digit;
+				textBox1.SelectionStart = textBox1.Text.Length;
+			}
+		}
+
+		private void HandleBackKey()
+		{
+			if (enteringTargetDate)
+			{
+				enteringTargetDate = false;
+				lblValidation.Text = "AMOUNT INPUT SELECTED";
+				return;
+			}
+			if (!string.IsNullOrWhiteSpace(textBox1.Text))
+			{
+				enteringTargetDate = true;
+				lblValidation.Text = "DATE INPUT SELECTED — ENTER 8 DIGITS (YYYYMMDD)";
+				return;
+			}
+			button4_Click(this, EventArgs.Empty);
+		}
+
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
+			base.OnFormClosed(e);
 		}
 
 		private void GoalPlanningForm_Load(object sender, EventArgs e)
