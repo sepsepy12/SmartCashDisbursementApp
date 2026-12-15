@@ -150,9 +150,7 @@ namespace SmartCashDisbursementApp
 				}
 
 				ClearForm(false);
-				saveSuccessPrompt = true;
-				lblValidation.ForeColor = System.Drawing.Color.FromArgb(43, 125, 55);
-				lblValidation.Text = "GOAL SAVED SUCCESSFULLY — PRESS # TO CONTINUE";
+				ShowGoalSavedPrompt();
 			}
 			catch (Exception)
 			{
@@ -163,6 +161,13 @@ namespace SmartCashDisbursementApp
 				saveInProgress = false;
 				button5.Enabled = true;
 			}
+		}
+
+		private void ShowGoalSavedPrompt()
+		{
+			saveSuccessPrompt = true;
+			lblValidation.ForeColor = Color.FromArgb(43, 125, 55);
+			lblValidation.Text = "GOAL SAVED SUCCESSFULLY! PRESS # TO CONTINUE";
 		}
 
 		private void button6_Click(object sender, EventArgs e)
