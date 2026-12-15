@@ -65,7 +65,8 @@ namespace SmartCashDisbursementApp
 
 			clickedButton.BackColor = clickedButton.ForeColor;
 			clickedButton.ForeColor = System.Drawing.Color.White;
-			lblValidation.Text = "ENTER TARGET AMOUNT";
+			lblValidation.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+			lblValidation.Text = "ENTER TARGET AMOUNT AND PRESS #";
 			lblValidation.ForeColor = System.Drawing.Color.FromArgb(43, 125, 55);
 		}
 
@@ -166,6 +167,7 @@ namespace SmartCashDisbursementApp
 		private void ShowGoalSavedPrompt()
 		{
 			saveSuccessPrompt = true;
+			lblValidation.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
 			lblValidation.ForeColor = Color.FromArgb(43, 125, 55);
 			lblValidation.Text = "GOAL SAVED SUCCESSFULLY! PRESS # TO CONTINUE";
 		}
