@@ -139,6 +139,12 @@ namespace SmartCashDisbursementApp
 
         private void button3_Click(object sender, EventArgs e) => Close();
 
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            if (isSaving) return;
+            ClearDepositInput();
+        }
+
         private void button4_Click(object sender, EventArgs e)
         {
             if (isSaving) return;
