@@ -16,12 +16,14 @@ namespace SmartCashDisbursementApp
 		private decimal pendingAmount;
 		private decimal availableBalance;
 		private bool isSaving;
+		private string amountInput = string.Empty;
 
 		public WithdrawalForm(int userId, Action endTransaction)
 		{
 			InitializeComponent();
 			this.userId = userId;
 			this.endTransaction = endTransaction;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
 			UpdateDateTimeLabel();
 			dateTimeTimer.Interval = 1000;
 			dateTimeTimer.Tick += DateTimeTimer_Tick;
@@ -31,6 +33,77 @@ namespace SmartCashDisbursementApp
 			Shown += WithdrawalForm_Shown;
 			pnlSecurityFooter.Resize += PnlSecurityFooter_Resize;
 			ApplyResponsiveLayout();
+		}
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible || isSaving)
+						return;
+
+					if (key >= '0' && key <= '9')
+					{
+						if (amountInput.Length < 8)
+						{
+							amountInput += key;
+							txtAmount.Text = decimal.Parse(amountInput).ToString("F2");
+							ClearPendingWithdrawal();
+							selectedCategory = null;
+							lblReview.Text = "Enter an amount, select a category, then press # to confirm.";
+						}
+						return;
+					}
+
+					switch (key)
+					{
+						case 'A': SelectCategory("Needs"); break;
+						case 'B': SelectCategory("Wants"); break;
+						case 'C': SelectCategory("Savings"); break;
+						case 'D': ClearWithdrawalInput(); break;
+						case '*': HandleBackNavigation(); break;
+						case '#': ConfirmWithdrawal(); break;
+					}
+				}));
+			}
+			catch (InvalidOperationException)
+			{
+			}
+		}
+
+		private void ClearWithdrawalInput()
+		{
+			amountInput = string.Empty;
+			txtAmount.Text = "0.00";
+			selectedCategory = null;
+			ClearPendingWithdrawal();
+			lblAvailableBalance.Text = "Available balance: select a category";
+			lblReview.Text = "Amount cleared. Enter an amount and select a category.";
+		}
+
+		private void HandleBackNavigation()
+		{
+			if (!string.IsNullOrEmpty(selectedCategory))
+			{
+				selectedCategory = null;
+				ClearPendingWithdrawal();
+				lblAvailableBalance.Text = "Available balance: select a category";
+				lblReview.Text = "Category selection cleared. Choose a category and press # to confirm.";
+				return;
+			}
+
+			if (amountInput.Length > 0 || txtAmount.Text != "0.00")
+			{
+				ClearWithdrawalInput();
+				return;
+			}
+
+			Close();
 		}
 
 		private void button1_Click(object sender, EventArgs e) => SelectCategory("Needs");
@@ -65,7 +138,7 @@ namespace SmartCashDisbursementApp
 				}
 
 				pendingAmount = amount;
-				ShowWithdrawalConfirmation();
+				lblReview.Text = $"Selected {category}. Available: ₱{availableBalance:F2}. Press # to confirm withdrawal.";
 			}
 			catch (Exception)
 			{
@@ -73,21 +146,6 @@ namespace SmartCashDisbursementApp
 				lblReview.Text = $"Selected category: {category}. The balance could not be checked.";
 				MessageBox.Show("The selected category balance could not be loaded. Please try again.", "Balance Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
-		}
-
-		private void ShowWithdrawalConfirmation()
-		{
-			string confirmation =
-				$"WITHDRAWAL CONFIRMATION\n\nAmount: ₱{pendingAmount:F2}\n" +
-				$"Category: {selectedCategory.ToUpperInvariant()}\n" +
-				$"Available Balance: ₱{availableBalance:F2}\n" +
-				$"Remaining Balance: ₱{availableBalance - pendingAmount:F2}\n\n" +
-				"Are you sure you want to proceed with this withdrawal?";
-
-			if (MessageBox.Show(confirmation, "Withdrawal Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-				ConfirmWithdrawal();
-			else
-				ClearPendingWithdrawal();
 		}
 
 		private void ConfirmWithdrawal()
@@ -215,6 +273,7 @@ namespace SmartCashDisbursementApp
 
 		private void ResetWithdrawal()
 		{
+			amountInput = string.Empty;
 			txtAmount.Text = "0.00";
 			ClearPendingWithdrawal();
 			lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
@@ -236,11 +295,12 @@ namespace SmartCashDisbursementApp
 
 		private void btnBack_Click(object sender, EventArgs e)
 		{
-			Close();
+			HandleBackNavigation();
 		}
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
+			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			dateTimeTimer.Stop();
 			dateTimeTimer.Dispose();
 			base.OnFormClosed(e);
