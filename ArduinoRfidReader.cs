@@ -13,6 +13,7 @@ namespace SmartCashDisbursementApp
         internal static ArduinoRfidReader Shared { get; } = new ArduinoRfidReader();
 
         internal event Action<string>? CardScanned;
+        internal event Action<char>? KeyPressed;
 
         private ArduinoRfidReader()
         {
@@ -49,7 +50,20 @@ namespace SmartCashDisbursementApp
                 {
                     try
                     {
-                        string line = serialPort.ReadLine();
+                        string line = serialPort.ReadLine().Trim();
+
+                        // Keypad messages use an explicit prefix so they can never
+                        // be mistaken for RFID UIDs.
+                        if (line.StartsWith("KEY:", StringComparison.OrdinalIgnoreCase))
+                        {
+                            string keyText = line.Substring(4).Trim();
+                            if (keyText.Length == 1 && IsSupportedKey(keyText[0]))
+                                KeyPressed?.Invoke(keyText[0]);
+
+                            continue;
+                        }
+
+                        // Keep accepting the existing raw RFID UID format.
                         string uid = RfidUidNormalizer.Normalize(line);
                         if (RfidUidNormalizer.IsValid(uid))
                             CardScanned?.Invoke(uid);
@@ -72,6 +86,17 @@ namespace SmartCashDisbursementApp
                     }
                 }
             }
+        }
+
+        private static bool IsSupportedKey(char key)
+        {
+            return (key >= '0' && key <= '9')
+                || key == 'A'
+                || key == 'B'
+                || key == 'C'
+                || key == 'D'
+                || key == '*'
+                || key == '#';
         }
 
         public void Dispose()
