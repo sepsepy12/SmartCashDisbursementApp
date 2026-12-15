@@ -108,7 +108,7 @@ namespace SmartCashDisbursementApp
         {
             if (!TryGetDepositAmount(out decimal amount)) return;
 
-            pendingAllocation = dss.AutoAllocate(amount);
+            pendingAllocation = dss.AutoAllocate(amount, GetCurrentCategoryBalances());
             pendingSpecificCategory = null;
             pendingSpecificAmount = 0;
             pendingDepositAmount = amount;
@@ -225,8 +225,21 @@ namespace SmartCashDisbursementApp
                             }
 
                             pin = string.Empty;
+
+                            // Recalculate automated allocation against locked, current balances.
+                            // This prevents a stale preview from overwriting a newer balance.
+                            if (selectedMethod == "Automated")
+                            {
+                                var lockedBalances = GetLockedCategoryBalances(conn, transaction);
+                                allocations = dss.AutoAllocate(pendingDepositAmount, lockedBalances);
+                                summary = BuildAutomatedAllocationSummary(allocations);
+                            }
+
                             foreach (var allocation in allocations)
                             {
+                                if (allocation.Value <= 0)
+                                    continue;
+
                                 int categoryId = budgetRepo.GetOrCreateCategoryId(userId, allocation.Key, conn, transaction);
                                 const string updateSql = @"
                                     UPDATE budget_categories
@@ -357,6 +370,56 @@ namespace SmartCashDisbursementApp
 
             errorMessage = string.Empty;
             return true;
+        }
+
+        private Dictionary<string, decimal> GetCurrentCategoryBalances()
+        {
+            return new Dictionary<string, decimal>
+            {
+                { "Needs", budgetRepo.GetCategoryBalance(userId, "Needs") },
+                { "Wants", budgetRepo.GetCategoryBalance(userId, "Wants") },
+                { "Savings", budgetRepo.GetCategoryBalance(userId, "Savings") }
+            };
+        }
+
+        private Dictionary<string, decimal> GetLockedCategoryBalances(
+            MySqlConnection connection,
+            MySqlTransaction transaction)
+        {
+            var balances = new Dictionary<string, decimal>();
+            string[] categories = { "Needs", "Wants", "Savings" };
+
+            // Lock category rows in a consistent order for the allocation calculation.
+            foreach (string category in categories)
+            {
+                int categoryId = budgetRepo.GetOrCreateCategoryId(userId, category, connection, transaction);
+                const string sql = @"
+                    SELECT allocated_amount
+                    FROM budget_categories
+                    WHERE user_id = @userId AND bc_id = @categoryId
+                    FOR UPDATE";
+
+                using (var command = new MySqlCommand(sql, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@userId", userId);
+                    command.Parameters.AddWithValue("@categoryId", categoryId);
+                    object result = command.ExecuteScalar();
+                    if (result == null || result == DBNull.Value)
+                        throw new InvalidOperationException($"The {category} balance could not be read.");
+
+                    balances[category] = Convert.ToDecimal(result);
+                }
+            }
+
+            return balances;
+        }
+
+        private string BuildAutomatedAllocationSummary(Dictionary<string, decimal> allocations)
+        {
+            return $"Total Deposited: ₱{allocations.Values.Sum():F2}\n" +
+                $"Needs: ₱{allocations["Needs"]:F2}\n" +
+                $"Wants: ₱{allocations["Wants"]:F2}\n" +
+                $"Savings: ₱{allocations["Savings"]:F2}";
         }
 
         private bool TryGetDepositAmount(out decimal amount)
