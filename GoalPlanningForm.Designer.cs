@@ -1,58 +1,67 @@
+
 using System.ComponentModel;
 using System.Drawing;
 using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
 {
-	partial class GoalPlanningForm
-	{
-		private IContainer components = null;
-		private Panel pnlHeader;
-		private PictureBox schoolIconPictureBox;
-		private Label lblAppName;
-		private Label lblAppSubtitle;
-		private Panel pnlContent;
-		private Label lblTitle;
-		private Label lblSubtitle;
-		private Panel pnlStep1;
-		private Label lblStep1;
-		private Label lblChooseCategory;
-		private FlowLayoutPanel categoryLayout;
-		private Panel pnlStep2;
-		private Label lblStep2;
-		private TableLayoutPanel detailsLayout;
-		private Label lblAmount;
-		private Label lblDate;
-		private TextBox textBox1;
-		private TextBox txtTargetDate;
-		private Label lblValidation;
-		private TableLayoutPanel actionLayout;
-		private Button button4;
-		private Button button6;
-		private Button button5;
-		private Button button1;
-		private Button button2;
-		private Button button3;
-		private Panel pnlFooter;
-		private Panel pnlSecurityFooter;
-		private Label lblSecurity;
-		private Label lblDateTime;
-		private System.Windows.Forms.Timer clockTimer;
-		private Panel pnlSavedGoals;
-		private Label lblSavedGoals;
-		private Label lblNoGoals;
-		private DataGridView savedGoalsGrid;
+    partial class GoalPlanningForm
+    {
+        private IContainer components = null;
+        private Panel pnlHeader;
+        private PictureBox schoolIconPictureBox;
+        private Label lblAppName;
+        private Label lblAppSubtitle;
+        private Panel pnlContent;
+        private Label lblTitle;
+        private Label lblSubtitle;
+        private Panel pnlStep1;
+        private Label lblStep1;
+        private Label lblChooseCategory;
+        private FlowLayoutPanel categoryLayout;
+        private Panel pnlStep2;
+        private Label lblStep2;
+        private TableLayoutPanel detailsLayout;
+        private Label lblAmount;
+        private Label lblDate;
+        private TextBox textBox1;
+        private TextBox txtTargetDate;
+        private Label lblValidation;
+        private TableLayoutPanel actionLayout;
+        private Button button4;
+        private Button button6;
+        private Button button5;
+        private Button button1;
+        private Button button2;
+        private Button button3;
+        private Panel pnlFooter;
+        private Panel pnlSecurityFooter;
+        private Label lblSecurity;
+        private Label lblDateTime;
+        private System.Windows.Forms.Timer clockTimer;
+        private Panel pnlSavedGoals;
+        private Label lblSavedGoals;
+        private Label lblNoGoals;
+        private DataGridView savedGoalsGrid;
 
-		protected override void Dispose(bool disposing)
-		{
-			if (disposing)
-			{
-				clockTimer?.Dispose();
-				components?.Dispose();
-			}
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
+        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
 
-			base.Dispose(disposing);
-		}
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                clockTimer?.Dispose();
+                components?.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
 
         private void InitializeComponent()
         {
@@ -219,43 +228,43 @@ namespace SmartCashDisbursementApp
             // dataGridViewTextBoxColumn1
             // 
             dataGridViewTextBoxColumn1.HeaderText = "Category";
-            dataGridViewTextBoxColumn1.Name = "Category";
+            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
             dataGridViewTextBoxColumn1.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn2
             // 
             dataGridViewTextBoxColumn2.HeaderText = "Target Amount";
-            dataGridViewTextBoxColumn2.Name = "TargetAmount";
+            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
             dataGridViewTextBoxColumn2.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn3
             // 
             dataGridViewTextBoxColumn3.HeaderText = "Current Balance";
-            dataGridViewTextBoxColumn3.Name = "CurrentBalance";
+            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
             dataGridViewTextBoxColumn3.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn4
             // 
             dataGridViewTextBoxColumn4.HeaderText = "Progress";
-            dataGridViewTextBoxColumn4.Name = "Progress";
+            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
             dataGridViewTextBoxColumn4.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn5
             // 
             dataGridViewTextBoxColumn5.HeaderText = "Remaining";
-            dataGridViewTextBoxColumn5.Name = "Remaining";
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
             dataGridViewTextBoxColumn5.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn6
             // 
             dataGridViewTextBoxColumn6.HeaderText = "Target Date";
-            dataGridViewTextBoxColumn6.Name = "TargetDate";
+            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
             dataGridViewTextBoxColumn6.ReadOnly = true;
             // 
             // dataGridViewTextBoxColumn7
             // 
             dataGridViewTextBoxColumn7.HeaderText = "Status";
-            dataGridViewTextBoxColumn7.Name = "Status";
+            dataGridViewTextBoxColumn7.Name = "dataGridViewTextBoxColumn7";
             dataGridViewTextBoxColumn7.ReadOnly = true;
             // 
             // lblNoGoals
@@ -648,62 +657,53 @@ namespace SmartCashDisbursementApp
         }
 
         private static Button CreateCategoryButton(string text, Color color)
-		{
-			return new Button
-			{
-				BackColor = Color.White,
-				FlatStyle = FlatStyle.Flat,
-				Font = new Font("Segoe UI", 18F, FontStyle.Bold),
-				ForeColor = color,
-				Margin = new Padding(8),
-				Size = new Size(280, 145),
-				Text = text,
-				UseVisualStyleBackColor = false
-			};
-		}
-
-		private static void ConfigureSection(Panel panel, Label label, string text)
-		{
-			panel.BackColor = Color.White;
-			panel.BorderStyle = BorderStyle.FixedSingle;
-			label.BackColor = Color.FromArgb(7, 57, 113);
-			label.Dock = DockStyle.Top;
-			label.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-			label.ForeColor = Color.White;
-			label.Height = 44;
-			label.Text = text;
-			label.TextAlign = ContentAlignment.MiddleCenter;
-		}
-
-		private static void ConfigureInputLabel(Label label, string text)
-		{
-			label.AutoSize = false;
-			label.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
-			label.ForeColor = Color.FromArgb(20, 42, 78);
-			label.Text = text;
-			label.TextAlign = ContentAlignment.BottomLeft;
-		}
-
-		private static void ConfigureActionButton(Button button, string text, Color color)
-		{
-			button.BackColor = color;
-			button.FlatStyle = FlatStyle.Flat;
-			button.FlatAppearance.BorderSize = 0;
-			button.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
-			button.ForeColor = Color.White;
-			button.Margin = new Padding(8, 0, 8, 0);
-			button.Size = new Size(280, 55);
-			button.Text = text;
-			button.UseVisualStyleBackColor = false;
+        {
+            return new Button
+            {
+                BackColor = Color.White,
+                FlatStyle = FlatStyle.Flat,
+                Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+                ForeColor = color,
+                Margin = new Padding(8),
+                Size = new Size(280, 145),
+                Text = text,
+                UseVisualStyleBackColor = false
+            };
         }
 
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn1;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn2;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn3;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn4;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn5;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn6;
-        private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
+        private static void ConfigureSection(Panel panel, Label label, string text)
+        {
+            panel.BackColor = Color.White;
+            panel.BorderStyle = BorderStyle.FixedSingle;
+            label.BackColor = Color.FromArgb(7, 57, 113);
+            label.Dock = DockStyle.Top;
+            label.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            label.ForeColor = Color.White;
+            label.Height = 44;
+            label.Text = text;
+            label.TextAlign = ContentAlignment.MiddleCenter;
+        }
+
+        private static void ConfigureInputLabel(Label label, string text)
+        {
+            label.AutoSize = false;
+            label.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
+            label.ForeColor = Color.FromArgb(20, 42, 78);
+            label.Text = text;
+            label.TextAlign = ContentAlignment.BottomLeft;
+        }
+
+        private static void ConfigureActionButton(Button button, string text, Color color)
+        {
+            button.BackColor = color;
+            button.FlatStyle = FlatStyle.Flat;
+            button.FlatAppearance.BorderSize = 0;
+            button.Font = new Font("Segoe UI", 14F, FontStyle.Bold);
+            button.ForeColor = Color.White;
+            button.Margin = new Padding(8, 0, 8, 0);
+            button.Size = new Size(280, 55);
+            button.Text = text;
+            button.UseVisualStyleBackColor = false;
+        }
     }
 }
-
