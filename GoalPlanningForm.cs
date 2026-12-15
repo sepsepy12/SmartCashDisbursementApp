@@ -15,6 +15,8 @@ namespace SmartCashDisbursementApp
 		private bool saveInProgress;
 		private bool enteringTargetDate;
 		private bool saveSuccessPrompt;
+		private string previousCategory;
+		private Button previousCategoryButton;
 
 		public GoalPlanningForm(int userId)
 		{
@@ -49,6 +51,11 @@ namespace SmartCashDisbursementApp
 
 		private void SelectCategory(string categoryName, Button clickedButton)
 		{
+			if (selectedCategory != categoryName)
+			{
+				previousCategory = selectedCategory;
+				previousCategoryButton = selectedCategoryButton;
+			}
 			selectedCategory = categoryName;
 			selectedCategoryButton = clickedButton;
 
@@ -69,6 +76,34 @@ namespace SmartCashDisbursementApp
 		}
 
 		private void button5_Click(object sender, EventArgs e)
+		{
+			if (saveSuccessPrompt)
+			{
+				ClearForm();
+				return;
+			}
+
+			if (!enteringTargetDate)
+			{
+				if (string.IsNullOrEmpty(selectedCategory))
+				{
+					ShowValidation("Please select a category (A, B, or C).");
+					return;
+				}
+				if (!decimal.TryParse(textBox1.Text.Trim(), NumberStyles.Number, CultureInfo.CurrentCulture, out decimal enteredAmount) || enteredAmount <= 0)
+				{
+					ShowValidation("Please enter an amount greater than zero.");
+					return;
+				}
+				enteringTargetDate = true;
+				lblValidation.ForeColor = Color.FromArgb(29, 109, 190);
+				lblValidation.Text = "ENTER TARGET DATE (YYYYMMDD), THEN PRESS # TO SAVE";
+				return;
+			}
+			SaveGoal();
+		}
+
+		private void SaveGoal()
 		{
 			if (saveInProgress)
 				return;
@@ -141,6 +176,8 @@ namespace SmartCashDisbursementApp
 			enteringTargetDate = false;
 			selectedCategory = null;
 			selectedCategoryButton = null;
+			previousCategory = null;
+			previousCategoryButton = null;
 			textBox1.Clear();
 			txtTargetDate.Clear();
 			ResetCategoryButton(button1, System.Drawing.Color.FromArgb(43, 125, 55));
@@ -191,7 +228,7 @@ namespace SmartCashDisbursementApp
 						case 'B': SelectCategory("Wants", button2); break;
 						case 'C': SelectCategory("Needs", button3); break;
 						case 'D': ClearForm(); break;
-						case '*': HandleBackKey(); break;
+						case '*': UndoLastAction(); break;
 						case '#': button5_Click(this, EventArgs.Empty); break;
 					}
 					}
@@ -218,18 +255,51 @@ namespace SmartCashDisbursementApp
 			}
 		}
 
-		private void HandleBackKey()
+		private void UndoLastAction()
 		{
 			if (enteringTargetDate)
 			{
-				enteringTargetDate = false;
-				lblValidation.Text = "AMOUNT INPUT SELECTED";
+				if (!string.IsNullOrEmpty(txtTargetDate.Text))
+				{
+					string digits = new string(txtTargetDate.Text.Where(char.IsDigit).ToArray());
+					if (digits.Length > 0) digits = digits.Substring(0, digits.Length - 1);
+					txtTargetDate.Text = digits.Length <= 4 ? digits : digits.Length <= 6 ? digits.Insert(4, "-") : digits.Insert(4, "-").Insert(7, "-");
+					txtTargetDate.SelectionStart = txtTargetDate.Text.Length;
+				}
+				else
+				{
+					enteringTargetDate = false;
+					lblValidation.Text = "AMOUNT INPUT SELECTED";
+				}
 				return;
 			}
-			if (!string.IsNullOrWhiteSpace(textBox1.Text))
+			if (!string.IsNullOrEmpty(textBox1.Text))
 			{
-				enteringTargetDate = true;
-				lblValidation.Text = "DATE INPUT SELECTED — ENTER 8 DIGITS (YYYYMMDD)";
+				textBox1.Text = textBox1.Text.Substring(0, textBox1.Text.Length - 1);
+				return;
+			}
+			if (previousCategoryButton != null)
+			{
+				selectedCategory = previousCategory;
+				selectedCategoryButton = previousCategoryButton;
+				previousCategory = null;
+				previousCategoryButton = null;
+				ResetCategoryButton(button1, Color.FromArgb(43, 125, 55));
+				ResetCategoryButton(button2, Color.FromArgb(29, 109, 190));
+				ResetCategoryButton(button3, Color.FromArgb(239, 124, 9));
+				selectedCategoryButton.BackColor = selectedCategoryButton.ForeColor;
+				selectedCategoryButton.ForeColor = Color.White;
+				lblValidation.Text = "PREVIOUS CATEGORY RESTORED";
+				return;
+			}
+			if (selectedCategory != null)
+			{
+				selectedCategory = null;
+				selectedCategoryButton = null;
+				ResetCategoryButton(button1, Color.FromArgb(43, 125, 55));
+				ResetCategoryButton(button2, Color.FromArgb(29, 109, 190));
+				ResetCategoryButton(button3, Color.FromArgb(239, 124, 9));
+				lblValidation.Text = "CATEGORY SELECTION UNDONE";
 				return;
 			}
 			button4_Click(this, EventArgs.Empty);
