@@ -172,7 +172,7 @@ namespace SmartCashDisbursementApp
                         {
                             transactions.Add(new RecentTransaction
                             {
-                                Id = reader.GetInt32("bc_id"),
+                                Id = reader.GetInt32("id"),
                                 Type = reader.GetString("type"),
                                 CategoryName = reader.GetString("category_name"),
                                 Amount = reader.GetDecimal("amount"),
@@ -214,7 +214,7 @@ namespace SmartCashDisbursementApp
                         {
                             transactions.Add(new RecentTransaction
                             {
-                                Id = reader.GetInt32("bc_id"),
+                                Id = reader.GetInt32("id"),
                                 Type = reader.GetString("type"),
                                 CategoryName = reader.GetString("category_name"),
                                 Amount = reader.GetDecimal("amount"),
