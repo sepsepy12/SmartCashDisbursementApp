@@ -65,7 +65,7 @@ namespace SmartCashDisbursementApp
 
 			clickedButton.BackColor = clickedButton.ForeColor;
 			clickedButton.ForeColor = System.Drawing.Color.White;
-			lblValidation.Text = $"Selected category: {categoryName.ToUpperInvariant()}";
+			lblValidation.Text = "ENTER TARGET AMOUNT";
 			lblValidation.ForeColor = System.Drawing.Color.FromArgb(43, 125, 55);
 		}
 
