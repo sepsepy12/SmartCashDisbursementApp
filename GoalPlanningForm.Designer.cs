@@ -65,6 +65,13 @@ namespace SmartCashDisbursementApp
             pnlContent = new Panel();
             pnlSavedGoals = new Panel();
             savedGoalsGrid = new DataGridView();
+            dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn2 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn3 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
+            dataGridViewTextBoxColumn7 = new DataGridViewTextBoxColumn();
             lblNoGoals = new Label();
             lblSavedGoals = new Label();
             pnlStep2 = new Panel();
@@ -76,6 +83,9 @@ namespace SmartCashDisbursementApp
             lblStep2 = new Label();
             pnlStep1 = new Panel();
             categoryLayout = new FlowLayoutPanel();
+            button1 = new Button();
+            button2 = new Button();
+            button3 = new Button();
             lblChooseCategory = new Label();
             lblStep1 = new Label();
             lblSubtitle = new Label();
@@ -90,13 +100,6 @@ namespace SmartCashDisbursementApp
             lblDateTime = new Label();
             lblSecurity = new Label();
             clockTimer = new System.Windows.Forms.Timer(components);
-            dataGridViewTextBoxColumn1 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn2 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn3 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn4 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn5 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn6 = new DataGridViewTextBoxColumn();
-            dataGridViewTextBoxColumn7 = new DataGridViewTextBoxColumn();
             pnlHeader.SuspendLayout();
             ((ISupportInitialize)schoolIconPictureBox).BeginInit();
             pnlContent.SuspendLayout();
@@ -105,6 +108,7 @@ namespace SmartCashDisbursementApp
             pnlStep2.SuspendLayout();
             detailsLayout.SuspendLayout();
             pnlStep1.SuspendLayout();
+            categoryLayout.SuspendLayout();
             actionLayout.SuspendLayout();
             pnlFooter.SuspendLayout();
             pnlSecurityFooter.SuspendLayout();
@@ -211,6 +215,48 @@ namespace SmartCashDisbursementApp
             savedGoalsGrid.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
             savedGoalsGrid.Size = new Size(1109, 192);
             savedGoalsGrid.TabIndex = 0;
+            // 
+            // dataGridViewTextBoxColumn1
+            // 
+            dataGridViewTextBoxColumn1.HeaderText = "Category";
+            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
+            dataGridViewTextBoxColumn1.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn2
+            // 
+            dataGridViewTextBoxColumn2.HeaderText = "Target Amount";
+            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
+            dataGridViewTextBoxColumn2.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn3
+            // 
+            dataGridViewTextBoxColumn3.HeaderText = "Current Balance";
+            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
+            dataGridViewTextBoxColumn3.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn4
+            // 
+            dataGridViewTextBoxColumn4.HeaderText = "Progress";
+            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
+            dataGridViewTextBoxColumn4.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn5
+            // 
+            dataGridViewTextBoxColumn5.HeaderText = "Remaining";
+            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
+            dataGridViewTextBoxColumn5.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn6
+            // 
+            dataGridViewTextBoxColumn6.HeaderText = "Target Date";
+            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
+            dataGridViewTextBoxColumn6.ReadOnly = true;
+            // 
+            // dataGridViewTextBoxColumn7
+            // 
+            dataGridViewTextBoxColumn7.HeaderText = "Status";
+            dataGridViewTextBoxColumn7.Name = "dataGridViewTextBoxColumn7";
+            dataGridViewTextBoxColumn7.ReadOnly = true;
             // 
             // lblNoGoals
             // 
@@ -328,6 +374,9 @@ namespace SmartCashDisbursementApp
             // 
             // categoryLayout
             // 
+            categoryLayout.Controls.Add(button1);
+            categoryLayout.Controls.Add(button2);
+            categoryLayout.Controls.Add(button3);
             categoryLayout.Dock = DockStyle.Fill;
             categoryLayout.Location = new Point(0, 48);
             categoryLayout.Name = "categoryLayout";
@@ -336,6 +385,48 @@ namespace SmartCashDisbursementApp
             categoryLayout.TabIndex = 0;
             categoryLayout.WrapContents = false;
             categoryLayout.Paint += categoryLayout_Paint;
+            // 
+            // button1
+            // 
+            button1.BackColor = Color.White;
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            button1.ForeColor = Color.FromArgb(43, 125, 55);
+            button1.Location = new Point(50, 28);
+            button1.Margin = new Padding(8);
+            button1.Name = "button1";
+            button1.Size = new Size(280, 145);
+            button1.TabIndex = 0;
+            button1.Text = "A";
+            button1.UseVisualStyleBackColor = false;
+            // 
+            // button2
+            // 
+            button2.BackColor = Color.White;
+            button2.FlatStyle = FlatStyle.Flat;
+            button2.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            button2.ForeColor = Color.FromArgb(29, 109, 190);
+            button2.Location = new Point(346, 28);
+            button2.Margin = new Padding(8);
+            button2.Name = "button2";
+            button2.Size = new Size(280, 145);
+            button2.TabIndex = 1;
+            button2.Text = "B";
+            button2.UseVisualStyleBackColor = false;
+            // 
+            // button3
+            // 
+            button3.BackColor = Color.White;
+            button3.FlatStyle = FlatStyle.Flat;
+            button3.Font = new Font("Segoe UI", 18F, FontStyle.Bold);
+            button3.ForeColor = Color.FromArgb(239, 124, 9);
+            button3.Location = new Point(642, 28);
+            button3.Margin = new Padding(8);
+            button3.Name = "button3";
+            button3.Size = new Size(280, 145);
+            button3.TabIndex = 2;
+            button3.Text = "C";
+            button3.UseVisualStyleBackColor = false;
             // 
             // lblChooseCategory
             // 
@@ -497,48 +588,6 @@ namespace SmartCashDisbursementApp
             clockTimer.Interval = 1000;
             clockTimer.Tick += clockTimer_Tick;
             // 
-            // dataGridViewTextBoxColumn1
-            // 
-            dataGridViewTextBoxColumn1.HeaderText = "Category";
-            dataGridViewTextBoxColumn1.Name = "dataGridViewTextBoxColumn1";
-            dataGridViewTextBoxColumn1.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn2
-            // 
-            dataGridViewTextBoxColumn2.HeaderText = "Target Amount";
-            dataGridViewTextBoxColumn2.Name = "dataGridViewTextBoxColumn2";
-            dataGridViewTextBoxColumn2.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn3
-            // 
-            dataGridViewTextBoxColumn3.HeaderText = "Current Balance";
-            dataGridViewTextBoxColumn3.Name = "dataGridViewTextBoxColumn3";
-            dataGridViewTextBoxColumn3.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn4
-            // 
-            dataGridViewTextBoxColumn4.HeaderText = "Progress";
-            dataGridViewTextBoxColumn4.Name = "dataGridViewTextBoxColumn4";
-            dataGridViewTextBoxColumn4.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn5
-            // 
-            dataGridViewTextBoxColumn5.HeaderText = "Remaining";
-            dataGridViewTextBoxColumn5.Name = "dataGridViewTextBoxColumn5";
-            dataGridViewTextBoxColumn5.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn6
-            // 
-            dataGridViewTextBoxColumn6.HeaderText = "Target Date";
-            dataGridViewTextBoxColumn6.Name = "dataGridViewTextBoxColumn6";
-            dataGridViewTextBoxColumn6.ReadOnly = true;
-            // 
-            // dataGridViewTextBoxColumn7
-            // 
-            dataGridViewTextBoxColumn7.HeaderText = "Status";
-            dataGridViewTextBoxColumn7.Name = "dataGridViewTextBoxColumn7";
-            dataGridViewTextBoxColumn7.ReadOnly = true;
-            // 
             // GoalPlanningForm
             // 
             AutoScaleDimensions = new SizeF(7F, 17F);
@@ -569,6 +618,7 @@ namespace SmartCashDisbursementApp
             detailsLayout.ResumeLayout(false);
             detailsLayout.PerformLayout();
             pnlStep1.ResumeLayout(false);
+            categoryLayout.ResumeLayout(false);
             actionLayout.ResumeLayout(false);
             pnlFooter.ResumeLayout(false);
             pnlSecurityFooter.ResumeLayout(false);
@@ -635,3 +685,4 @@ namespace SmartCashDisbursementApp
         private DataGridViewTextBoxColumn dataGridViewTextBoxColumn7;
     }
 }
+
