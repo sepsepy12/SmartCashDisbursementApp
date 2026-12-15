@@ -113,6 +113,13 @@ namespace SmartCashDisbursementApp
                     return;
                 }
 
+                if (enteredAmount % 50m != 0)
+                {
+                    ShowValidation("Invalid amount. Target amount must be in increments of ₱50.");
+                    textBox1.Focus();
+                    return;
+                }
+
                 enteringTargetDate = true;
 
                 lblValidation.ForeColor = Color.FromArgb(29, 109, 190);
@@ -143,6 +150,13 @@ namespace SmartCashDisbursementApp
                 out decimal amount) || amount <= 0)
             {
                 ShowValidation("Please enter an amount greater than zero.");
+                textBox1.Focus();
+                return;
+            }
+
+            if (amount % 50m != 0)
+            {
+                ShowValidation("Invalid amount. Target amount must be in increments of ₱50.");
                 textBox1.Focus();
                 return;
             }
@@ -560,11 +574,9 @@ namespace SmartCashDisbursementApp
                             CultureInfo.InvariantCulture),
                         status);
 
-                    // Progress is the fourth column (index 3).
                     savedGoalsGrid.Rows[rowIndex]
                         .Cells[3].Style.Format = "0.#'%'";
 
-                    // Status is the seventh column (index 6).
                     savedGoalsGrid.Rows[rowIndex]
                         .Cells[6].Style.ForeColor =
                         GetStatusColor(status);
