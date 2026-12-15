@@ -16,6 +16,7 @@ namespace SmartCashDisbursementApp
         private bool saveInProgress;
         private bool enteringTargetDate;
         private bool saveSuccessPrompt;
+        private Panel successPopup;
         private string previousCategory;
         private Button previousCategoryButton;
 
@@ -200,9 +201,54 @@ namespace SmartCashDisbursementApp
         private void ShowGoalSavedPrompt()
         {
             saveSuccessPrompt = true;
-            lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblValidation.ForeColor = Color.FromArgb(43, 125, 55);
-            lblValidation.Text = "GOAL SAVED SUCCESSFULLY! PRESS # TO CONTINUE";
+
+            successPopup = new Panel
+            {
+                Size = new Size(460, 190),
+                BackColor = Color.White,
+                BorderStyle = BorderStyle.FixedSingle,
+                Location = new Point(
+                    (ClientSize.Width - 460) / 2,
+                    (ClientSize.Height - 190) / 2
+                )
+            };
+
+            Label title = new Label
+            {
+                Text = "GOAL SAVED SUCCESSFULLY!",
+                Font = new Font("Segoe UI", 16F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(43, 125, 55),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Dock = DockStyle.Top,
+                Height = 75
+            };
+
+            Label message = new Label
+            {
+                Text = "Your goal has been saved successfully.",
+                Font = new Font("Segoe UI", 11F),
+                ForeColor = Color.FromArgb(40, 40, 40),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Dock = DockStyle.Top,
+                Height = 40
+            };
+
+            Label instruction = new Label
+            {
+                Text = "PRESS # TO CONTINUE",
+                Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+                ForeColor = Color.FromArgb(29, 109, 190),
+                TextAlign = ContentAlignment.MiddleCenter,
+                Dock = DockStyle.Bottom,
+                Height = 55
+            };
+
+            successPopup.Controls.Add(instruction);
+            successPopup.Controls.Add(message);
+            successPopup.Controls.Add(title);
+
+            Controls.Add(successPopup);
+            successPopup.BringToFront();
         }
 
         private void button6_Click(object sender, EventArgs e)
@@ -212,6 +258,13 @@ namespace SmartCashDisbursementApp
 
         private void ClearForm(bool clearMessage = true)
         {
+            if (successPopup != null)
+            {
+                Controls.Remove(successPopup);
+                successPopup.Dispose();
+                successPopup = null;
+            }
+
             saveSuccessPrompt = false;
             enteringTargetDate = false;
             selectedCategory = null;
