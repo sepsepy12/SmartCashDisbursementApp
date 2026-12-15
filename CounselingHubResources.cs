@@ -20,6 +20,7 @@ namespace SmartCashDisbursementApp
         {
             InitializeComponent();
             this.userId = userId;
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
             selectionTitleLabel.Paint += selectionTitleLabel_Paint;
             UpdateDateTime();
             SelectOption('A');
@@ -564,7 +565,11 @@ namespace SmartCashDisbursementApp
             }
         }
 
-        private void CounselingHub_Resources_FormClosed(object? sender, FormClosedEventArgs e) => footerClockTimer.Stop();
+        private void CounselingHub_Resources_FormClosed(object? sender, FormClosedEventArgs e)
+        {
+            footerClockTimer.Stop();
+            ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
+        }
 
         private void footerClockTimer_Tick(object? sender, EventArgs e) => UpdateDateTime();
 
@@ -578,6 +583,36 @@ namespace SmartCashDisbursementApp
             if (e.KeyCode is Keys.A or Keys.B or Keys.C or Keys.D) SelectOption((char)('A' + (e.KeyCode - Keys.A)));
             else if (e.KeyCode == Keys.Enter) confirmButton.PerformClick();
             else if (e.KeyCode == Keys.Escape) backButton.PerformClick();
+        }
+
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (IsDisposed || !Visible || !Enabled)
+                        return;
+
+                    if (contentView.Visible)
+                    {
+                        if (key == '*')
+                            contentBackButton.PerformClick();
+                        return;
+                    }
+
+                    if (key >= 'A' && key <= 'D')
+                        SelectOption(key);
+                    else if (key == '#' && confirmButton.Visible && confirmButton.Enabled)
+                        confirmButton.PerformClick();
+                    else if (key == '*')
+                        backButton.PerformClick();
+                }));
+            }
+            catch (InvalidOperationException) { }
         }
 
         private void UpdateDateTime() => dateTimeLabel.Text = DateTime.Now.ToString("MMM d, yyyy | h:mm tt");
