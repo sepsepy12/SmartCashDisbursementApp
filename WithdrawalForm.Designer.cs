@@ -27,6 +27,7 @@ namespace SmartCashDisbursementApp
 			label3 = new Label();
 			label4 = new Label();
 			lblAvailableBalance = new Label();
+			lblAvailableBalanceValue = new Label();
 			lblReview = new Label();
 			pnlAmount = new Panel();
 			txtAmount = new TextBox();
@@ -180,6 +181,17 @@ namespace SmartCashDisbursementApp
 			lblAvailableBalance.TabIndex = 5;
 			lblAvailableBalance.Text = "Available balance: ₱0.00";
 			lblAvailableBalance.TextAlign = ContentAlignment.MiddleRight;
+			// 
+			// lblAvailableBalanceValue
+			// 
+			lblAvailableBalanceValue.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			lblAvailableBalanceValue.ForeColor = Color.FromArgb(25, 45, 70);
+			lblAvailableBalanceValue.Location = new Point(606, 274);
+			lblAvailableBalanceValue.Name = "lblAvailableBalanceValue";
+			lblAvailableBalanceValue.Size = new Size(170, 22);
+			lblAvailableBalanceValue.TabIndex = 14;
+			lblAvailableBalanceValue.Text = "select a category";
+			lblAvailableBalanceValue.TextAlign = ContentAlignment.MiddleRight;
 			// 
 			// lblReview
 			// 
@@ -491,6 +503,7 @@ namespace SmartCashDisbursementApp
 			Controls.Add(pnlFooter);
 			Controls.Add(lblReview);
 			Controls.Add(lblAvailableBalance);
+			Controls.Add(lblAvailableBalanceValue);
 			Controls.Add(lblAmountHint);
 			Controls.Add(pnlAmount);
 			Controls.Add(label4);
@@ -535,6 +548,7 @@ namespace SmartCashDisbursementApp
 		private Label label3;
 		private Label label4;
 		private Label lblAvailableBalance;
+		private Label lblAvailableBalanceValue;
 		private Label lblReview;
 		private Panel pnlAmount;
 		private Label lblPeso;
