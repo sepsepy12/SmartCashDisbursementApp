@@ -320,6 +320,7 @@ namespace SmartCashDisbursementApp
             lblAmount.Name = "lblAmount";
             lblAmount.Size = new Size(521, 29);
             lblAmount.TabIndex = 0;
+            lblAmount.Text = "TARGET AMOUNT (₱)";
             // 
             // lblDate
             // 
@@ -329,6 +330,7 @@ namespace SmartCashDisbursementApp
             lblDate.Name = "lblDate";
             lblDate.Size = new Size(522, 29);
             lblDate.TabIndex = 1;
+            lblDate.Text = "TARGET DATE";
             // 
             // textBox1
             // 
@@ -360,6 +362,12 @@ namespace SmartCashDisbursementApp
             lblStep2.Name = "lblStep2";
             lblStep2.Size = new Size(100, 23);
             lblStep2.TabIndex = 1;
+            lblStep2.Text = "STEP 2: ENTER YOUR TARGET";
+            lblStep2.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblStep2.ForeColor = Color.FromArgb(20, 42, 78);
+            lblStep2.Dock = DockStyle.Top;
+            lblStep2.Height = 42;
+            lblStep2.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // pnlStep1
             // 
@@ -397,7 +405,7 @@ namespace SmartCashDisbursementApp
             button1.Name = "button1";
             button1.Size = new Size(280, 145);
             button1.TabIndex = 0;
-            button1.Text = "A";
+            button1.Text = "A\nSAVINGS";
             button1.UseVisualStyleBackColor = false;
             // 
             // button2
@@ -411,7 +419,7 @@ namespace SmartCashDisbursementApp
             button2.Name = "button2";
             button2.Size = new Size(280, 145);
             button2.TabIndex = 1;
-            button2.Text = "B";
+            button2.Text = "B\nWANTS";
             button2.UseVisualStyleBackColor = false;
             // 
             // button3
@@ -425,7 +433,7 @@ namespace SmartCashDisbursementApp
             button3.Name = "button3";
             button3.Size = new Size(280, 145);
             button3.TabIndex = 2;
-            button3.Text = "C";
+            button3.Text = "C\nNEEDS";
             button3.UseVisualStyleBackColor = false;
             // 
             // lblChooseCategory
@@ -446,6 +454,12 @@ namespace SmartCashDisbursementApp
             lblStep1.Name = "lblStep1";
             lblStep1.Size = new Size(100, 23);
             lblStep1.TabIndex = 2;
+            lblStep1.Text = "STEP 1: SELECT A CATEGORY";
+            lblStep1.Font = new Font("Segoe UI", 13F, FontStyle.Bold);
+            lblStep1.ForeColor = Color.FromArgb(20, 42, 78);
+            lblStep1.Height = 36;
+            lblStep1.Dock = DockStyle.Top;
+            lblStep1.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblSubtitle
             // 
@@ -511,6 +525,9 @@ namespace SmartCashDisbursementApp
             button4.Name = "button4";
             button4.Size = new Size(110, 38);
             button4.TabIndex = 0;
+            button4.Text = "BACK";
+            button4.ForeColor = Color.White;
+            button4.FlatStyle = FlatStyle.Flat;
             button4.UseVisualStyleBackColor = false;
             // 
             // button6
@@ -524,6 +541,9 @@ namespace SmartCashDisbursementApp
             button6.Name = "button6";
             button6.Size = new Size(110, 38);
             button6.TabIndex = 1;
+            button6.Text = "D  CLEAR";
+            button6.ForeColor = Color.White;
+            button6.FlatStyle = FlatStyle.Flat;
             button6.UseVisualStyleBackColor = false;
             // 
             // button5
@@ -537,6 +557,9 @@ namespace SmartCashDisbursementApp
             button5.Name = "button5";
             button5.Size = new Size(150, 38);
             button5.TabIndex = 2;
+            button5.Text = "CONFIRM  #";
+            button5.ForeColor = Color.White;
+            button5.FlatStyle = FlatStyle.Flat;
             button5.UseVisualStyleBackColor = false;
             // 
             // pnlFooter
@@ -566,7 +589,7 @@ namespace SmartCashDisbursementApp
             lblDateTime.Anchor = AnchorStyles.Top | AnchorStyles.Right;
             lblDateTime.Font = new Font("Segoe UI", 10F);
             lblDateTime.ForeColor = Color.White;
-            lblDateTime.Location = new Point(1652, 20);
+            lblDateTime.Location = new Point(708, 20);
             lblDateTime.Name = "lblDateTime";
             lblDateTime.Size = new Size(420, 25);
             lblDateTime.TabIndex = 0;
