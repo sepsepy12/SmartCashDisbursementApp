@@ -95,7 +95,8 @@ namespace SmartCashDisbursementApp
 			txtAmount.Text = "0.00";
 			selectedCategory = null;
 			ClearPendingWithdrawal();
-			lblAvailableBalance.Text = "Available balance: select a category";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
 			lblReview.Text = "Amount cleared. Enter an amount and select a category.";
 		}
 
@@ -169,7 +170,7 @@ namespace SmartCashDisbursementApp
 			if (!CashAmountValidator.IsValid(pendingAmount))
 			{
 				ClearPendingWithdrawal();
-				MessageBox.Show("Invalid withdrawal amount. Withdrawals must be in multiples of ₱50.", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				ShowInvalidAmountPrompt("Withdrawals must be in multiples of ₱50.");
 				return;
 			}
 
@@ -194,7 +195,8 @@ namespace SmartCashDisbursementApp
 				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out int transactionId, out DateTime transactionDateTime, out string failureReason, out bool insufficientBalance))
 				{
 					availableBalance = remainingBalance;
-					lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+					lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 					ResetWithdrawal();
 					bool receiptNavigationStarted = false;
 					var receipt = new WithdrawalReceiptForm(
@@ -256,9 +258,19 @@ namespace SmartCashDisbursementApp
 
 		private void ShowWithdrawalDeclinedPrompt(string message)
 		{
+			ShowKeypadConfirmPrompt("WITHDRAWAL DECLINED", message);
+		}
+
+		private void ShowInvalidAmountPrompt(string message)
+		{
+			ShowKeypadConfirmPrompt("INVALID AMOUNT", message);
+		}
+
+		private void ShowKeypadConfirmPrompt(string headingText, string message)
+		{
 			using (var prompt = new Form())
 			{
-				prompt.Text = "Withdrawal Declined";
+				prompt.Text = headingText;
 				prompt.StartPosition = FormStartPosition.CenterParent;
 				prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
 				prompt.MaximizeBox = false;
@@ -269,7 +281,7 @@ namespace SmartCashDisbursementApp
 
 				var heading = new Label
 				{
-					Text = "WITHDRAWAL DECLINED",
+					Text = headingText,
 					Font = new Font("Segoe UI", 17F, FontStyle.Bold),
 					ForeColor = Color.FromArgb(8, 39, 78),
 					TextAlign = ContentAlignment.MiddleCenter,
@@ -325,7 +337,7 @@ namespace SmartCashDisbursementApp
 				return true;
 
 			amount = 0;
-			MessageBox.Show("Invalid withdrawal amount. Withdrawals must be in multiples of ₱50.", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			ShowInvalidAmountPrompt("Enter a valid amount in multiples of ₱50.");
 			return false;
 		}
 
@@ -463,7 +475,8 @@ namespace SmartCashDisbursementApp
 			int categoryLeft = contentLeft + (contentWidth - categoryGroupWidth) / 2;
 			label4.Location = new Point(categoryLeft, y);
 			int balanceWidth = Math.Min(310, categoryGroupWidth);
-			lblAvailableBalance.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth, y, balanceWidth, 22);
+			lblAvailableBalance.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth, y, 142, 22);
+			lblAvailableBalanceValue.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth + 140, y, balanceWidth - 140, 22);
 			y = Math.Max(label4.Bottom, lblAvailableBalance.Bottom) + 10;
 
 			int cardHeight = Math.Clamp((int)((pnlFooter.Top - y - 64) * 0.64), 200, 320);
@@ -511,6 +524,17 @@ namespace SmartCashDisbursementApp
 			description.Location = new Point(textLeft, textTop + titleHeight + textGap);
 			description.Size = new Size(textWidth, descriptionHeight);
 			SetCategoryFontSize(description, Math.Clamp(width * 0.032F, 12F, 14F));
+			SetCategoryFontStyle(description, FontStyle.Bold);
+		}
+
+		private void SetCategoryFontStyle(Label label, FontStyle style)
+		{
+			if (label.Font.Style == style)
+				return;
+
+			Font previousFont = label.Font;
+			label.Font = new Font(previousFont, style);
+			previousFont.Dispose();
 		}
 
 		private void SetCategoryFontSize(Label label, float size)
