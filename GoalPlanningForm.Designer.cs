@@ -467,6 +467,7 @@ namespace SmartCashDisbursementApp
             lblStep1.TabIndex = 2;
             lblStep1.Text = "STEP 1: SELECT A CATEGORY";
             lblStep1.TextAlign = ContentAlignment.MiddleCenter;
+            lblStep1.Click += lblStep1_Click;
             // 
             // lblSubtitle
             // 
@@ -491,6 +492,7 @@ namespace SmartCashDisbursementApp
             lblTitle.TabIndex = 4;
             lblTitle.Text = "GOAL PLANNING HUB";
             lblTitle.TextAlign = ContentAlignment.BottomCenter;
+            lblTitle.Click += lblTitle_Click;
             // 
             // lblValidation
             // 

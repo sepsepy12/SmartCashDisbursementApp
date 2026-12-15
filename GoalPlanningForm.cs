@@ -11,19 +11,25 @@ namespace SmartCashDisbursementApp
     {
         private readonly int userId;
         private readonly BudgetRepository budgetRepo = new BudgetRepository();
+
         private string selectedCategory;
         private Button selectedCategoryButton;
+
         private bool saveInProgress;
         private bool enteringTargetDate;
         private bool saveSuccessPrompt;
+
         private Panel successPopup;
+
         private string previousCategory;
         private Button previousCategoryButton;
 
         public GoalPlanningForm(int userId)
         {
             InitializeComponent();
+
             this.userId = userId;
+
             lblTitle.Paint += lblTitle_Paint;
 
             button1.Click += button1_Click;
@@ -32,7 +38,9 @@ namespace SmartCashDisbursementApp
             button4.Click += button4_Click;
             button5.Click += button5_Click;
             button6.Click += button6_Click;
+
             savedGoalsGrid.CellPainting += savedGoalsGrid_CellPainting;
+
             ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
         }
 
@@ -106,8 +114,11 @@ namespace SmartCashDisbursementApp
                 }
 
                 enteringTargetDate = true;
+
                 lblValidation.ForeColor = Color.FromArgb(29, 109, 190);
-                lblValidation.Text = "ENTER TARGET DATE (YYYYMMDD), THEN PRESS # TO SAVE";
+                lblValidation.Text =
+                    "ENTER TARGET DATE (YYYYMMDD), THEN PRESS # TO SAVE";
+
                 return;
             }
 
@@ -137,7 +148,12 @@ namespace SmartCashDisbursementApp
             }
 
             string enteredDate = txtTargetDate.Text.Trim();
-            string[] acceptedDateFormats = { "yyyy-MM-dd", "yyyyMMdd" };
+
+            string[] acceptedDateFormats =
+            {
+                "yyyy-MM-dd",
+                "yyyyMMdd"
+            };
 
             if (!DateTime.TryParseExact(
                 enteredDate,
@@ -146,7 +162,9 @@ namespace SmartCashDisbursementApp
                 DateTimeStyles.None,
                 out DateTime targetDate))
             {
-                ShowValidation("Please enter a valid date (YYYYMMDD or YYYY-MM-DD).");
+                ShowValidation(
+                    "Please enter a valid date (YYYYMMDD or YYYY-MM-DD).");
+
                 txtTargetDate.Focus();
                 return;
             }
@@ -163,7 +181,9 @@ namespace SmartCashDisbursementApp
 
             try
             {
-                textBox1.Text = amount.ToString("0.##", CultureInfo.CurrentCulture);
+                textBox1.Text = amount.ToString(
+                    "0.##",
+                    CultureInfo.CurrentCulture);
 
                 using (var conn = DatabaseHelper.GetConnection())
                 {
@@ -179,9 +199,9 @@ namespace SmartCashDisbursementApp
                         categoryId,
                         amount,
                         targetDate);
-
-                    LoadSavedGoals();
                 }
+
+                LoadSavedGoals();
 
                 ClearForm(false);
                 ShowGoalSavedPrompt();
@@ -207,10 +227,10 @@ namespace SmartCashDisbursementApp
                 Size = new Size(460, 190),
                 BackColor = Color.White,
                 BorderStyle = BorderStyle.FixedSingle,
+
                 Location = new Point(
                     (ClientSize.Width - 460) / 2,
-                    (ClientSize.Height - 190) / 2
-                )
+                    (ClientSize.Height - 190) / 2)
             };
 
             Label title = new Label
@@ -267,8 +287,10 @@ namespace SmartCashDisbursementApp
 
             saveSuccessPrompt = false;
             enteringTargetDate = false;
+
             selectedCategory = null;
             selectedCategoryButton = null;
+
             previousCategory = null;
             previousCategoryButton = null;
 
@@ -283,7 +305,8 @@ namespace SmartCashDisbursementApp
                 lblValidation.Text = string.Empty;
 
             lblValidation.ForeColor = Color.Firebrick;
-            lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+            lblValidation.Font =
+                new Font("Segoe UI", 10F, FontStyle.Regular);
         }
 
         private void button4_Click(object sender, EventArgs e)
@@ -393,7 +416,8 @@ namespace SmartCashDisbursementApp
                         ? digits.Insert(4, "-")
                         : digits.Insert(4, "-").Insert(7, "-");
 
-                txtTargetDate.SelectionStart = txtTargetDate.Text.Length;
+                txtTargetDate.SelectionStart =
+                    txtTargetDate.Text.Length;
             }
             else
             {
@@ -423,7 +447,8 @@ namespace SmartCashDisbursementApp
                             ? digits.Insert(4, "-")
                             : digits.Insert(4, "-").Insert(7, "-");
 
-                    txtTargetDate.SelectionStart = txtTargetDate.Text.Length;
+                    txtTargetDate.SelectionStart =
+                        txtTargetDate.Text.Length;
                 }
                 else
                 {
@@ -455,7 +480,9 @@ namespace SmartCashDisbursementApp
                 ResetCategoryButton(button2, Color.FromArgb(29, 109, 190));
                 ResetCategoryButton(button3, Color.FromArgb(239, 124, 9));
 
-                selectedCategoryButton.BackColor = selectedCategoryButton.ForeColor;
+                selectedCategoryButton.BackColor =
+                    selectedCategoryButton.ForeColor;
+
                 selectedCategoryButton.ForeColor = Color.White;
 
                 lblValidation.Text = "PREVIOUS CATEGORY RESTORED";
@@ -487,8 +514,10 @@ namespace SmartCashDisbursementApp
         private void GoalPlanningForm_Load(object sender, EventArgs e)
         {
             txtTargetDate.Clear();
+
             UpdateClock();
             LoadSavedGoals();
+
             clockTimer.Start();
         }
 
@@ -497,13 +526,16 @@ namespace SmartCashDisbursementApp
             try
             {
                 var goals = budgetRepo.GetGoalsForUser(userId);
+
                 savedGoalsGrid.Rows.Clear();
 
                 if (goals.Count == 0)
                 {
                     savedGoalsGrid.Visible = false;
+
                     lblNoGoals.Text = "No saved goals yet.";
                     lblNoGoals.Visible = true;
+
                     return;
                 }
 
@@ -514,6 +546,7 @@ namespace SmartCashDisbursementApp
                 {
                     decimal progress = goal.ProgressPercentage;
                     decimal remaining = goal.RemainingAmount;
+
                     string status = GetGoalStatus(goal);
 
                     int rowIndex = savedGoalsGrid.Rows.Add(
@@ -527,11 +560,14 @@ namespace SmartCashDisbursementApp
                             CultureInfo.InvariantCulture),
                         status);
 
+                    // Progress is the fourth column (index 3).
                     savedGoalsGrid.Rows[rowIndex]
-                        .Cells["Progress"].Style.Format = "0.#'%'";
+                        .Cells[3].Style.Format = "0.#'%'";
 
+                    // Status is the seventh column (index 6).
                     savedGoalsGrid.Rows[rowIndex]
-                        .Cells["Status"].Style.ForeColor = GetStatusColor(status);
+                        .Cells[6].Style.ForeColor =
+                        GetStatusColor(status);
                 }
             }
             catch (Exception ex)
@@ -578,16 +614,22 @@ namespace SmartCashDisbursementApp
                 lblTitle.Text,
                 lblTitle.Font,
                 Size.Empty,
-                TextFormatFlags.NoPadding | TextFormatFlags.SingleLine);
+                TextFormatFlags.NoPadding |
+                TextFormatFlags.SingleLine);
 
-            int titleStart = (lblTitle.ClientSize.Width - titleSize.Width) / 2;
+            int titleStart =
+                (lblTitle.ClientSize.Width - titleSize.Width) / 2;
+
             int titleEnd = titleStart + titleSize.Width;
-            int lineY = lblTitle.ClientSize.Height - titleSize.Height / 2;
+
+            int lineY =
+                lblTitle.ClientSize.Height - titleSize.Height / 2;
 
             const int edgePadding = 24;
             const int titleGap = 14;
 
-            using (var pen = new Pen(Color.FromArgb(65, 112, 166), 2F))
+            using (var pen = new Pen(
+                Color.FromArgb(65, 112, 166), 2F))
             {
                 if (titleStart > edgePadding + titleGap)
                 {
@@ -599,7 +641,8 @@ namespace SmartCashDisbursementApp
                         lineY);
                 }
 
-                if (titleEnd + titleGap < lblTitle.ClientSize.Width - edgePadding)
+                if (titleEnd + titleGap <
+                    lblTitle.ClientSize.Width - edgePadding)
                 {
                     e.Graphics.DrawLine(
                         pen,
@@ -616,12 +659,13 @@ namespace SmartCashDisbursementApp
             DataGridViewCellPaintingEventArgs e)
         {
             if (e.RowIndex < 0 ||
-                e.ColumnIndex < 0 ||
-                savedGoalsGrid.Columns[e.ColumnIndex].Name != "Progress")
+                e.ColumnIndex != 3)
                 return;
 
             if (!decimal.TryParse(
-                Convert.ToString(e.Value, CultureInfo.InvariantCulture),
+                Convert.ToString(
+                    e.Value,
+                    CultureInfo.InvariantCulture),
                 NumberStyles.Number,
                 CultureInfo.InvariantCulture,
                 out decimal progress))
@@ -635,11 +679,16 @@ namespace SmartCashDisbursementApp
                 e.CellBounds.Width - 8,
                 e.CellBounds.Height - 14);
 
-            using (var backgroundBrush = new SolidBrush(Color.FromArgb(232, 238, 245)))
-            using (var progressBrush = new SolidBrush(Color.FromArgb(43, 125, 55)))
-            using (var textBrush = new SolidBrush(Color.FromArgb(20, 42, 78)))
+            using (var backgroundBrush = new SolidBrush(
+                Color.FromArgb(232, 238, 245)))
+            using (var progressBrush = new SolidBrush(
+                Color.FromArgb(43, 125, 55)))
+            using (var textBrush = new SolidBrush(
+                Color.FromArgb(20, 42, 78)))
             {
-                e.Graphics.FillRectangle(backgroundBrush, barBounds);
+                e.Graphics.FillRectangle(
+                    backgroundBrush,
+                    barBounds);
 
                 int progressWidth = (int)Math.Round(
                     barBounds.Width * progress / 100m);
@@ -687,12 +736,16 @@ namespace SmartCashDisbursementApp
                 CultureInfo.InvariantCulture);
         }
 
-        private void GoalPlanningForm_FormClosed(object sender, FormClosedEventArgs e)
+        private void GoalPlanningForm_FormClosed(
+            object sender,
+            FormClosedEventArgs e)
         {
             clockTimer.Stop();
         }
 
-        private void GoalPlanningForm_Resize(object sender, EventArgs e)
+        private void GoalPlanningForm_Resize(
+            object sender,
+            EventArgs e)
         {
             if (pnlContent != null)
             {
@@ -701,7 +754,8 @@ namespace SmartCashDisbursementApp
                     (pnlContent.ClientSize.Width - 1200) / 2);
 
                 pnlContent.Padding = new Padding(
-                    horizontalPadding, 0, horizontalPadding, 0);
+                    horizontalPadding, 0,
+                    horizontalPadding, 0);
             }
 
             if (categoryLayout != null)
@@ -714,25 +768,46 @@ namespace SmartCashDisbursementApp
 
                 int categoryPadding = Math.Max(
                     0,
-                    (categoryLayout.ClientSize.Width - buttonGroupWidth) / 2);
+                    (categoryLayout.ClientSize.Width -
+                    buttonGroupWidth) / 2);
 
                 categoryLayout.Padding = new Padding(
-                    categoryPadding, 20, categoryPadding, 20);
+                    categoryPadding, 20,
+                    categoryPadding, 20);
             }
 
             lblDateTime.Location = new Point(
-                Math.Max(0, ClientSize.Width - lblDateTime.Width - 24),
+                Math.Max(
+                    0,
+                    ClientSize.Width - lblDateTime.Width - 24),
                 20);
         }
 
         private void ShowValidation(string message)
         {
             lblValidation.ForeColor = Color.Firebrick;
-            lblValidation.Font = new Font("Segoe UI", 10F, FontStyle.Regular);
+
+            lblValidation.Font =
+                new Font("Segoe UI", 10F, FontStyle.Regular);
+
             lblValidation.Text = message;
         }
 
-        private void categoryLayout_Paint(object sender, PaintEventArgs e)
+        private void categoryLayout_Paint(
+            object sender,
+            PaintEventArgs e)
+        {
+        }
+
+        private void lblStep1_Click(
+            object sender,
+            EventArgs e)
+        {
+        }
+
+        private void lblTitle_Click(
+            object sender,
+            EventArgs e)
         {
         }
     }
