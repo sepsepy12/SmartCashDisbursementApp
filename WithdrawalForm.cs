@@ -106,7 +106,8 @@ namespace SmartCashDisbursementApp
 			{
 				selectedCategory = null;
 				ClearPendingWithdrawal();
-				lblAvailableBalance.Text = "Available balance: select a category";
+				lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
 				lblReview.Text = "Category selection cleared. Choose a category and press # to confirm.";
 				return;
 			}
@@ -230,7 +231,8 @@ namespace SmartCashDisbursementApp
 				}
 
 				availableBalance = remainingBalance;
-				lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+				lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 				ClearPendingWithdrawal();
 				if (insufficientBalance)
 				{
@@ -344,13 +346,15 @@ namespace SmartCashDisbursementApp
 		private void LoadAvailableBalance()
 		{
 			availableBalance = 0;
-			lblAvailableBalance.Text = "Available balance: select a category";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
 		}
 
 		private void RefreshSelectedCategoryBalance()
 		{
 			availableBalance = budgetRepo.GetCategoryBalance(userId, selectedCategory);
-			lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 		}
 
 		private void ResetWithdrawal()
@@ -358,7 +362,8 @@ namespace SmartCashDisbursementApp
 			amountInput = string.Empty;
 			txtAmount.Text = "0.00";
 			ClearPendingWithdrawal();
-			lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 			lblReview.Text = $"Selected category: {selectedCategory}. Enter an amount and select a category to continue.";
 		}
 
