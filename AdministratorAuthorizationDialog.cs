@@ -3,23 +3,60 @@ using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
 {
-	public partial class AdministratorAuthorizationDialog : Form
-	{
-		public AdministratorAuthorizationDialog()
-		{
+    public partial class AdministratorAuthorizationDialog : Form
+    {
+        public AdministratorAuthorizationDialog()
+        {
             InitializeComponent();
             ArduinoRfidReader.Shared.CardScanned += RfidReader_CardScanned;
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
             Shown += (_, _) => txtRfidUid.Focus();
-            FormClosed += (_, _) => ArduinoRfidReader.Shared.CardScanned -= RfidReader_CardScanned;
-		}
+            FormClosed += (_, _) =>
+            {
+                ArduinoRfidReader.Shared.CardScanned -= RfidReader_CardScanned;
+                ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
+            };
+        }
 
-		internal void TakeCredentials(out string rfidUid, out string pin)
-		{
+        internal void TakeCredentials(out string rfidUid, out string pin)
+        {
             rfidUid = RfidUidNormalizer.Normalize(txtRfidUid.Text);
-			pin = txtPin.Text.Trim();
-			txtRfidUid.Clear();
-			txtPin.Clear();
-		}
+            pin = txtPin.Text.Trim();
+            txtRfidUid.Clear();
+            txtPin.Clear();
+        }
+
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    if (IsDisposed || !Visible)
+                        return;
+
+                    if (key >= '0' && key <= '9')
+                    {
+                        if (txtPin.Text.Length < txtPin.MaxLength)
+                            txtPin.AppendText(key.ToString());
+                    }
+                    else if (key == '*' && txtPin.TextLength > 0)
+                    {
+                        txtPin.Text = txtPin.Text.Substring(0, txtPin.TextLength - 1);
+                    }
+                    else if (key == '#')
+                    {
+                        btnAuthorize.PerformClick();
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
 
         private void RfidReader_CardScanned(string uid)
         {
@@ -30,7 +67,7 @@ namespace SmartCashDisbursementApp
             {
                 BeginInvoke(new Action(() =>
                 {
-                    if (IsDisposed)
+                    if (IsDisposed || !Visible)
                         return;
 
                     txtRfidUid.Text = uid;
@@ -44,18 +81,18 @@ namespace SmartCashDisbursementApp
         }
 
         private void btnAuthorize_Click(object sender, EventArgs e)
-		{
+        {
             if (!RfidUidNormalizer.IsValid(txtRfidUid.Text) || string.IsNullOrWhiteSpace(txtPin.Text))
-			{
-				MessageBox.Show(this,
-					"Enter the administrator RFID UID and PIN to continue.",
-					"Credentials Required",
-					MessageBoxButtons.OK,
-					MessageBoxIcon.Warning);
-				return;
-			}
+            {
+                MessageBox.Show(this,
+                    "Enter the administrator RFID UID and PIN to continue.",
+                    "Credentials Required",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                return;
+            }
 
-			DialogResult = DialogResult.OK;
-		}
-	}
+            DialogResult = DialogResult.OK;
+        }
+    }
 }
