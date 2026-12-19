@@ -327,14 +327,13 @@ namespace SmartCashDisbursementApp
         private void BuildContactContent()
         {
             AddContentCard("▣", "School", "Pamantasan ng Lungsod ng Muntinlupa", Color.FromArgb(7, 57, 113));
-            AddContentCard("✉", "Email addresses", "inesraymon_bsit@plmun.edu.ph, mangaojosephjhon_bsit@plmun.edu.ph, delatorreandrew_bsit@plmun.edu.ph", Color.FromArgb(7, 57, 113));
-            AddContentCard("☎", "Contact numbers", " Mobile: 09910153884", Color.FromArgb(7, 57, 113));
-            AddContentCard("ⓘ", "Available assistance", "Financial guidance can help you understand your options and make a plan when managing money feels difficult. You can seek guidance if you are having trouble managing your budget, controlling expenses, or reaching savings goals. Discussing your situation can help identify practical next steps.", Color.FromArgb(34, 139, 94));
 
-            var supportCard = AddContentCard("ⓘ", "Support information", "No official contact details are configured in this application. Do not rely on unverified contact information.", Color.FromArgb(230, 126, 34));
-            AddCardText(supportCard, "Contact information is currently unavailable. Please coordinate with the appropriate project administrator or designated support personnel for assistance.");
-            AddCardText(supportCard, "Consider asking for guidance if you have difficulty managing monthly expenses, frequently run out of budget before the next deposit, find it difficult to maintain savings, are unsure how to allocate money among budget categories, or have difficulty controlling unnecessary spending.");
-            AddCardText(supportCard, "Seeking guidance when experiencing budgeting difficulties can help you understand your financial situation and make better financial decisions.");
+            var emailCard = AddContentCard("✉", "Email addresses", "", Color.FromArgb(7, 57, 113));
+            AddCardText(emailCard, "• inesraymon_bsit@plmun.edu.ph");
+            AddCardText(emailCard, "• mangaojosephjhon_bsit@plmun.edu.ph");
+            AddCardText(emailCard, "• delatorreandrew_bsit@plmun.edu.ph");
+
+            AddContentCard("☎", "Contact numbers", " Mobile: 09910153884", Color.FromArgb(7, 57, 113));
         }
 
         private void BuildSavingContent()
