@@ -53,6 +53,7 @@ namespace SmartCashDisbursementApp
 			actionBar = new Panel();
 			btnBack = new Button();
 			btnClear = new Button();
+			btnConfirm = new Button();
 			pnlHeader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlAmount.SuspendLayout();
@@ -454,6 +455,7 @@ namespace SmartCashDisbursementApp
 			// actionBar
 			// 
 			actionBar.BackColor = Color.FromArgb(8, 52, 105);
+			actionBar.Controls.Add(btnConfirm);
 			actionBar.Controls.Add(btnClear);
 			actionBar.Controls.Add(btnBack);
 			actionBar.Dock = DockStyle.Top;
@@ -493,6 +495,22 @@ namespace SmartCashDisbursementApp
 			btnClear.Text = "D CLEAR";
 			btnClear.UseVisualStyleBackColor = false;
 			btnClear.Click += btnClear_Click;
+			// 
+			// btnConfirm
+			// 
+			btnConfirm.BackColor = Color.FromArgb(22, 132, 82);
+			btnConfirm.Cursor = Cursors.Hand;
+			btnConfirm.FlatAppearance.BorderSize = 0;
+			btnConfirm.FlatStyle = FlatStyle.Flat;
+			btnConfirm.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			btnConfirm.ForeColor = Color.White;
+			btnConfirm.Location = new Point(666, 7);
+			btnConfirm.Name = "btnConfirm";
+			btnConfirm.Size = new Size(110, 38);
+			btnConfirm.TabIndex = 2;
+			btnConfirm.Text = "CONFIRM (#)";
+			btnConfirm.UseVisualStyleBackColor = false;
+			btnConfirm.Click += btnConfirm_Click;
 			// 
 			// WithdrawalForm
 			// 
@@ -574,5 +592,6 @@ namespace SmartCashDisbursementApp
 		private Label dateTimeLabel;
 		private Button btnBack;
 		private Button btnClear;
+		private Button btnConfirm;
 	}
 }
