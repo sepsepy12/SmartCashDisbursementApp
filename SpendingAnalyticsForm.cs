@@ -97,7 +97,9 @@ namespace SmartCashDisbursementApp
 			transactionGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
 			transactionGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 			lblTransactionEmpty.Left = Math.Max(15, (pnlRecent.ClientSize.Width - lblTransactionEmpty.Width) / 2);
-			insightsList.Width = Math.Max(120, pnlInsights.ClientSize.Width - 30);
+			int balanceCardWidth = Math.Max(120, pnlInsights.ClientSize.Width - 30);
+			foreach (Panel card in new[] { pnlNeedsBalance, pnlWantsBalance, pnlSavingsBalance })
+				card.Width = balanceCardWidth;
 		}
 
 		private void clockTimer_Tick(object sender, EventArgs e) => UpdateDateTime();
@@ -149,64 +151,6 @@ namespace SmartCashDisbursementApp
 
 				if (titleEnd + titleGap < lblTitle.ClientSize.Width - edgePadding)
 					e.Graphics.DrawLine(pen, titleEnd + titleGap, lineY, lblTitle.ClientSize.Width - edgePadding, lineY);
-			}
-		}
-
-		private void insightsList_MeasureItem(object sender, MeasureItemEventArgs e)
-		{
-			if (e.Index < 0 || e.Index >= insightsList.Items.Count)
-				return;
-
-			// Consistent compact height for each minimalist category balance card.
-			e.ItemHeight = 66;
-		}
-
-		private void insightsList_DrawItem(object sender, DrawItemEventArgs e)
-		{
-			if (e.Index < 0 || e.Index >= insightsList.Items.Count)
-				return;
-
-			e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-			e.Graphics.Clear(Color.White);
-
-			var category = insightsList.Items[e.Index] as AnalyticsCategory;
-			if (category == null)
-			{
-				TextRenderer.DrawText(e.Graphics, insightsList.Items[e.Index].ToString(),
-					insightsList.Font, e.Bounds, Color.FromArgb(105, 115, 130),
-					TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
-				return;
-			}
-
-			Rectangle card = new Rectangle(e.Bounds.Left + 4, e.Bounds.Top + 4,
-				Math.Max(1, e.Bounds.Width - 8), e.Bounds.Height - 8);
-			using (var background = new SolidBrush(Color.FromArgb(248, 250, 252)))
-			using (var border = new Pen(Color.FromArgb(228, 233, 240)))
-			using (var accent = new SolidBrush(Color.FromArgb(35, 112, 205)))
-			using (var path = new GraphicsPath())
-			{
-				int radius = 8;
-				path.AddArc(card.Left, card.Top, radius, radius, 180, 90);
-				path.AddArc(card.Right - radius, card.Top, radius, radius, 270, 90);
-				path.AddArc(card.Right - radius, card.Bottom - radius, radius, radius, 0, 90);
-				path.AddArc(card.Left, card.Bottom - radius, radius, radius, 90, 90);
-				path.CloseFigure();
-				e.Graphics.FillPath(background, path);
-				e.Graphics.DrawPath(border, path);
-				e.Graphics.FillRectangle(accent, card.Left, card.Top + 9, 3, Math.Max(1, card.Height - 18));
-			}
-
-			Rectangle nameBounds = new Rectangle(card.Left + 15, card.Top + 7, card.Width - 30, 18);
-			Rectangle balanceBounds = new Rectangle(card.Left + 15, card.Top + 25, card.Width - 30, 25);
-			using (var nameFont = new Font("Segoe UI", 9F, FontStyle.Bold))
-			using (var balanceFont = new Font("Segoe UI", 12F, FontStyle.Bold))
-			{
-				TextRenderer.DrawText(e.Graphics, category.Name.ToUpperInvariant(), nameFont,
-					nameBounds, Color.FromArgb(91, 105, 122),
-					TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
-				TextRenderer.DrawText(e.Graphics, FormatMoney(category.AvailableBalance), balanceFont,
-					balanceBounds, Color.FromArgb(8, 52, 105),
-					TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
 			}
 		}
 
@@ -269,19 +213,19 @@ namespace SmartCashDisbursementApp
 			}
 			transactionGrid.Visible = recentTransactions.Count > 0;
 			lblTransactionEmpty.Visible = recentTransactions.Count == 0;
-			insightsList.Items.Clear();
-			if (categories.Count == 0)
-			{
-				insightsList.Items.Add("No budget categories available.");
-			}
-			else
-			{
-				foreach (AnalyticsCategory category in categories)
-					insightsList.Items.Add(category);
-			}
+			lblNeedsBalance.Text = FormatMoney(GetAvailableBalance("NEEDS"));
+			lblWantsBalance.Text = FormatMoney(GetAvailableBalance("WANTS"));
+			lblSavingsBalance.Text = FormatMoney(GetAvailableBalance("SAVINGS"));
 
 			pieChart.Invalidate();
 			trendChart.Invalidate();
+		}
+
+		private decimal GetAvailableBalance(string categoryName)
+		{
+			AnalyticsCategory category = categories.FirstOrDefault(item =>
+				string.Equals(item.Name?.Trim(), categoryName, StringComparison.OrdinalIgnoreCase));
+			return category?.AvailableBalance ?? 0m;
 		}
 
 		private List<string> BuildInsights()
