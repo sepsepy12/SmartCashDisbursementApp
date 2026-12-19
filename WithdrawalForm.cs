@@ -35,6 +35,7 @@ namespace SmartCashDisbursementApp
 			pnlSecurityFooter.Resize += PnlSecurityFooter_Resize;
 			actionBar.Resize += ActionBar_Resize;
 			PositionClearButton();
+			PositionConfirmButton();
 			ApplyResponsiveLayout();
 		}
 
@@ -390,6 +391,11 @@ namespace SmartCashDisbursementApp
 			ClearWithdrawalInput();
 		}
 
+		private void btnConfirm_Click(object sender, EventArgs e)
+		{
+			ConfirmWithdrawal();
+		}
+
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
 			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
@@ -417,12 +423,19 @@ namespace SmartCashDisbursementApp
 		private void ActionBar_Resize(object sender, EventArgs e)
 		{
 			PositionClearButton();
+			PositionConfirmButton();
 		}
 
 		private void PositionClearButton()
 		{
 			if (actionBar != null && btnClear != null)
 				btnClear.Left = (actionBar.ClientSize.Width - btnClear.Width) / 2;
+		}
+
+		private void PositionConfirmButton()
+		{
+			if (actionBar != null && btnConfirm != null)
+				btnConfirm.Left = actionBar.ClientSize.Width - btnConfirm.Width - 24;
 		}
 
 		private void PositionDateTimeLabel()
