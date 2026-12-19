@@ -49,7 +49,7 @@ namespace SmartCashDisbursementApp
 			ConfigureGrid(transactionGrid, 15, 45, 290, 245, pnlRecent);
 			transactionGrid.Columns.Add("Type", "Type"); transactionGrid.Columns.Add("Section", "Section"); transactionGrid.Columns.Add("Amount", "Amount"); transactionGrid.Columns.Add("Date", "Date and Time");
 			lblTransactionEmpty = EmptyLabel("No transactions available.", 80, 150, pnlRecent);
-			insightsList = new ListBox { Location = new Point(15, 45), Size = new Size(290, 255), BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9), IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, HorizontalScrollbar = false, SelectionMode = SelectionMode.None };
+			insightsList = new ListBox { Location = new Point(15, 45), Size = new Size(290, 255), BorderStyle = BorderStyle.None, BackColor = Color.White, Font = new Font("Segoe UI", 9), IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, HorizontalScrollbar = false, SelectionMode = SelectionMode.None };
 			insightsList.MeasureItem += insightsList_MeasureItem;
 			insightsList.DrawItem += insightsList_DrawItem;
 			pnlInsights.Controls.Add(insightsList);
