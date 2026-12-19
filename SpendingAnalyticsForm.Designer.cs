@@ -33,7 +33,7 @@ namespace SmartCashDisbursementApp
 			pnlCategories = Section("2. SPENDING BY SECTION", 20, 305, 700, 300);
 			pnlTrend = Section("3. SPENDING TREND (LAST 14 DAYS)", 20, 620, 700, 280);
 			pnlRecent = Section("4. RECENT TRANSACTIONS", 740, 160, 320, 390);
-			pnlInsights = Section("5. INSIGHTS", 740, 565, 320, 335);
+			pnlInsights = Section("5. CATEGORY BALANCES", 740, 565, 320, 335);
 			lblMonthlyCashIn = CardLabel("TOTAL CASH IN", 15, 40, Color.FromArgb(35, 112, 205), pnlOverview);
 			lblMonthlyWithdrawn = CardLabel("TOTAL WITHDRAWN", 185, 40, Color.FromArgb(80, 160, 45), pnlOverview);
 			lblDailyAverage = CardLabel("DAILY AVERAGE SPENT", 355, 40, Color.FromArgb(116, 75, 180), pnlOverview);
