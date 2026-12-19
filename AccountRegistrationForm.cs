@@ -17,7 +17,7 @@ namespace SmartCashDisbursementApp
 		private void btnRegister_Click(object sender, EventArgs e)
 		{
 			string fullName = txtFullName.Text.Trim();
-			string rfidUid = txtRfidUid.Text.Trim();
+			string rfidUid = RfidUidNormalizer.Normalize(txtRfidUid.Text);
 			string pin = txtPin.Text.Trim();
 			string confirmPin = txtConfirmPin.Text.Trim();
 
@@ -30,7 +30,15 @@ namespace SmartCashDisbursementApp
 				return;
 			}
 
-			if (!string.Equals(pin, confirmPin, StringComparison.Ordinal))
+            if (!RfidUidNormalizer.IsValid(rfidUid))
+            {
+                MessageBox.Show(this, "RFID UID must contain an even number of hexadecimal characters.",
+                    "Invalid RFID UID", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtRfidUid.Focus();
+                return;
+            }
+
+            if (!string.Equals(pin, confirmPin, StringComparison.Ordinal))
 			{
 				MessageBox.Show(this, "PIN and Confirm PIN do not match.", "PIN Mismatch", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 				txtConfirmPin.Focus();

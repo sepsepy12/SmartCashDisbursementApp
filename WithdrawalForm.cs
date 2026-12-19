@@ -16,12 +16,15 @@ namespace SmartCashDisbursementApp
 		private decimal pendingAmount;
 		private decimal availableBalance;
 		private bool isSaving;
+		private string amountInput = string.Empty;
+		private Form withdrawalDeclinedPrompt;
 
 		public WithdrawalForm(int userId, Action endTransaction)
 		{
 			InitializeComponent();
 			this.userId = userId;
 			this.endTransaction = endTransaction;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
 			UpdateDateTimeLabel();
 			dateTimeTimer.Interval = 1000;
 			dateTimeTimer.Tick += DateTimeTimer_Tick;
@@ -30,7 +33,92 @@ namespace SmartCashDisbursementApp
 			Resize += WithdrawalForm_Resize;
 			Shown += WithdrawalForm_Shown;
 			pnlSecurityFooter.Resize += PnlSecurityFooter_Resize;
+			actionBar.Resize += ActionBar_Resize;
+			PositionClearButton();
 			ApplyResponsiveLayout();
+		}
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible)
+						return;
+
+					if (withdrawalDeclinedPrompt != null && !withdrawalDeclinedPrompt.IsDisposed)
+					{
+						if (key == '#')
+							withdrawalDeclinedPrompt.DialogResult = DialogResult.OK;
+						return;
+					}
+
+					if (isSaving)
+						return;
+
+					if (key >= '0' && key <= '9')
+					{
+						if (amountInput.Length < 8)
+						{
+							amountInput += key;
+							txtAmount.Text = decimal.Parse(amountInput).ToString("F2");
+							ClearPendingWithdrawal();
+							selectedCategory = null;
+							lblReview.Text = "Enter an amount, select a category, then press # to confirm.";
+						}
+						return;
+					}
+
+					switch (key)
+					{
+						case 'A': SelectCategory("Needs"); break;
+						case 'B': SelectCategory("Wants"); break;
+						case 'C': SelectCategory("Savings"); break;
+						case 'D': ClearWithdrawalInput(); break;
+						case '*': HandleBackNavigation(); break;
+						case '#': ConfirmWithdrawal(); break;
+					}
+				}));
+			}
+			catch (InvalidOperationException)
+			{
+			}
+		}
+
+		private void ClearWithdrawalInput()
+		{
+			amountInput = string.Empty;
+			txtAmount.Text = "0.00";
+			selectedCategory = null;
+			ClearPendingWithdrawal();
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
+			lblReview.Text = "Amount cleared. Enter an amount and select a category.";
+		}
+
+		private void HandleBackNavigation()
+		{
+			if (!string.IsNullOrEmpty(selectedCategory))
+			{
+				selectedCategory = null;
+				ClearPendingWithdrawal();
+				lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
+				lblReview.Text = "Category selection cleared. Choose a category and press # to confirm.";
+				return;
+			}
+
+			if (amountInput.Length > 0 || txtAmount.Text != "0.00")
+			{
+				ClearWithdrawalInput();
+				return;
+			}
+
+			Close();
 		}
 
 		private void button1_Click(object sender, EventArgs e) => SelectCategory("Needs");
@@ -60,12 +148,12 @@ namespace SmartCashDisbursementApp
 				{
 					lblReview.Text = $"Insufficient {category} balance. Review the recommendation before retrying.";
 					string recommendation = dss.GetInsufficientBalanceRecommendation(category, availableBalance, amount);
-					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(recommendation);
 					return;
 				}
 
 				pendingAmount = amount;
-				ShowWithdrawalConfirmation();
+				lblReview.Text = $"Selected {category}. Available: ₱{availableBalance:F2}. Press # to confirm withdrawal.";
 			}
 			catch (Exception)
 			{
@@ -73,21 +161,6 @@ namespace SmartCashDisbursementApp
 				lblReview.Text = $"Selected category: {category}. The balance could not be checked.";
 				MessageBox.Show("The selected category balance could not be loaded. Please try again.", "Balance Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
 			}
-		}
-
-		private void ShowWithdrawalConfirmation()
-		{
-			string confirmation =
-				$"WITHDRAWAL CONFIRMATION\n\nAmount: ₱{pendingAmount:F2}\n" +
-				$"Category: {selectedCategory.ToUpperInvariant()}\n" +
-				$"Available Balance: ₱{availableBalance:F2}\n" +
-				$"Remaining Balance: ₱{availableBalance - pendingAmount:F2}\n\n" +
-				"Are you sure you want to proceed with this withdrawal?";
-
-			if (MessageBox.Show(confirmation, "Withdrawal Confirmation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
-				ConfirmWithdrawal();
-			else
-				ClearPendingWithdrawal();
 		}
 
 		private void ConfirmWithdrawal()
@@ -98,7 +171,7 @@ namespace SmartCashDisbursementApp
 			if (!CashAmountValidator.IsValid(pendingAmount))
 			{
 				ClearPendingWithdrawal();
-				MessageBox.Show("Invalid withdrawal amount. Withdrawals must be in multiples of ₱50.", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+				ShowInvalidAmountPrompt("Withdrawals must be in multiples of ₱50.");
 				return;
 			}
 
@@ -123,7 +196,8 @@ namespace SmartCashDisbursementApp
 				if (budgetRepo.TryWithdraw(userId, selectedCategory, amount, out decimal remainingBalance, out int transactionId, out DateTime transactionDateTime, out string failureReason, out bool insufficientBalance))
 				{
 					availableBalance = remainingBalance;
-					lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+					lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 					ResetWithdrawal();
 					bool receiptNavigationStarted = false;
 					var receipt = new WithdrawalReceiptForm(
@@ -157,18 +231,19 @@ namespace SmartCashDisbursementApp
 				}
 
 				availableBalance = remainingBalance;
-				lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+				lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 				ClearPendingWithdrawal();
 				if (insufficientBalance)
 				{
 					lblReview.Text = $"Insufficient {selectedCategory} balance. Review the recommendation before retrying.";
 					string recommendation = dss.GetInsufficientBalanceRecommendation(selectedCategory, availableBalance, amount);
-					MessageBox.Show(recommendation, "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(recommendation);
 				}
 				else
 				{
 					lblReview.Text = failureReason ?? "The withdrawal was declined. Please select a category again.";
-					MessageBox.Show(failureReason ?? "The withdrawal was declined.", "Withdrawal Declined", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					ShowWithdrawalDeclinedPrompt(failureReason ?? "The withdrawal was declined.");
 				}
 			}
 			catch (Exception)
@@ -180,6 +255,73 @@ namespace SmartCashDisbursementApp
 			{
 				isSaving = false;
 				SetCategoryButtonsEnabled(true);
+			}
+		}
+
+		private void ShowWithdrawalDeclinedPrompt(string message)
+		{
+			ShowKeypadConfirmPrompt("WITHDRAWAL DECLINED", message);
+		}
+
+		private void ShowInvalidAmountPrompt(string message)
+		{
+			ShowKeypadConfirmPrompt("INVALID AMOUNT", message);
+		}
+
+		private void ShowKeypadConfirmPrompt(string headingText, string message)
+		{
+			using (var prompt = new Form())
+			{
+				prompt.Text = headingText;
+				prompt.StartPosition = FormStartPosition.CenterParent;
+				prompt.FormBorderStyle = FormBorderStyle.FixedDialog;
+				prompt.MaximizeBox = false;
+				prompt.MinimizeBox = false;
+				prompt.ShowInTaskbar = false;
+				prompt.ClientSize = new Size(520, 230);
+				prompt.BackColor = Color.White;
+
+				var heading = new Label
+				{
+					Text = headingText,
+					Font = new Font("Segoe UI", 17F, FontStyle.Bold),
+					ForeColor = Color.FromArgb(8, 39, 78),
+					TextAlign = ContentAlignment.MiddleCenter,
+					Bounds = new Rectangle(24, 22, 472, 38)
+				};
+				var details = new Label
+				{
+					Text = message + Environment.NewLine + Environment.NewLine + "Press # to return to the withdrawal form.",
+					Font = new Font("Segoe UI", 10F),
+					ForeColor = Color.FromArgb(55, 65, 80),
+					TextAlign = ContentAlignment.MiddleCenter,
+					Bounds = new Rectangle(28, 70, 464, 92)
+				};
+				var confirm = new Button
+				{
+					Text = "CONFIRM (#)",
+					Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+					BackColor = Color.FromArgb(8, 80, 145),
+					ForeColor = Color.White,
+					FlatStyle = FlatStyle.Flat,
+					Bounds = new Rectangle(180, 176, 160, 38),
+					DialogResult = DialogResult.OK
+				};
+				confirm.FlatAppearance.BorderSize = 0;
+				prompt.Controls.Add(heading);
+				prompt.Controls.Add(details);
+				prompt.Controls.Add(confirm);
+				prompt.AcceptButton = confirm;
+
+				withdrawalDeclinedPrompt = prompt;
+				try
+				{
+					prompt.ShowDialog(this);
+				}
+				finally
+				{
+					withdrawalDeclinedPrompt = null;
+				}
 			}
 		}
 
@@ -197,27 +339,31 @@ namespace SmartCashDisbursementApp
 				return true;
 
 			amount = 0;
-			MessageBox.Show("Invalid withdrawal amount. Withdrawals must be in multiples of ₱50.", "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+			ShowInvalidAmountPrompt("Enter a valid amount in multiples of ₱50.");
 			return false;
 		}
 
 		private void LoadAvailableBalance()
 		{
 			availableBalance = 0;
-			lblAvailableBalance.Text = "Available balance: select a category";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = "select a category";
 		}
 
 		private void RefreshSelectedCategoryBalance()
 		{
 			availableBalance = budgetRepo.GetCategoryBalance(userId, selectedCategory);
-			lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 		}
 
 		private void ResetWithdrawal()
 		{
+			amountInput = string.Empty;
 			txtAmount.Text = "0.00";
 			ClearPendingWithdrawal();
-			lblAvailableBalance.Text = $"Available balance: ₱{availableBalance:F2}";
+			lblAvailableBalance.Text = "Available balance:";
+			lblAvailableBalanceValue.Text = $"₱{availableBalance:F2}";
 			lblReview.Text = $"Selected category: {selectedCategory}. Enter an amount and select a category to continue.";
 		}
 
@@ -236,11 +382,17 @@ namespace SmartCashDisbursementApp
 
 		private void btnBack_Click(object sender, EventArgs e)
 		{
-			Close();
+			HandleBackNavigation();
+		}
+
+		private void btnClear_Click(object sender, EventArgs e)
+		{
+			ClearWithdrawalInput();
 		}
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
+			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			dateTimeTimer.Stop();
 			dateTimeTimer.Dispose();
 			base.OnFormClosed(e);
@@ -260,6 +412,17 @@ namespace SmartCashDisbursementApp
 		private void PnlSecurityFooter_Resize(object sender, EventArgs e)
 		{
 			PositionDateTimeLabel();
+		}
+
+		private void ActionBar_Resize(object sender, EventArgs e)
+		{
+			PositionClearButton();
+		}
+
+		private void PositionClearButton()
+		{
+			if (actionBar != null && btnClear != null)
+				btnClear.Left = (actionBar.ClientSize.Width - btnClear.Width) / 2;
 		}
 
 		private void PositionDateTimeLabel()
@@ -317,7 +480,8 @@ namespace SmartCashDisbursementApp
 			int categoryLeft = contentLeft + (contentWidth - categoryGroupWidth) / 2;
 			label4.Location = new Point(categoryLeft, y);
 			int balanceWidth = Math.Min(310, categoryGroupWidth);
-			lblAvailableBalance.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth, y, balanceWidth, 22);
+			lblAvailableBalance.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth, y, 142, 22);
+			lblAvailableBalanceValue.Bounds = new Rectangle(categoryLeft + categoryGroupWidth - balanceWidth + 140, y, balanceWidth - 140, 22);
 			y = Math.Max(label4.Bottom, lblAvailableBalance.Bottom) + 10;
 
 			int cardHeight = Math.Clamp((int)((pnlFooter.Top - y - 64) * 0.64), 200, 320);
@@ -365,6 +529,17 @@ namespace SmartCashDisbursementApp
 			description.Location = new Point(textLeft, textTop + titleHeight + textGap);
 			description.Size = new Size(textWidth, descriptionHeight);
 			SetCategoryFontSize(description, Math.Clamp(width * 0.032F, 12F, 14F));
+			SetCategoryFontStyle(description, FontStyle.Regular);
+		}
+
+		private void SetCategoryFontStyle(Label label, FontStyle style)
+		{
+			if (label.Font.Style == style)
+				return;
+
+			Font previousFont = label.Font;
+			label.Font = new Font(previousFont, style);
+			previousFont.Dispose();
 		}
 
 		private void SetCategoryFontSize(Label label, float size)

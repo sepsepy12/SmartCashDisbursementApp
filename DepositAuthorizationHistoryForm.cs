@@ -61,7 +61,7 @@ namespace SmartCashDisbursementApp
 					FROM transactions t
 					LEFT JOIN users receiving_user ON receiving_user.id = t.user_id
 					LEFT JOIN budget_categories bc
-						ON bc.id = t.category_id
+						ON bc.bc_id = t.category_id
 					   AND bc.user_id = t.user_id
 					LEFT JOIN users authorizing_user ON authorizing_user.id = t.authorized_by_user_id
 					WHERE " + string.Join(" AND ", conditions) + @"

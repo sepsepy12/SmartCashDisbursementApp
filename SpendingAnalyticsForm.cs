@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
-using System.Globalization;
-using System.IO;
 using System.Linq;
-using System.Text;
 using System.Windows.Forms;
 
 namespace SmartCashDisbursementApp
@@ -28,6 +25,8 @@ namespace SmartCashDisbursementApp
 		{
 			InitializeComponent();
 			this.userId = userId;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
+			FormClosed += (_, _) => ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			lblTitle.Paint += lblTitle_Paint;
 		}
 
@@ -71,7 +70,6 @@ namespace SmartCashDisbursementApp
 			pnlRecent.Width = rightWidth;
 			pnlInsights.Location = new Point(rightX, pnlInsights.Top);
 			pnlInsights.Width = rightWidth;
-			btnExport.Left = Math.Max(margin, actionBar.ClientSize.Width - margin - btnExport.Width);
 			lblDateTime.Location = new Point(Math.Max(24, pnlSecurityFooter.ClientSize.Width - lblDateTime.Width - 24), Math.Max(0, (pnlSecurityFooter.ClientSize.Height - lblDateTime.Height) / 2));
 
 			int cardWidth = Math.Max(1, (pnlOverview.ClientSize.Width - 30 - 30) / 3);
@@ -99,13 +97,39 @@ namespace SmartCashDisbursementApp
 			transactionGrid.ColumnHeadersDefaultCellStyle.WrapMode = DataGridViewTriState.True;
 			transactionGrid.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.AutoSize;
 			lblTransactionEmpty.Left = Math.Max(15, (pnlRecent.ClientSize.Width - lblTransactionEmpty.Width) / 2);
-			btnViewAll.Width = Math.Max(1, Math.Min(220, pnlRecent.ClientSize.Width - 30));
 			insightsList.Width = Math.Max(120, pnlInsights.ClientSize.Width - 30);
 		}
 
 		private void clockTimer_Tick(object sender, EventArgs e) => UpdateDateTime();
 
 		private void SpendingAnalyticsForm_FormClosed(object sender, FormClosedEventArgs e) => clockTimer.Stop();
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					// A modal child page owns keypad input while it is open.
+					if (IsDisposed || !Visible || !Enabled)
+						return;
+
+					if (key == 'A')
+					{
+						using (var history = new TransactionHistoryForm(userId))
+							history.ShowDialog(this);
+					}
+					else if (key == '*')
+					{
+						btnBack.PerformClick();
+					}
+				}));
+			}
+			catch (InvalidOperationException) { }
+		}
 
 		private void UpdateDateTime() => lblDateTime.Text = DateTime.Now.ToString("MMM dd, yyyy | hh:mm tt");
 
@@ -241,58 +265,11 @@ namespace SmartCashDisbursementApp
 			return insights;
 		}
 
-		private void btnViewAll_Click(object sender, EventArgs e)
-		{
-			Hide();
-			var history = new TransactionHistoryForm(userId);
-			history.FormClosed += (s, args) =>
-			{
-				RefreshAnalytics();
-				Show();
-			};
-			history.Show();
-		}
-
-		private void btnExport_Click(object sender, EventArgs e)
-		{
-			using (var dialog = new SaveFileDialog { Filter = "CSV report (*.csv)|*.csv", FileName = $"spending-analytics-{DateTime.Today:yyyy-MM}.csv" })
-			{
-				if (dialog.ShowDialog(this) != DialogResult.OK)
-					return;
-
-				var report = new StringBuilder();
-				report.AppendLine("Spending Analytics Report");
-				report.AppendLine($"Generated,{Csv(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"))}");
-				report.AppendLine("Metric,Amount");
-				report.AppendLine($"Monthly cash in,{Csv(monthlyCashIn.ToString(CultureInfo.InvariantCulture))}");
-				report.AppendLine($"Monthly withdrawn,{Csv(monthlyWithdrawn.ToString(CultureInfo.InvariantCulture))}");
-				report.AppendLine($"Daily average spent,{Csv(dailyAverage.ToString(CultureInfo.InvariantCulture))}");
-				report.AppendLine();
-				report.AppendLine("Category,Monthly Withdrawals,Percentage,Available Balance");
-				foreach (AnalyticsCategory category in categories)
-					report.AppendLine(string.Join(",", Csv(category.Name), Csv(category.MonthlyWithdrawals.ToString(CultureInfo.InvariantCulture)), Csv((monthlyWithdrawn == 0 ? 0 : category.MonthlyWithdrawals / monthlyWithdrawn * 100).ToString("0.0", CultureInfo.InvariantCulture)), Csv(category.AvailableBalance.ToString(CultureInfo.InvariantCulture))));
-				report.AppendLine();
-				report.AppendLine("Daily spending date,Amount");
-				foreach (DateTime date in EachDay(trendStart, trendEnd))
-					report.AppendLine($"{date:yyyy-MM-dd},{Csv((dailySpending.FirstOrDefault(d => d.Date.Date == date)?.Amount ?? 0).ToString(CultureInfo.InvariantCulture))}");
-				report.AppendLine();
-				report.AppendLine("Type,Section,Amount,Date and Time");
-				foreach (RecentTransaction transaction in recentTransactions)
-					report.AppendLine(string.Join(",", Csv(transaction.Type), Csv(transaction.CategoryName), Csv(transaction.Amount.ToString(CultureInfo.InvariantCulture)), Csv(transaction.CreatedAt.ToString("yyyy-MM-dd HH:mm:ss"))));
-				report.AppendLine();
-				report.AppendLine("Insights");
-				foreach (string insight in BuildInsights()) report.AppendLine(Csv(insight));
-				File.WriteAllText(dialog.FileName, report.ToString(), Encoding.UTF8);
-				MessageBox.Show("The analytics report was exported successfully.", "Export Complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-			}
-		}
-
 		private static IEnumerable<DateTime> EachDay(DateTime start, DateTime exclusiveEnd)
 		{
 			for (DateTime day = start; day < exclusiveEnd; day = day.AddDays(1)) yield return day;
 		}
 
-		private static string Csv(string value) => $"\"{value.Replace("\"", "\"\"")}\"";
 		private static string FormatMoney(decimal amount) => $"₱{Math.Round(amount, 0):N0}";
 		private void btnBack_Click(object sender, EventArgs e) => Close();
 

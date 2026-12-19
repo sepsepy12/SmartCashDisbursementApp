@@ -19,10 +19,13 @@ namespace SmartCashDisbursementApp
         private decimal pendingDepositAmount;
         private string selectedMethod;
         private bool isSaving;
+        private string amountInput = string.Empty;
+        private Form depositSuccessPrompt;
 
         public DepositForm(int userId)
         {
             InitializeComponent();
+            ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
             btnConfirm.Parent = pnlActionBar;
             pnlFooter.Visible = true;
             pnlActionBar.Visible = true;
@@ -36,11 +39,85 @@ namespace SmartCashDisbursementApp
             ApplyResponsiveLayout();
         }
 
+        private void Keypad_KeyPressed(char key)
+        {
+            if (IsDisposed || !IsHandleCreated)
+                return;
+
+            try
+            {
+                BeginInvoke(new Action(() =>
+                {
+                    // The success prompt is acknowledged with # from the Arduino keypad.
+                    if (depositSuccessPrompt != null && !depositSuccessPrompt.IsDisposed)
+                    {
+                        if (key == '#')
+                            depositSuccessPrompt.DialogResult = DialogResult.OK;
+                        return;
+                    }
+
+                    // Do not let the deposit page consume keys while administrator authorization is open.
+                    if (IsDisposed || !Visible || isSaving)
+                        return;
+
+                    if (key >= '0' && key <= '9')
+                    {
+                        if (amountInput.Length < 8)
+                        {
+                            amountInput += key;
+                            txtAmountDisplay.Text = decimal.Parse(amountInput).ToString("F2");
+                            ClearPendingDepositState();
+                        }
+                        return;
+                    }
+
+                    switch (key)
+                    {
+                        case 'A':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Needs");
+                            else
+                                button1_Click(this, EventArgs.Empty);
+                            break;
+                        case 'B':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Wants");
+                            else
+                                button5_Click(this, EventArgs.Empty);
+                            break;
+                        case 'C':
+                            if (pnlCategorySelection.Visible && selectedMethod == "Specific")
+                                SelectSpecificCategory("Savings");
+                            break;
+                        case 'D':
+                            ClearDepositInput();
+                            break;
+                        case '*':
+                            HandleBackNavigation();
+                            break;
+                        case '#':
+                            button4_Click(this, EventArgs.Empty);
+                            break;
+                    }
+                }));
+            }
+            catch (InvalidOperationException)
+            {
+            }
+        }
+
+        private void ClearDepositInput()
+        {
+            amountInput = string.Empty;
+            txtAmountDisplay.Text = "0.00";
+            ClearPendingDepositState();
+        }
+
         private void button1_Click(object sender, EventArgs e)
         {
             if (!TryGetDepositAmount(out decimal amount)) return;
 
-            pendingAllocation = dss.AutoAllocate(amount);
+            pendingAllocation = dss.AutoAllocate(amount, GetCurrentCategoryBalances());
             pendingSpecificCategory = null;
             pendingSpecificAmount = 0;
             pendingDepositAmount = amount;
@@ -69,7 +146,54 @@ namespace SmartCashDisbursementApp
             UpdateSpecificPreview();
         }
 
-        private void button3_Click(object sender, EventArgs e) => Close();
+        private void button3_Click(object sender, EventArgs e) => HandleBackNavigation();
+
+        private void HandleBackNavigation()
+        {
+            if (isSaving)
+                return;
+
+            // Step back from the selected-category review to the category choices.
+            if (pnlSpecificReview.Visible)
+            {
+                pnlSpecificReview.Visible = false;
+                pnlCategorySelection.Visible = true;
+                btnConfirm.Visible = true;
+                UpdateCategoryButtonStyles();
+                return;
+            }
+
+            // Step back from category choices to the deposit-method screen.
+            if (pnlCategorySelection.Visible)
+            {
+                pnlCategorySelection.Visible = false;
+                pnlSpecificReview.Visible = false;
+                selectedMethod = null;
+                pendingAllocation = null;
+                pendingSpecificCategory = null;
+                pendingSpecificAmount = 0;
+                pendingDepositAmount = 0;
+                lblSpecificDesc.Text = "(Select a specific budget category)";
+                UpdateCategoryButtonStyles();
+                return;
+            }
+
+            // Undo a chosen deposit method without clearing the entered amount.
+            if (!string.IsNullOrEmpty(selectedMethod))
+            {
+                ClearPendingDepositState();
+                return;
+            }
+
+            // The deposit form is the first screen in this flow; only here return to Dashboard.
+            Close();
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            if (isSaving) return;
+            ClearDepositInput();
+        }
 
         private void button4_Click(object sender, EventArgs e)
         {
@@ -151,13 +275,26 @@ namespace SmartCashDisbursementApp
                             }
 
                             pin = string.Empty;
+
+                            // Recalculate automated allocation against locked, current balances.
+                            // This prevents a stale preview from overwriting a newer balance.
+                            if (selectedMethod == "Automated")
+                            {
+                                var lockedBalances = GetLockedCategoryBalances(conn, transaction);
+                                allocations = dss.AutoAllocate(pendingDepositAmount, lockedBalances);
+                                summary = BuildAutomatedAllocationSummary(allocations);
+                            }
+
                             foreach (var allocation in allocations)
                             {
+                                if (allocation.Value <= 0)
+                                    continue;
+
                                 int categoryId = budgetRepo.GetOrCreateCategoryId(userId, allocation.Key, conn, transaction);
                                 const string updateSql = @"
                                     UPDATE budget_categories
                                     SET allocated_amount = allocated_amount + @amount
-                                    WHERE user_id = @userId AND id = @categoryId";
+                                    WHERE user_id = @userId AND bc_id = @categoryId";
                                 using (var updateCommand = new MySqlCommand(updateSql, conn, transaction))
                                 {
                                     updateCommand.Parameters.AddWithValue("@amount", allocation.Value);
@@ -207,7 +344,7 @@ namespace SmartCashDisbursementApp
                     }
                 }
 
-                MessageBox.Show("Deposit confirmed successfully!\n\n" + summary, "Deposit Successful", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                ShowDepositSuccessPrompt(summary);
                 ResetPendingDeposit();
             }
             catch (MySqlException)
@@ -224,6 +361,54 @@ namespace SmartCashDisbursementApp
                 pin = string.Empty;
                 isSaving = false;
                 btnConfirm.Enabled = true;
+            }
+        }
+
+        private void ShowDepositSuccessPrompt(string summary)
+        {
+            using (var prompt = new Form
+            {
+                Text = "Deposit Successful",
+                FormBorderStyle = FormBorderStyle.FixedDialog,
+                StartPosition = FormStartPosition.CenterParent,
+                ClientSize = new Size(460, 250),
+                MaximizeBox = false,
+                MinimizeBox = false,
+                ShowInTaskbar = false
+            })
+            {
+                var message = new Label
+                {
+                    Text = "DEPOSIT CONFIRMED SUCCESSFULLY!\r\n\r\n" + summary +
+                        "\r\n\r\nPress # on the keypad or click CONFIRM to continue.",
+                    Dock = DockStyle.Fill,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                    Padding = new Padding(18)
+                };
+
+                var confirmButton = new Button
+                {
+                    Text = "CONFIRM (#)",
+                    Dock = DockStyle.Bottom,
+                    Height = 46,
+                    DialogResult = DialogResult.OK,
+                    Font = new Font("Segoe UI", 10F, FontStyle.Bold)
+                };
+
+                prompt.Controls.Add(message);
+                prompt.Controls.Add(confirmButton);
+                prompt.AcceptButton = confirmButton;
+
+                depositSuccessPrompt = prompt;
+                try
+                {
+                    prompt.ShowDialog(this);
+                }
+                finally
+                {
+                    depositSuccessPrompt = null;
+                }
             }
         }
 
@@ -248,7 +433,7 @@ namespace SmartCashDisbursementApp
             bool isActive;
             using (var command = new MySqlCommand(sql, connection, transaction))
             {
-                command.Parameters.AddWithValue("@rfidUid", rfidUid);
+                command.Parameters.AddWithValue("@rfidUid", RfidUidNormalizer.Normalize(rfidUid));
                 using (var reader = command.ExecuteReader())
                 {
                     if (!reader.Read())
@@ -283,6 +468,56 @@ namespace SmartCashDisbursementApp
 
             errorMessage = string.Empty;
             return true;
+        }
+
+        private Dictionary<string, decimal> GetCurrentCategoryBalances()
+        {
+            return new Dictionary<string, decimal>
+            {
+                { "Needs", budgetRepo.GetCategoryBalance(userId, "Needs") },
+                { "Wants", budgetRepo.GetCategoryBalance(userId, "Wants") },
+                { "Savings", budgetRepo.GetCategoryBalance(userId, "Savings") }
+            };
+        }
+
+        private Dictionary<string, decimal> GetLockedCategoryBalances(
+            MySqlConnection connection,
+            MySqlTransaction transaction)
+        {
+            var balances = new Dictionary<string, decimal>();
+            string[] categories = { "Needs", "Wants", "Savings" };
+
+            // Lock category rows in a consistent order for the allocation calculation.
+            foreach (string category in categories)
+            {
+                int categoryId = budgetRepo.GetOrCreateCategoryId(userId, category, connection, transaction);
+                const string sql = @"
+                    SELECT allocated_amount
+                    FROM budget_categories
+                    WHERE user_id = @userId AND bc_id = @categoryId
+                    FOR UPDATE";
+
+                using (var command = new MySqlCommand(sql, connection, transaction))
+                {
+                    command.Parameters.AddWithValue("@userId", userId);
+                    command.Parameters.AddWithValue("@categoryId", categoryId);
+                    object result = command.ExecuteScalar();
+                    if (result == null || result == DBNull.Value)
+                        throw new InvalidOperationException($"The {category} balance could not be read.");
+
+                    balances[category] = Convert.ToDecimal(result);
+                }
+            }
+
+            return balances;
+        }
+
+        private string BuildAutomatedAllocationSummary(Dictionary<string, decimal> allocations)
+        {
+            return $"Total Deposited: ₱{allocations.Values.Sum():F2}\n" +
+                $"Needs: ₱{allocations["Needs"]:F2}\n" +
+                $"Wants: ₱{allocations["Wants"]:F2}\n" +
+                $"Savings: ₱{allocations["Savings"]:F2}";
         }
 
         private bool TryGetDepositAmount(out decimal amount)
@@ -375,6 +610,7 @@ namespace SmartCashDisbursementApp
 
         private void ResetPendingDeposit()
         {
+            amountInput = string.Empty;
             txtAmountDisplay.Text = "0.00";
             ClearPendingDepositState();
         }
@@ -456,6 +692,9 @@ namespace SmartCashDisbursementApp
             btnConfirm.Location = new Point(
                 Math.Max(0, pnlActionBar.ClientSize.Width - btnConfirm.Width - 24),
                 7);
+            btnClear.Location = new Point(
+                Math.Max(0, (pnlActionBar.ClientSize.Width - btnClear.Width) / 2),
+                7);
         }
 
         private void WriteConfirmButtonDiagnostics()
@@ -475,6 +714,7 @@ namespace SmartCashDisbursementApp
 
         private void DepositForm_FormClosed(object sender, FormClosedEventArgs e)
         {
+            ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
             clockTimer.Stop();
         }
 
