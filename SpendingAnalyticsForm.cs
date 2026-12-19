@@ -157,9 +157,8 @@ namespace SmartCashDisbursementApp
 			if (e.Index < 0 || e.Index >= insightsList.Items.Count)
 				return;
 
-			int textWidth = Math.Max(1, insightsList.ClientSize.Width - 12);
-			Size measured = TextRenderer.MeasureText(insightsList.Items[e.Index].ToString(), insightsList.Font, new Size(textWidth, int.MaxValue), TextFormatFlags.WordBreak);
-			e.ItemHeight = Math.Max(32, measured.Height + 10);
+			// Consistent compact height for each minimalist category balance card.
+			e.ItemHeight = 66;
 		}
 
 		private void insightsList_DrawItem(object sender, DrawItemEventArgs e)
@@ -167,10 +166,48 @@ namespace SmartCashDisbursementApp
 			if (e.Index < 0 || e.Index >= insightsList.Items.Count)
 				return;
 
-			e.DrawBackground();
-			Color textColor = (e.State & DrawItemState.Selected) == DrawItemState.Selected ? SystemColors.HighlightText : Color.FromArgb(30, 30, 30);
-			TextRenderer.DrawText(e.Graphics, insightsList.Items[e.Index].ToString(), insightsList.Font, new Rectangle(e.Bounds.Left + 6, e.Bounds.Top + 5, Math.Max(1, e.Bounds.Width - 12), Math.Max(1, e.Bounds.Height - 10)), textColor, TextFormatFlags.WordBreak);
-			e.DrawFocusRectangle();
+			e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+			e.Graphics.Clear(Color.White);
+
+			var category = insightsList.Items[e.Index] as AnalyticsCategory;
+			if (category == null)
+			{
+				TextRenderer.DrawText(e.Graphics, insightsList.Items[e.Index].ToString(),
+					insightsList.Font, e.Bounds, Color.FromArgb(105, 115, 130),
+					TextFormatFlags.VerticalCenter | TextFormatFlags.HorizontalCenter);
+				return;
+			}
+
+			Rectangle card = new Rectangle(e.Bounds.Left + 4, e.Bounds.Top + 4,
+				Math.Max(1, e.Bounds.Width - 8), e.Bounds.Height - 8);
+			using (var background = new SolidBrush(Color.FromArgb(248, 250, 252)))
+			using (var border = new Pen(Color.FromArgb(228, 233, 240)))
+			using (var accent = new SolidBrush(Color.FromArgb(35, 112, 205)))
+			using (var path = new GraphicsPath())
+			{
+				int radius = 8;
+				path.AddArc(card.Left, card.Top, radius, radius, 180, 90);
+				path.AddArc(card.Right - radius, card.Top, radius, radius, 270, 90);
+				path.AddArc(card.Right - radius, card.Bottom - radius, radius, radius, 0, 90);
+				path.AddArc(card.Left, card.Bottom - radius, radius, radius, 90, 90);
+				path.CloseFigure();
+				e.Graphics.FillPath(background, path);
+				e.Graphics.DrawPath(border, path);
+				e.Graphics.FillRectangle(accent, card.Left, card.Top + 9, 3, Math.Max(1, card.Height - 18));
+			}
+
+			Rectangle nameBounds = new Rectangle(card.Left + 15, card.Top + 7, card.Width - 30, 18);
+			Rectangle balanceBounds = new Rectangle(card.Left + 15, card.Top + 25, card.Width - 30, 25);
+			using (var nameFont = new Font("Segoe UI", 9F, FontStyle.Bold))
+			using (var balanceFont = new Font("Segoe UI", 12F, FontStyle.Bold))
+			{
+				TextRenderer.DrawText(e.Graphics, category.Name.ToUpperInvariant(), nameFont,
+					nameBounds, Color.FromArgb(91, 105, 122),
+					TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+				TextRenderer.DrawText(e.Graphics, FormatMoney(category.AvailableBalance), balanceFont,
+					balanceBounds, Color.FromArgb(8, 52, 105),
+					TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis);
+			}
 		}
 
 		private void RefreshAnalytics()
@@ -240,7 +277,7 @@ namespace SmartCashDisbursementApp
 			else
 			{
 				foreach (AnalyticsCategory category in categories)
-					insightsList.Items.Add($"{category.Name}: {FormatMoney(category.AvailableBalance)}");
+					insightsList.Items.Add(category);
 			}
 
 			pieChart.Invalidate();
