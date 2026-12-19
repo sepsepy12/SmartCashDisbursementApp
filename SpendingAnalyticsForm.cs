@@ -233,8 +233,15 @@ namespace SmartCashDisbursementApp
 			transactionGrid.Visible = recentTransactions.Count > 0;
 			lblTransactionEmpty.Visible = recentTransactions.Count == 0;
 			insightsList.Items.Clear();
-			foreach (string insight in BuildInsights())
-				insightsList.Items.Add(insight);
+			if (categories.Count == 0)
+			{
+				insightsList.Items.Add("No budget categories available.");
+			}
+			else
+			{
+				foreach (AnalyticsCategory category in categories)
+					insightsList.Items.Add($"{category.Name}: {FormatMoney(category.AvailableBalance)}");
+			}
 
 			pieChart.Invalidate();
 			trendChart.Invalidate();
