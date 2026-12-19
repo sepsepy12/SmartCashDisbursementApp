@@ -19,7 +19,7 @@ namespace SmartCashDisbursementApp
         {
             string? portName = Environment.GetEnvironmentVariable("SMARTCASH_RFID_PORT");
             if (string.IsNullOrWhiteSpace(portName))
-                portName = "COM15";
+                portName = "COM3";
 
             serialPort = new SerialPort(portName, 9600)
             {
