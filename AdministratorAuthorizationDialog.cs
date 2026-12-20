@@ -86,8 +86,9 @@ namespace SmartCashDisbursementApp
 
         private void btnClear_Click(object sender, EventArgs e)
         {
+            txtRfidUid.Clear();
             txtPin.Clear();
-            txtPin.Focus();
+            txtRfidUid.Focus();
         }
 
         private void btnAuthorize_Click(object sender, EventArgs e)
