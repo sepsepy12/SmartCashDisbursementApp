@@ -20,7 +20,7 @@ namespace SmartCashDisbursementApp
         private string selectedMethod;
         private bool isSaving;
         private string amountInput = string.Empty;
-        private Form depositSuccessPrompt;
+        private AppNotificationForm? activeNotification;
 
         public DepositForm(int userId)
         {
@@ -48,11 +48,11 @@ namespace SmartCashDisbursementApp
             {
                 BeginInvoke(new Action(() =>
                 {
-                    // The success prompt is acknowledged with # from the Arduino keypad.
-                    if (depositSuccessPrompt != null && !depositSuccessPrompt.IsDisposed)
+                    // Notifications are acknowledged with # from the existing Arduino keypad.
+                    if (activeNotification != null && !activeNotification.IsDisposed)
                     {
                         if (key == '#')
-                            depositSuccessPrompt.DialogResult = DialogResult.OK;
+                            activeNotification.DialogResult = DialogResult.OK;
                         return;
                     }
 
@@ -126,9 +126,9 @@ namespace SmartCashDisbursementApp
             pnlSpecificReview.Visible = false;
             btnConfirm.Visible = true;
 
-            MessageBox.Show(
-                $"Total Deposit: ₱{amount:F2}\n\nNeeds: ₱{pendingAllocation["Needs"]:F2}\nWants: ₱{pendingAllocation["Wants"]:F2}\nSavings: ₱{pendingAllocation["Savings"]:F2}\n\nClick CONFIRM to save this deposit.",
-                "Automated Budgeting", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            ShowNotification(
+                AppNotificationType.Information,
+                $"Total Deposit: ₱{amount:F2}\n\nNeeds: ₱{pendingAllocation["Needs"]:F2}\nWants: ₱{pendingAllocation["Wants"]:F2}\nSavings: ₱{pendingAllocation["Savings"]:F2}\n\nClick CONFIRM to save this deposit.");
         }
 
         private void button5_Click(object sender, EventArgs e)
@@ -200,7 +200,7 @@ namespace SmartCashDisbursementApp
             if (isSaving) return;
             if (string.IsNullOrEmpty(selectedMethod))
             {
-                MessageBox.Show("Please choose a deposit method (A or B) first.", "Deposit Method Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowNotification(AppNotificationType.Warning, "Please choose a deposit method (A or B) first.");
                 return;
             }
 
@@ -210,14 +210,14 @@ namespace SmartCashDisbursementApp
             {
                 if (pendingAllocation == null || pendingAllocation.Count == 0)
                 {
-                    MessageBox.Show("No deposit allocation is available.", "Deposit Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    ShowNotification(AppNotificationType.Warning, "No deposit allocation is available.");
                     return;
                 }
                 ConfirmDeposit(pendingAllocation, $"Total Deposited: ₱{GetPendingTotal():F2}\nNeeds: ₱{pendingAllocation["Needs"]:F2}\nWants: ₱{pendingAllocation["Wants"]:F2}\nSavings: ₱{pendingAllocation["Savings"]:F2}");
             }
             else if (string.IsNullOrEmpty(pendingSpecificCategory) || pendingSpecificAmount <= 0)
             {
-                MessageBox.Show("Please select a category before confirming the deposit.", "Category Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowNotification(AppNotificationType.Warning, "Please select a category before confirming the deposit.");
             }
             else
             {
@@ -229,9 +229,9 @@ namespace SmartCashDisbursementApp
         {
             if (!CashAmountValidator.IsValid(pendingDepositAmount))
             {
-                MessageBox.Show(
-                    "Invalid deposit amount. Only ₱50, ₱100, ₱200, ₱500, and ₱1,000 bills are accepted.",
-                    "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                ShowNotification(
+                    AppNotificationType.Warning,
+                    "Invalid deposit amount. Only ₱50, ₱100, ₱200, ₱500, and ₱1,000 bills are accepted.");
                 return;
             }
 
@@ -245,11 +245,9 @@ namespace SmartCashDisbursementApp
                 {
                     if (authorizationDialog.ShowDialog(this) != DialogResult.OK)
                     {
-                        MessageBox.Show(this,
-                            "Administrator authorization was cancelled. No deposit was made.",
-                            "Authorization Cancelled",
-                            MessageBoxButtons.OK,
-                            MessageBoxIcon.Information);
+                        ShowNotification(
+                            AppNotificationType.Information,
+                            "Administrator authorization was cancelled. No deposit was made.");
                         return;
                     }
 
@@ -266,11 +264,7 @@ namespace SmartCashDisbursementApp
                             if (!TryVerifyAdministrator(conn, transaction, rfidUid, pin, out int administratorUserId, out string authorizationError))
                             {
                                 transaction.Rollback();
-                                MessageBox.Show(this,
-                                    authorizationError,
-                                    "Administrator Authorization Failed",
-                                    MessageBoxButtons.OK,
-                                    MessageBoxIcon.Warning);
+                                ShowNotification(AppNotificationType.Warning, authorizationError);
                                 return;
                             }
 
@@ -349,11 +343,13 @@ namespace SmartCashDisbursementApp
             }
             catch (MySqlException)
             {
-                MessageBox.Show("A database error occurred while verifying the administrator or saving the deposit. Please try again.", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowNotification(
+                    AppNotificationType.Error,
+                    "A database error occurred while verifying the administrator or saving the deposit. Please try again.");
             }
             catch (Exception)
             {
-                MessageBox.Show("The deposit could not be saved. Please try again.", "Database Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                ShowNotification(AppNotificationType.Error, "The deposit could not be saved. Please try again.");
             }
             finally
             {
@@ -366,48 +362,24 @@ namespace SmartCashDisbursementApp
 
         private void ShowDepositSuccessPrompt(string summary)
         {
-            using (var prompt = new Form
+            ShowNotification(AppNotificationType.Success, summary);
+        }
+
+        private void ShowNotification(AppNotificationType type, string message)
+        {
+            if (activeNotification != null && !activeNotification.IsDisposed)
+                return;
+
+            using (var notification = new AppNotificationForm(type, message))
             {
-                Text = "Deposit Successful",
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                StartPosition = FormStartPosition.CenterParent,
-                ClientSize = new Size(460, 250),
-                MaximizeBox = false,
-                MinimizeBox = false,
-                ShowInTaskbar = false
-            })
-            {
-                var message = new Label
-                {
-                    Text = "DEPOSIT CONFIRMED SUCCESSFULLY!\r\n\r\n" + summary +
-                        "\r\n\r\nPress # on the keypad or click CONFIRM to continue.",
-                    Dock = DockStyle.Fill,
-                    TextAlign = ContentAlignment.MiddleCenter,
-                    Font = new Font("Segoe UI", 11F, FontStyle.Bold),
-                    Padding = new Padding(18)
-                };
-
-                var confirmButton = new Button
-                {
-                    Text = "CONFIRM (#)",
-                    Dock = DockStyle.Bottom,
-                    Height = 46,
-                    DialogResult = DialogResult.OK,
-                    Font = new Font("Segoe UI", 10F, FontStyle.Bold)
-                };
-
-                prompt.Controls.Add(message);
-                prompt.Controls.Add(confirmButton);
-                prompt.AcceptButton = confirmButton;
-
-                depositSuccessPrompt = prompt;
+                activeNotification = notification;
                 try
                 {
-                    prompt.ShowDialog(this);
+                    notification.ShowDialog(this);
                 }
                 finally
                 {
-                    depositSuccessPrompt = null;
+                    activeNotification = null;
                 }
             }
         }
@@ -525,9 +497,9 @@ namespace SmartCashDisbursementApp
             string text = txtAmountDisplay.Text.Replace("P", "").Replace("₱", "").Trim();
             if (decimal.TryParse(text, out amount) && CashAmountValidator.IsValid(amount)) return true;
             amount = 0;
-            MessageBox.Show(
-                "Invalid deposit amount. Only ₱50, ₱100, ₱200, ₱500, and ₱1,000 bills are accepted.",
-                "Invalid Amount", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowNotification(
+                AppNotificationType.Warning,
+                "Invalid deposit amount. Only ₱50, ₱100, ₱200, ₱500, and ₱1,000 bills are accepted.");
             return false;
         }
 
@@ -549,9 +521,9 @@ namespace SmartCashDisbursementApp
             if (currentAmount == pendingDepositAmount) return true;
 
             ClearPendingDepositState();
-            MessageBox.Show(
-                "The deposit amount has changed. Please select the deposit method again.",
-                "Deposit Method Required", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            ShowNotification(
+                AppNotificationType.Warning,
+                "The deposit amount has changed. Please select the deposit method again.");
             return false;
         }
 
@@ -821,6 +793,330 @@ namespace SmartCashDisbursementApp
             Font previousFont = label.Font;
             label.Font = new Font(previousFont.FontFamily, size, previousFont.Style, previousFont.Unit, previousFont.GdiCharSet, previousFont.GdiVerticalFont);
             previousFont.Dispose();
+        }
+    }
+
+    public enum AppNotificationType
+    {
+        Success,
+        Error,
+        Warning,
+        Information
+    }
+
+    public sealed class AppNotificationForm : Form
+    {
+        private static readonly Color Navy = Color.FromArgb(7, 57, 113);
+        private static readonly Color LightBlue = Color.FromArgb(220, 235, 255);
+        private readonly AppNotificationType notificationType;
+        private readonly string message;
+        private readonly Panel bodyPanel;
+        private readonly Panel bodyContent;
+        private readonly Panel iconPanel;
+        private readonly Label titleLabel;
+        private readonly Label messageLabel;
+        private readonly Font appTitleFont;
+        private readonly Font appSubtitleFont;
+        private readonly Font titleFont;
+        private readonly Font messageFont;
+        private readonly Font iconFont;
+        private readonly Font confirmFont;
+        private readonly Font closeFont;
+
+        public AppNotificationForm(AppNotificationType type, string message)
+        {
+            notificationType = type;
+            this.message = message ?? string.Empty;
+            Text = GetTitle(type);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            StartPosition = FormStartPosition.CenterParent;
+            MaximizeBox = false;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            ControlBox = false;
+            BackColor = Color.White;
+
+            appTitleFont = new Font("Segoe UI", 18F, FontStyle.Bold);
+            appSubtitleFont = new Font("Segoe UI", 15F, FontStyle.Regular);
+            titleFont = new Font("Segoe UI", 25F, FontStyle.Bold);
+            messageFont = new Font("Segoe UI", 17F, FontStyle.Regular);
+            iconFont = new Font("Segoe UI Symbol", 56F, FontStyle.Bold);
+            confirmFont = new Font("Segoe UI", 19F, FontStyle.Bold);
+            closeFont = new Font("Segoe UI", 30F, FontStyle.Regular);
+
+            var layout = new TableLayoutPanel
+            {
+                Dock = DockStyle.Fill,
+                ColumnCount = 1,
+                RowCount = 3,
+                BackColor = Color.White,
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));
+
+            var header = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Navy,
+                Margin = Padding.Empty
+            };
+            var logo = new PictureBox
+            {
+                Image = Properties.Resources.PLMUN_AND_CITCS_icon,
+                Location = new Point(24, 16),
+                Size = new Size(66, 66),
+                SizeMode = PictureBoxSizeMode.Zoom,
+                BackColor = Color.Transparent
+            };
+            var separator = new Panel
+            {
+                BackColor = Color.FromArgb(190, 215, 245),
+                Location = new Point(108, 16),
+                Size = new Size(2, 68)
+            };
+            var appTitle = new Label
+            {
+                Text = "SMART CASH DISBURSEMENT",
+                ForeColor = Color.White,
+                Font = appTitleFont,
+                AutoSize = true,
+                Location = new Point(132, 17)
+            };
+            var appSubtitle = new Label
+            {
+                Text = "BUDGETING MACHINE",
+                ForeColor = Color.White,
+                Font = appSubtitleFont,
+                AutoSize = true,
+                Location = new Point(134, 56)
+            };
+            var closeButton = new Button
+            {
+                Text = "×",
+                Font = closeFont,
+                ForeColor = Color.White,
+                BackColor = Navy,
+                FlatStyle = FlatStyle.Flat,
+                Size = new Size(58, 58),
+                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                DialogResult = DialogResult.Cancel,
+                AccessibleName = "Close notification"
+            };
+            closeButton.FlatAppearance.BorderSize = 0;
+            closeButton.Location = new Point(Width - closeButton.Width - 18, 19);
+            closeButton.Click += (_, _) => Close();
+            header.Resize += (_, _) => closeButton.Left = header.ClientSize.Width - closeButton.Width - 18;
+            header.Controls.Add(logo);
+            header.Controls.Add(separator);
+            header.Controls.Add(appTitle);
+            header.Controls.Add(appSubtitle);
+            header.Controls.Add(closeButton);
+
+            bodyPanel = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = Color.White,
+                AutoScroll = true,
+                Margin = Padding.Empty
+            };
+            bodyContent = new Panel { BackColor = Color.White, Location = Point.Empty };
+            iconPanel = new Panel
+            {
+                BackColor = Color.White,
+                Size = new Size(148, 148)
+            };
+            iconPanel.Paint += PaintNotificationIcon;
+            var divider = new Panel
+            {
+                BackColor = Color.FromArgb(7, 57, 113),
+                Size = new Size(2, 150)
+            };
+            titleLabel = new Label
+            {
+                Text = GetTitle(type),
+                ForeColor = GetAccentColor(type),
+                Font = titleFont,
+                AutoSize = false,
+                TextAlign = ContentAlignment.MiddleLeft
+            };
+            messageLabel = new Label
+            {
+                Text = this.message,
+                ForeColor = Color.FromArgb(16, 31, 57),
+                Font = messageFont,
+                AutoSize = false,
+                TextAlign = ContentAlignment.TopLeft,
+                UseMnemonic = false
+            };
+            bodyContent.Controls.Add(iconPanel);
+            bodyContent.Controls.Add(divider);
+            bodyContent.Controls.Add(titleLabel);
+            bodyContent.Controls.Add(messageLabel);
+            bodyPanel.Controls.Add(bodyContent);
+
+            var footer = new Panel
+            {
+                Dock = DockStyle.Fill,
+                BackColor = LightBlue,
+                Margin = Padding.Empty
+            };
+            var confirmButton = new Button
+            {
+                Text = "# CONFIRM",
+                Size = new Size(330, 64),
+                BackColor = Navy,
+                ForeColor = Color.White,
+                Font = confirmFont,
+                FlatStyle = FlatStyle.Flat,
+                DialogResult = DialogResult.OK,
+                AccessibleName = "Confirm notification"
+            };
+            confirmButton.FlatAppearance.BorderColor = Color.White;
+            confirmButton.FlatAppearance.BorderSize = 2;
+            confirmButton.Location = new Point((900 - confirmButton.Width) / 2, 23);
+            confirmButton.Anchor = AnchorStyles.None;
+            footer.Resize += (_, _) => confirmButton.Left = (footer.ClientSize.Width - confirmButton.Width) / 2;
+            footer.Controls.Add(confirmButton);
+            AcceptButton = confirmButton;
+            CancelButton = closeButton;
+
+            layout.Controls.Add(header, 0, 0);
+            layout.Controls.Add(bodyPanel, 0, 1);
+            layout.Controls.Add(footer, 0, 2);
+            Controls.Add(layout);
+            bodyPanel.Resize += (_, _) => LayoutMessageContent();
+            Shown += (_, _) => ConfigureForOwnerScreen();
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                appTitleFont.Dispose();
+                appSubtitleFont.Dispose();
+                titleFont.Dispose();
+                messageFont.Dispose();
+                iconFont.Dispose();
+                confirmFont.Dispose();
+                closeFont.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
+
+        private void ConfigureForOwnerScreen()
+        {
+            Screen screen = Owner == null ? Screen.PrimaryScreen! : Screen.FromControl(Owner);
+            Rectangle workingArea = screen.WorkingArea;
+            int dialogWidth = Math.Min(920, Math.Max(560, workingArea.Width - 48));
+            int maximumHeight = Math.Max(340, workingArea.Height - 48);
+            int textWidth = Math.Max(220, dialogWidth - 300);
+            Size measured = TextRenderer.MeasureText(
+                message.Length == 0 ? " " : message,
+                messageFont,
+                new Size(textWidth, 100000),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
+            int messageContentHeight = Math.Max(220, measured.Height + 120);
+            int visibleBodyHeight = Math.Min(messageContentHeight, maximumHeight - 210);
+            visibleBodyHeight = Math.Max(130, visibleBodyHeight);
+            ClientSize = new Size(dialogWidth, 210 + visibleBodyHeight);
+            MaximumSize = Size;
+            MinimumSize = Size;
+
+            if (Owner != null)
+            {
+                Location = new Point(
+                    Owner.Left + (Owner.Width - Width) / 2,
+                    Owner.Top + (Owner.Height - Height) / 2);
+            }
+
+            LayoutMessageContent();
+        }
+
+        private void LayoutMessageContent()
+        {
+            if (bodyPanel == null || bodyContent == null || messageLabel == null)
+                return;
+
+            int width = Math.Max(1, bodyPanel.ClientSize.Width);
+            if (width <= 1)
+                return;
+
+            int contentWidth = Math.Max(1, width - SystemInformation.VerticalScrollBarWidth);
+            int iconLeft = 36;
+            int dividerLeft = iconLeft + 164;
+            int textLeft = dividerLeft + 40;
+            int textWidth = Math.Max(1, contentWidth - textLeft - 32);
+            Size measured = TextRenderer.MeasureText(
+                message.Length == 0 ? " " : message,
+                messageFont,
+                new Size(textWidth, 100000),
+                TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
+            int labelHeight = Math.Max(messageFont.Height + 4, measured.Height + 4);
+            int contentHeight = Math.Max(220, labelHeight + 130);
+
+            bodyContent.Size = new Size(contentWidth, Math.Max(contentHeight, bodyPanel.ClientSize.Height));
+            bodyPanel.AutoScrollMinSize = new Size(contentWidth, contentHeight);
+            iconPanel.Location = new Point(iconLeft, Math.Max(26, (contentHeight - iconPanel.Height) / 2));
+            bodyContent.Controls[1].Location = new Point(dividerLeft, 35);
+            titleLabel.Location = new Point(textLeft, 38);
+            titleLabel.Size = new Size(textWidth, 54);
+            messageLabel.Location = new Point(textLeft, 108);
+            messageLabel.Size = new Size(textWidth, labelHeight);
+        }
+
+        private void PaintNotificationIcon(object? sender, PaintEventArgs e)
+        {
+            Color accent = GetAccentColor(notificationType);
+            var graphics = e.Graphics;
+            graphics.SmoothingMode = SmoothingMode.AntiAlias;
+            int diameter = Math.Min(iconPanel.Width, iconPanel.Height) - 8;
+            var circle = new Rectangle(
+                (iconPanel.Width - diameter) / 2,
+                (iconPanel.Height - diameter) / 2,
+                diameter,
+                diameter);
+            using (var ringBrush = new SolidBrush(Color.FromArgb(75, accent)))
+                graphics.FillEllipse(ringBrush, circle);
+            circle.Inflate(-8, -8);
+            using (var accentBrush = new SolidBrush(accent))
+                graphics.FillEllipse(accentBrush, circle);
+
+            string glyph = notificationType == AppNotificationType.Success ? "✓" :
+                notificationType == AppNotificationType.Error ? "×" :
+                notificationType == AppNotificationType.Warning ? "!" : "i";
+            using (var format = new StringFormat
+            {
+                Alignment = StringAlignment.Center,
+                LineAlignment = StringAlignment.Center
+            })
+            using (var brush = new SolidBrush(Color.White))
+                graphics.DrawString(glyph, iconFont, brush, circle, format);
+        }
+
+        private static string GetTitle(AppNotificationType type)
+        {
+            return type switch
+            {
+                AppNotificationType.Success => "SUCCESS",
+                AppNotificationType.Error => "ERROR",
+                AppNotificationType.Warning => "WARNING",
+                _ => "INFORMATION"
+            };
+        }
+
+        private static Color GetAccentColor(AppNotificationType type)
+        {
+            return type switch
+            {
+                AppNotificationType.Success => Color.FromArgb(18, 132, 68),
+                AppNotificationType.Error => Color.FromArgb(190, 45, 50),
+                AppNotificationType.Warning => Color.FromArgb(204, 139, 20),
+                _ => Color.FromArgb(22, 107, 190)
+            };
         }
     }
 }
