@@ -300,12 +300,12 @@ namespace SmartCashDisbursementApp
 				};
 				var confirm = new Button
 				{
-					Text = "CONFIRM (#)",
+					Text = "# CONFIRM",
 					Font = new Font("Segoe UI", 10F, FontStyle.Bold),
-					BackColor = Color.FromArgb(8, 80, 145),
+					BackColor = Color.FromArgb(10, 125, 55),
 					ForeColor = Color.White,
 					FlatStyle = FlatStyle.Flat,
-					Bounds = new Rectangle(180, 176, 160, 38),
+					Bounds = new Rectangle(185, 176, 150, 38),
 					DialogResult = DialogResult.OK
 				};
 				confirm.FlatAppearance.BorderSize = 0;

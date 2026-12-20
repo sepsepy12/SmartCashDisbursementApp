@@ -296,10 +296,10 @@ namespace SmartCashDisbursementApp
         {
             contentTitleLabel.Text = option switch
             {
-                'A' => "A — PERSONALIZED DSS RECOMMENDATIONS",
-                'B' => "B — PERSONALIZED DSS RECOMMENDATIONS",
-                'C' => "C — PERSONALIZED DSS RECOMMENDATIONS",
-                _ => "D — CONTACT INFO"
+                'A' => "A — BUDGETING TIPS",
+                'B' => "B — SAVING TIPS",
+                'C' => "C — SPENDING ADVICE",
+                _ => "D — CONTACT INFORMATION"
             };
             contentCardsPanel.SuspendLayout();
             contentCardsPanel.Controls.Clear();

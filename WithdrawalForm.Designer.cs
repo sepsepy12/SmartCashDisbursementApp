@@ -498,17 +498,18 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnConfirm
 			// 
-			btnConfirm.BackColor = Color.FromArgb(22, 132, 82);
+			btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			btnConfirm.BackColor = Color.FromArgb(10, 125, 55);
 			btnConfirm.Cursor = Cursors.Hand;
 			btnConfirm.FlatAppearance.BorderSize = 0;
 			btnConfirm.FlatStyle = FlatStyle.Flat;
 			btnConfirm.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			btnConfirm.ForeColor = Color.White;
-			btnConfirm.Location = new Point(666, 7);
+			btnConfirm.Location = new Point(626, 7);
 			btnConfirm.Name = "btnConfirm";
-			btnConfirm.Size = new Size(110, 38);
+			btnConfirm.Size = new Size(150, 38);
 			btnConfirm.TabIndex = 2;
-			btnConfirm.Text = "CONFIRM (#)";
+			btnConfirm.Text = "# CONFIRM";
 			btnConfirm.UseVisualStyleBackColor = false;
 			btnConfirm.Click += btnConfirm_Click;
 			// 
