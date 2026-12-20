@@ -43,9 +43,13 @@ namespace SmartCashDisbursementApp
                         if (txtPin.Text.Length < txtPin.MaxLength)
                             txtPin.AppendText(key.ToString());
                     }
-                    else if (key == '*' && txtPin.TextLength > 0)
+                    else if (key == '*')
                     {
-                        txtPin.Text = txtPin.Text.Substring(0, txtPin.TextLength - 1);
+                        btnCancel.PerformClick();
+                    }
+                    else if (key == 'D')
+                    {
+                        btnClear.PerformClick();
                     }
                     else if (key == '#')
                     {
@@ -78,6 +82,12 @@ namespace SmartCashDisbursementApp
             catch (InvalidOperationException)
             {
             }
+        }
+
+        private void btnClear_Click(object sender, EventArgs e)
+        {
+            txtPin.Clear();
+            txtPin.Focus();
         }
 
         private void btnAuthorize_Click(object sender, EventArgs e)
