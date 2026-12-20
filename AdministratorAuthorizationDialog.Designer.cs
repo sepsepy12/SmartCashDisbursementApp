@@ -109,10 +109,11 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnAuthorize
 			// 
-			btnAuthorize.BackColor = Color.FromArgb(8, 80, 145);
+			btnAuthorize.BackColor = Color.FromArgb(22, 132, 74);
 			btnAuthorize.FlatAppearance.BorderSize = 0;
 			btnAuthorize.FlatStyle = FlatStyle.Flat;
 			btnAuthorize.ForeColor = Color.White;
+			btnAuthorize.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			btnAuthorize.Location = new Point(180, 224);
 			btnAuthorize.Name = "btnAuthorize";
 			btnAuthorize.Size = new Size(150, 34);
@@ -123,11 +124,12 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnCancel
 			// 
-			btnCancel.BackColor = Color.FromArgb(90, 100, 115);
+			btnCancel.BackColor = Color.FromArgb(190, 55, 55);
 			btnCancel.DialogResult = DialogResult.Cancel;
 			btnCancel.FlatAppearance.BorderSize = 0;
 			btnCancel.FlatStyle = FlatStyle.Flat;
 			btnCancel.ForeColor = Color.White;
+			btnCancel.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			btnCancel.Location = new Point(345, 224);
 			btnCancel.Name = "btnCancel";
 			btnCancel.Size = new Size(91, 34);

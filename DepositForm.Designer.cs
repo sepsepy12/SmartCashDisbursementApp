@@ -360,7 +360,7 @@ namespace SmartCashDisbursementApp
 			// btnChangeCategory
 			// 
 			btnChangeCategory.Anchor = AnchorStyles.Bottom | AnchorStyles.Right;
-			btnChangeCategory.BackColor = Color.FromArgb(90, 100, 115);
+			btnChangeCategory.BackColor = Color.FromArgb(105, 112, 120);
 			btnChangeCategory.FlatAppearance.BorderSize = 0;
 			btnChangeCategory.FlatStyle = FlatStyle.Flat;
 			btnChangeCategory.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
@@ -475,7 +475,7 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnBack
 			// 
-			btnBack.BackColor = Color.FromArgb(90, 100, 115);
+			btnBack.BackColor = Color.FromArgb(105, 112, 120);
 			btnBack.Cursor = Cursors.Hand;
 			btnBack.FlatAppearance.BorderSize = 0;
 			btnBack.FlatStyle = FlatStyle.Flat;
@@ -491,7 +491,7 @@ namespace SmartCashDisbursementApp
 			// 
 			// btnClear
 			// 
-			btnClear.BackColor = Color.FromArgb(90, 100, 115);
+			btnClear.BackColor = Color.FromArgb(190, 55, 55);
 			btnClear.Cursor = Cursors.Hand;
 			btnClear.FlatAppearance.BorderSize = 0;
 			btnClear.FlatStyle = FlatStyle.Flat;
@@ -508,7 +508,7 @@ namespace SmartCashDisbursementApp
 			// btnConfirm
 			// 
 			btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
-			btnConfirm.BackColor = Color.FromArgb(10, 125, 55);
+			btnConfirm.BackColor = Color.FromArgb(22, 132, 74);
 			btnConfirm.Cursor = Cursors.Hand;
 			btnConfirm.FlatAppearance.BorderSize = 0;
 			btnConfirm.FlatStyle = FlatStyle.Flat;

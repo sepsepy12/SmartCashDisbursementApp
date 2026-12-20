@@ -901,14 +901,14 @@ namespace SmartCashDisbursementApp
             {
                 Text = "# CONFIRM",
                 Size = new Size(330, 64),
-                BackColor = Navy,
+                BackColor = Color.FromArgb(22, 132, 74),
                 ForeColor = Color.White,
                 Font = confirmFont,
                 FlatStyle = FlatStyle.Flat,
                 DialogResult = DialogResult.OK,
                 AccessibleName = "Confirm notification"
             };
-            confirmButton.FlatAppearance.BorderColor = Color.White;
+            confirmButton.FlatAppearance.BorderColor = Color.FromArgb(22, 132, 74);
             confirmButton.FlatAppearance.BorderSize = 2;
             confirmButton.Location = new Point((900 - confirmButton.Width) / 2, 23);
             confirmButton.Anchor = AnchorStyles.None;
