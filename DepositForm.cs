@@ -813,15 +813,13 @@ namespace SmartCashDisbursementApp
         private readonly Panel bodyPanel;
         private readonly Panel bodyContent;
         private readonly Panel iconPanel;
+        private readonly Panel divider;
         private readonly Label titleLabel;
         private readonly Label messageLabel;
-        private readonly Font appTitleFont;
-        private readonly Font appSubtitleFont;
         private readonly Font titleFont;
         private readonly Font messageFont;
         private readonly Font iconFont;
         private readonly Font confirmFont;
-        private readonly Font closeFont;
 
         public AppNotificationForm(AppNotificationType type, string message)
         {
@@ -833,93 +831,29 @@ namespace SmartCashDisbursementApp
             MaximizeBox = false;
             MinimizeBox = false;
             ShowInTaskbar = false;
-            ControlBox = false;
             BackColor = Color.White;
 
-            appTitleFont = new Font("Segoe UI", 18F, FontStyle.Bold);
-            appSubtitleFont = new Font("Segoe UI", 15F, FontStyle.Regular);
             titleFont = new Font("Segoe UI", 25F, FontStyle.Bold);
             messageFont = new Font("Segoe UI", 17F, FontStyle.Regular);
             iconFont = new Font("Segoe UI Symbol", 56F, FontStyle.Bold);
             confirmFont = new Font("Segoe UI", 19F, FontStyle.Bold);
-            closeFont = new Font("Segoe UI", 30F, FontStyle.Regular);
 
             var layout = new TableLayoutPanel
             {
                 Dock = DockStyle.Fill,
                 ColumnCount = 1,
-                RowCount = 3,
+                RowCount = 2,
                 BackColor = Color.White,
                 Margin = Padding.Empty,
                 Padding = Padding.Empty
             };
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100F));
             layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));
-
-            var header = new Panel
-            {
-                Dock = DockStyle.Fill,
-                BackColor = Navy,
-                Margin = Padding.Empty
-            };
-            var logo = new PictureBox
-            {
-                Image = Properties.Resources.PLMUN_AND_CITCS_icon,
-                Location = new Point(24, 16),
-                Size = new Size(66, 66),
-                SizeMode = PictureBoxSizeMode.Zoom,
-                BackColor = Color.Transparent
-            };
-            var separator = new Panel
-            {
-                BackColor = Color.FromArgb(190, 215, 245),
-                Location = new Point(108, 16),
-                Size = new Size(2, 68)
-            };
-            var appTitle = new Label
-            {
-                Text = "SMART CASH DISBURSEMENT",
-                ForeColor = Color.White,
-                Font = appTitleFont,
-                AutoSize = true,
-                Location = new Point(132, 17)
-            };
-            var appSubtitle = new Label
-            {
-                Text = "BUDGETING MACHINE",
-                ForeColor = Color.White,
-                Font = appSubtitleFont,
-                AutoSize = true,
-                Location = new Point(134, 56)
-            };
-            var closeButton = new Button
-            {
-                Text = "×",
-                Font = closeFont,
-                ForeColor = Color.White,
-                BackColor = Navy,
-                FlatStyle = FlatStyle.Flat,
-                Size = new Size(58, 58),
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
-                DialogResult = DialogResult.Cancel,
-                AccessibleName = "Close notification"
-            };
-            closeButton.FlatAppearance.BorderSize = 0;
-            closeButton.Location = new Point(Width - closeButton.Width - 18, 19);
-            closeButton.Click += (_, _) => Close();
-            header.Resize += (_, _) => closeButton.Left = header.ClientSize.Width - closeButton.Width - 18;
-            header.Controls.Add(logo);
-            header.Controls.Add(separator);
-            header.Controls.Add(appTitle);
-            header.Controls.Add(appSubtitle);
-            header.Controls.Add(closeButton);
+            layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 100F));
 
             bodyPanel = new Panel
             {
                 Dock = DockStyle.Fill,
                 BackColor = Color.White,
-                AutoScroll = true,
                 Margin = Padding.Empty
             };
             bodyContent = new Panel { BackColor = Color.White, Location = Point.Empty };
@@ -929,7 +863,7 @@ namespace SmartCashDisbursementApp
                 Size = new Size(148, 148)
             };
             iconPanel.Paint += PaintNotificationIcon;
-            var divider = new Panel
+            divider = new Panel
             {
                 BackColor = Color.FromArgb(7, 57, 113),
                 Size = new Size(2, 150)
@@ -981,11 +915,9 @@ namespace SmartCashDisbursementApp
             footer.Resize += (_, _) => confirmButton.Left = (footer.ClientSize.Width - confirmButton.Width) / 2;
             footer.Controls.Add(confirmButton);
             AcceptButton = confirmButton;
-            CancelButton = closeButton;
 
-            layout.Controls.Add(header, 0, 0);
-            layout.Controls.Add(bodyPanel, 0, 1);
-            layout.Controls.Add(footer, 0, 2);
+            layout.Controls.Add(bodyPanel, 0, 0);
+            layout.Controls.Add(footer, 0, 1);
             Controls.Add(layout);
             bodyPanel.Resize += (_, _) => LayoutMessageContent();
             Shown += (_, _) => ConfigureForOwnerScreen();
@@ -995,13 +927,10 @@ namespace SmartCashDisbursementApp
         {
             if (disposing)
             {
-                appTitleFont.Dispose();
-                appSubtitleFont.Dispose();
                 titleFont.Dispose();
                 messageFont.Dispose();
                 iconFont.Dispose();
                 confirmFont.Dispose();
-                closeFont.Dispose();
             }
 
             base.Dispose(disposing);
@@ -1011,18 +940,17 @@ namespace SmartCashDisbursementApp
         {
             Screen screen = Owner == null ? Screen.PrimaryScreen! : Screen.FromControl(Owner);
             Rectangle workingArea = screen.WorkingArea;
-            int dialogWidth = Math.Min(920, Math.Max(560, workingArea.Width - 48));
-            int maximumHeight = Math.Max(340, workingArea.Height - 48);
-            int textWidth = Math.Max(220, dialogWidth - 300);
+            int dialogWidth = Math.Min(920, Math.Max(480, workingArea.Width - 48));
+            int maximumHeight = Math.Max(320, workingArea.Height - 48);
+            int textWidth = Math.Max(180, dialogWidth - 290);
             Size measured = TextRenderer.MeasureText(
                 message.Length == 0 ? " " : message,
                 messageFont,
                 new Size(textWidth, 100000),
                 TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
-            int messageContentHeight = Math.Max(220, measured.Height + 120);
-            int visibleBodyHeight = Math.Min(messageContentHeight, maximumHeight - 210);
-            visibleBodyHeight = Math.Max(130, visibleBodyHeight);
-            ClientSize = new Size(dialogWidth, 210 + visibleBodyHeight);
+            int bodyHeight = Math.Max(250, measured.Height + 150);
+            bodyHeight = Math.Min(bodyHeight, maximumHeight - 100);
+            ClientSize = new Size(dialogWidth, bodyHeight + 100);
             MaximumSize = Size;
             MinimumSize = Size;
 
@@ -1031,6 +959,12 @@ namespace SmartCashDisbursementApp
                 Location = new Point(
                     Owner.Left + (Owner.Width - Width) / 2,
                     Owner.Top + (Owner.Height - Height) / 2);
+            }
+            else
+            {
+                Location = new Point(
+                    workingArea.Left + (workingArea.Width - Width) / 2,
+                    workingArea.Top + (workingArea.Height - Height) / 2);
             }
 
             LayoutMessageContent();
@@ -1041,27 +975,26 @@ namespace SmartCashDisbursementApp
             if (bodyPanel == null || bodyContent == null || messageLabel == null)
                 return;
 
-            int width = Math.Max(1, bodyPanel.ClientSize.Width);
+            int width = bodyPanel.ClientSize.Width;
             if (width <= 1)
                 return;
 
-            int contentWidth = Math.Max(1, width - SystemInformation.VerticalScrollBarWidth);
-            int iconLeft = 36;
+            const int iconLeft = 36;
             int dividerLeft = iconLeft + 164;
             int textLeft = dividerLeft + 40;
-            int textWidth = Math.Max(1, contentWidth - textLeft - 32);
+            int textWidth = Math.Max(1, width - textLeft - 32);
             Size measured = TextRenderer.MeasureText(
                 message.Length == 0 ? " " : message,
                 messageFont,
                 new Size(textWidth, 100000),
                 TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl | TextFormatFlags.NoPadding);
             int labelHeight = Math.Max(messageFont.Height + 4, measured.Height + 4);
-            int contentHeight = Math.Max(220, labelHeight + 130);
+            int contentHeight = Math.Max(bodyPanel.ClientSize.Height, labelHeight + 130);
 
-            bodyContent.Size = new Size(contentWidth, Math.Max(contentHeight, bodyPanel.ClientSize.Height));
-            bodyPanel.AutoScrollMinSize = new Size(contentWidth, contentHeight);
+            bodyContent.Location = Point.Empty;
+            bodyContent.Size = new Size(width, contentHeight);
             iconPanel.Location = new Point(iconLeft, Math.Max(26, (contentHeight - iconPanel.Height) / 2));
-            bodyContent.Controls[1].Location = new Point(dividerLeft, 35);
+            divider.Location = new Point(dividerLeft, 35);
             titleLabel.Location = new Point(textLeft, 38);
             titleLabel.Size = new Size(textWidth, 54);
             messageLabel.Location = new Point(textLeft, 108);
