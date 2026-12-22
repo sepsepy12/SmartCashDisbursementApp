@@ -55,7 +55,7 @@
 			lblPinIndicator3 = new Label();
 			lblPinIndicator4 = new Label();
 			txtPin = new TextBox();
-			btnLogin = CreateKeypadButton("ENTER", "ENTER", new Point(270, 353), new Size(110, 38), true);
+			btnLogin = CreateKeypadButton("ENTER", "ENTER", new Point(270, 324), new Size(110, 38), true);
 			pnlFooter = new Panel();
 			lblSecurity = new Label();
 			lblSecuritySubtitle = new Label();
@@ -252,19 +252,18 @@
 			pnlPinCard.Location = new Point(458, 74);
 			pnlPinCard.Name = "pnlPinCard";
 			pnlPinCard.Size = new Size(420, 440);
-			pnlPinCard.Controls.Add(CreateKeypadButton("1", "1", new Point(30, 213), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("2", "2", new Point(150, 213), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("3", "3", new Point(270, 213), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("4", "4", new Point(30, 258), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("5", "5", new Point(150, 258), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("6", "6", new Point(270, 258), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("7", "7", new Point(30, 303), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("8", "8", new Point(150, 303), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("9", "9", new Point(270, 303), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("CLEAR", "CLEAR", new Point(30, 348), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("0", "0", new Point(150, 348), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("1", "1", new Point(30, 189), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("2", "2", new Point(150, 189), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("3", "3", new Point(270, 189), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("4", "4", new Point(30, 234), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("5", "5", new Point(150, 234), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("6", "6", new Point(270, 234), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("7", "7", new Point(30, 279), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("8", "8", new Point(150, 279), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("9", "9", new Point(270, 279), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("CLEAR", "CLEAR", new Point(30, 324), new Size(110, 38)));
+			pnlPinCard.Controls.Add(CreateKeypadButton("0", "0", new Point(150, 324), new Size(110, 38)));
 			pnlPinCard.Controls.Add(btnLogin);
-			pnlPinCard.Controls.Add(CreateKeypadButton("BACKSPACE", "BACKSPACE", new Point(159, 177), new Size(102, 26)));
 			// 
 			// lblPinStep
 			// 
