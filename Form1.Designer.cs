@@ -52,7 +52,7 @@
 			lblPinIndicator3 = new Label();
 			lblPinIndicator4 = new Label();
 			txtPin = new TextBox();
-			btnLogin = CreateKeypadButton("LOGIN", "ENTER", new Point(155, 466), new Size(110, 38), true);
+			btnLogin = CreateKeypadButton("# LOGIN", "ENTER", new Point(140, 466), new Size(140, 38), true);
 			pnlFooter = new Panel();
 			lblSecurity = new Label();
 			lblSecuritySubtitle = new Label();
@@ -129,9 +129,9 @@
 			pnlContent.Controls.Add(pnlTitleRuleRight);
 			pnlContent.Controls.Add(lblTitle);
 			pnlContent.Controls.Add(pnlRfidCard);
-			pnlContent.Location = new Point(108, 29);
+			pnlContent.Location = new Point(108, 5);
 			pnlContent.Name = "pnlContent";
-			pnlContent.Size = new Size(884, 530);
+			pnlContent.Size = new Size(884, 590);
 			pnlContent.TabIndex = 0;
 			// 
 			// pnlTitleRuleLeft
