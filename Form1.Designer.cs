@@ -53,6 +53,7 @@
 			lblPinIndicator3 = new Label();
 			lblPinIndicator4 = new Label();
 			txtPin = new TextBox();
+			btnLogin = CreateKeypadButton("# LOGIN", "ENTER", new Point(140, 466), new Size(140, 38), true);
 			pnlFooter = new Panel();
 			lblSecurity = new Label();
 			lblSecuritySubtitle = new Label();
@@ -178,6 +179,7 @@
 			pnlRfidCard.Controls.Add(lblPinIndicator3);
 			pnlRfidCard.Controls.Add(lblPinIndicator4);
 			pnlRfidCard.Controls.Add(txtPin);
+			pnlRfidCard.Controls.Add(btnLogin);
 			pnlRfidCard.Location = new Point(232, 74);
 			pnlRfidCard.Name = "pnlRfidCard";
 			pnlRfidCard.Size = new Size(420, 510);
