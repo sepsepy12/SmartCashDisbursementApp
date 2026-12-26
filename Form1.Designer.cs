@@ -40,25 +40,24 @@
 			lblTitle = new Label();
 			pnlRfidCard = new Panel();
 			lblRfidStep = new Label();
+			lblPinInstruction = new Label();
+			lblPinHeading = new Label();
 			pnlRfidIllustration = new Panel();
 			lblRfidHeading = new Label();
 			lblRfidInstruction = new Label();
 			lblRfidInput = new Label();
 			txtRfidUid = new TextBox();
 			lblRfidStatus = new Label();
-			lblPinInstruction = new Label();
 			lblPinIndicator1 = new Label();
 			lblPinIndicator2 = new Label();
 			lblPinIndicator3 = new Label();
 			lblPinIndicator4 = new Label();
 			txtPin = new TextBox();
-			btnLogin = CreateKeypadButton("# LOGIN", "ENTER", new Point(140, 466), new Size(140, 38), true);
 			pnlFooter = new Panel();
 			lblSecurity = new Label();
 			lblSecuritySubtitle = new Label();
 			lblDateTime = new Label();
 			clockTimer = new System.Windows.Forms.Timer(components);
-			lblPinHeading = new Label();
 			pnlHeader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlMain.SuspendLayout();
@@ -179,7 +178,6 @@
 			pnlRfidCard.Controls.Add(lblPinIndicator3);
 			pnlRfidCard.Controls.Add(lblPinIndicator4);
 			pnlRfidCard.Controls.Add(txtPin);
-			pnlRfidCard.Controls.Add(btnLogin);
 			pnlRfidCard.Location = new Point(232, 74);
 			pnlRfidCard.Name = "pnlRfidCard";
 			pnlRfidCard.Size = new Size(420, 510);
@@ -195,8 +193,30 @@
 			lblRfidStep.Name = "lblRfidStep";
 			lblRfidStep.Size = new Size(418, 40);
 			lblRfidStep.TabIndex = 0;
-			lblRfidStep.Text = "STEP 1";
 			lblRfidStep.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// lblPinInstruction
+			// 
+			lblPinInstruction.Font = new Font("Segoe UI", 9F);
+			lblPinInstruction.ForeColor = Color.FromArgb(90, 100, 115);
+			lblPinInstruction.Location = new Point(16, 368);
+			lblPinInstruction.Name = "lblPinInstruction";
+			lblPinInstruction.Size = new Size(388, 22);
+			lblPinInstruction.TabIndex = 2;
+			lblPinInstruction.Text = "Enter your PIN to continue.";
+			lblPinInstruction.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// lblPinHeading
+			// 
+			lblPinHeading.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			lblPinHeading.ForeColor = Color.FromArgb(8, 39, 78);
+			lblPinHeading.Location = new Point(16, 368);
+			lblPinHeading.Name = "lblPinHeading";
+			lblPinHeading.Size = new Size(388, 34);
+			lblPinHeading.TabIndex = 1;
+			lblPinHeading.Text = "ENTER PASSCODE";
+			lblPinHeading.TextAlign = ContentAlignment.MiddleCenter;
+			lblPinHeading.Visible = false;
 			// 
 			// pnlRfidIllustration
 			// 
@@ -262,18 +282,6 @@
 			lblRfidStatus.TabIndex = 5;
 			lblRfidStatus.Text = "WAITING FOR RFID CARD";
 			lblRfidStatus.TextAlign = ContentAlignment.MiddleCenter;
-			// 
-			// 
-			// lblPinInstruction
-			// 
-			lblPinInstruction.Font = new Font("Segoe UI", 9F);
-			lblPinInstruction.ForeColor = Color.FromArgb(90, 100, 115);
-			lblPinInstruction.Location = new Point(16, 368);
-			lblPinInstruction.Name = "lblPinInstruction";
-			lblPinInstruction.Size = new Size(388, 22);
-			lblPinInstruction.TabIndex = 2;
-			lblPinInstruction.Text = "Enter your PIN to continue.";
-			lblPinInstruction.TextAlign = ContentAlignment.MiddleCenter;
 			// 
 			// lblPinIndicator1
 			// 
@@ -377,18 +385,6 @@
 			clockTimer.Interval = 1000;
 			clockTimer.Tick += clockTimer_Tick;
 			// 
-			// lblPinHeading
-			// 
-			lblPinHeading.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-			lblPinHeading.ForeColor = Color.FromArgb(8, 39, 78);
-			lblPinHeading.Location = new Point(16, 368);
-			lblPinHeading.Name = "lblPinHeading";
-			lblPinHeading.Size = new Size(388, 34);
-			lblPinHeading.TabIndex = 1;
-			lblPinHeading.Text = "ENTER PASSCODE";
-			lblPinHeading.TextAlign = ContentAlignment.MiddleCenter;
-			lblPinHeading.Visible = false;
-			// 
 			// Form1
 			// 
 			AutoScaleDimensions = new SizeF(7F, 17F);
@@ -410,7 +406,6 @@
 			pnlHeader.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).EndInit();
 			pnlMain.ResumeLayout(false);
-			pnlMain.PerformLayout();
 			pnlContent.ResumeLayout(false);
 			pnlRfidCard.ResumeLayout(false);
 			pnlRfidCard.PerformLayout();
