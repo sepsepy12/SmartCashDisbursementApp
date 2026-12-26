@@ -35,9 +35,9 @@
 			lblAppSubtitle = new Label();
 			pnlMain = new Panel();
 			pnlContent = new Panel();
-			lblTitle = new Label();
 			pnlTitleRuleLeft = new Panel();
 			pnlTitleRuleRight = new Panel();
+			lblTitle = new Label();
 			pnlRfidCard = new Panel();
 			lblRfidStep = new Label();
 			pnlRfidIllustration = new Panel();
@@ -46,27 +46,24 @@
 			lblRfidInput = new Label();
 			txtRfidUid = new TextBox();
 			lblRfidStatus = new Label();
-			pnlPinCard = new Panel();
-			lblPinStep = new Label();
-			lblPinHeading = new Label();
 			lblPinInstruction = new Label();
 			lblPinIndicator1 = new Label();
 			lblPinIndicator2 = new Label();
 			lblPinIndicator3 = new Label();
 			lblPinIndicator4 = new Label();
 			txtPin = new TextBox();
-			btnLogin = CreateKeypadButton("ENTER", "ENTER", new Point(270, 324), new Size(110, 38), true);
+			btnLogin = CreateKeypadButton("LOGIN", "ENTER", new Point(155, 466), new Size(110, 38), true);
 			pnlFooter = new Panel();
 			lblSecurity = new Label();
 			lblSecuritySubtitle = new Label();
 			lblDateTime = new Label();
 			clockTimer = new System.Windows.Forms.Timer(components);
+			lblPinHeading = new Label();
 			pnlHeader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlMain.SuspendLayout();
 			pnlContent.SuspendLayout();
 			pnlRfidCard.SuspendLayout();
-			pnlPinCard.SuspendLayout();
 			pnlFooter.SuspendLayout();
 			SuspendLayout();
 			// 
@@ -89,6 +86,7 @@
 			pbSchoolIcon.Name = "pbSchoolIcon";
 			pbSchoolIcon.Size = new Size(64, 54);
 			pbSchoolIcon.SizeMode = PictureBoxSizeMode.Zoom;
+			pbSchoolIcon.TabIndex = 0;
 			pbSchoolIcon.TabStop = false;
 			// 
 			// lblAppName
@@ -99,6 +97,7 @@
 			lblAppName.Location = new Point(96, 13);
 			lblAppName.Name = "lblAppName";
 			lblAppName.Size = new Size(340, 31);
+			lblAppName.TabIndex = 1;
 			lblAppName.Text = "SMART CASH DISBURSEMENT";
 			// 
 			// lblAppSubtitle
@@ -109,6 +108,7 @@
 			lblAppSubtitle.Location = new Point(98, 42);
 			lblAppSubtitle.Name = "lblAppSubtitle";
 			lblAppSubtitle.Size = new Size(171, 20);
+			lblAppSubtitle.TabIndex = 2;
 			lblAppSubtitle.Text = "BUDGETING MACHINE";
 			// 
 			// pnlMain
@@ -116,7 +116,10 @@
 			pnlMain.BackColor = Color.FromArgb(248, 249, 251);
 			pnlMain.Controls.Add(pnlContent);
 			pnlMain.Dock = DockStyle.Fill;
+			pnlMain.Location = new Point(0, 76);
 			pnlMain.Name = "pnlMain";
+			pnlMain.Size = new Size(1100, 600);
+			pnlMain.TabIndex = 0;
 			pnlMain.Resize += pnlMain_Resize;
 			// 
 			// pnlContent
@@ -126,10 +129,26 @@
 			pnlContent.Controls.Add(pnlTitleRuleRight);
 			pnlContent.Controls.Add(lblTitle);
 			pnlContent.Controls.Add(pnlRfidCard);
-			pnlContent.Controls.Add(pnlPinCard);
 			pnlContent.Location = new Point(108, 29);
 			pnlContent.Name = "pnlContent";
 			pnlContent.Size = new Size(884, 530);
+			pnlContent.TabIndex = 0;
+			// 
+			// pnlTitleRuleLeft
+			// 
+			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleLeft.Location = new Point(28, 34);
+			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
+			pnlTitleRuleLeft.Size = new Size(260, 2);
+			pnlTitleRuleLeft.TabIndex = 0;
+			// 
+			// pnlTitleRuleRight
+			// 
+			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
+			pnlTitleRuleRight.Location = new Point(596, 34);
+			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
+			pnlTitleRuleRight.Size = new Size(260, 2);
+			pnlTitleRuleRight.TabIndex = 1;
 			// 
 			// lblTitle
 			// 
@@ -138,34 +157,33 @@
 			lblTitle.Location = new Point(323, 9);
 			lblTitle.Name = "lblTitle";
 			lblTitle.Size = new Size(238, 52);
+			lblTitle.TabIndex = 2;
 			lblTitle.Text = "LOGIN";
 			lblTitle.TextAlign = ContentAlignment.MiddleCenter;
-			// 
-			// title rules
-			// 
-			pnlTitleRuleLeft.BackColor = Color.FromArgb(65, 112, 166);
-			pnlTitleRuleLeft.Location = new Point(28, 34);
-			pnlTitleRuleLeft.Name = "pnlTitleRuleLeft";
-			pnlTitleRuleLeft.Size = new Size(260, 2);
-			pnlTitleRuleRight.BackColor = Color.FromArgb(65, 112, 166);
-			pnlTitleRuleRight.Location = new Point(596, 34);
-			pnlTitleRuleRight.Name = "pnlTitleRuleRight";
-			pnlTitleRuleRight.Size = new Size(260, 2);
 			// 
 			// pnlRfidCard
 			// 
 			pnlRfidCard.BackColor = Color.White;
 			pnlRfidCard.BorderStyle = BorderStyle.FixedSingle;
 			pnlRfidCard.Controls.Add(lblRfidStep);
+			pnlRfidCard.Controls.Add(lblPinInstruction);
+			pnlRfidCard.Controls.Add(lblPinHeading);
 			pnlRfidCard.Controls.Add(pnlRfidIllustration);
 			pnlRfidCard.Controls.Add(lblRfidHeading);
 			pnlRfidCard.Controls.Add(lblRfidInstruction);
 			pnlRfidCard.Controls.Add(lblRfidInput);
 			pnlRfidCard.Controls.Add(txtRfidUid);
 			pnlRfidCard.Controls.Add(lblRfidStatus);
-			pnlRfidCard.Location = new Point(6, 74);
+			pnlRfidCard.Controls.Add(lblPinIndicator1);
+			pnlRfidCard.Controls.Add(lblPinIndicator2);
+			pnlRfidCard.Controls.Add(lblPinIndicator3);
+			pnlRfidCard.Controls.Add(lblPinIndicator4);
+			pnlRfidCard.Controls.Add(txtPin);
+			pnlRfidCard.Controls.Add(btnLogin);
+			pnlRfidCard.Location = new Point(232, 74);
 			pnlRfidCard.Name = "pnlRfidCard";
-			pnlRfidCard.Size = new Size(420, 440);
+			pnlRfidCard.Size = new Size(420, 510);
+			pnlRfidCard.TabIndex = 3;
 			// 
 			// lblRfidStep
 			// 
@@ -173,8 +191,10 @@
 			lblRfidStep.Dock = DockStyle.Top;
 			lblRfidStep.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			lblRfidStep.ForeColor = Color.White;
-			lblRfidStep.Height = 40;
+			lblRfidStep.Location = new Point(0, 0);
 			lblRfidStep.Name = "lblRfidStep";
+			lblRfidStep.Size = new Size(418, 40);
+			lblRfidStep.TabIndex = 0;
 			lblRfidStep.Text = "STEP 1";
 			lblRfidStep.TextAlign = ContentAlignment.MiddleCenter;
 			// 
@@ -184,15 +204,17 @@
 			pnlRfidIllustration.Location = new Point(135, 60);
 			pnlRfidIllustration.Name = "pnlRfidIllustration";
 			pnlRfidIllustration.Size = new Size(150, 125);
+			pnlRfidIllustration.TabIndex = 1;
 			pnlRfidIllustration.Paint += pnlRfidIllustration_Paint;
 			// 
 			// lblRfidHeading
 			// 
 			lblRfidHeading.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
 			lblRfidHeading.ForeColor = Color.FromArgb(8, 39, 78);
-			lblRfidHeading.Location = new Point(15, 192);
+			lblRfidHeading.Location = new Point(16, 192);
 			lblRfidHeading.Name = "lblRfidHeading";
 			lblRfidHeading.Size = new Size(388, 34);
+			lblRfidHeading.TabIndex = 2;
 			lblRfidHeading.Text = "TAP RFID CARD";
 			lblRfidHeading.TextAlign = ContentAlignment.MiddleCenter;
 			// 
@@ -203,6 +225,7 @@
 			lblRfidInstruction.Location = new Point(20, 228);
 			lblRfidInstruction.Name = "lblRfidInstruction";
 			lblRfidInstruction.Size = new Size(378, 38);
+			lblRfidInstruction.TabIndex = 3;
 			lblRfidInstruction.Text = "Please tap your registered RFID card to continue.";
 			lblRfidInstruction.TextAlign = ContentAlignment.MiddleCenter;
 			// 
@@ -211,14 +234,16 @@
 			lblRfidInput.AutoSize = true;
 			lblRfidInput.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblRfidInput.ForeColor = Color.FromArgb(8, 39, 78);
-			lblRfidInput.Location = new Point(25, 278);
+			lblRfidInput.Location = new Point(181, 278);
 			lblRfidInput.Name = "lblRfidInput";
+			lblRfidInput.Size = new Size(59, 15);
+			lblRfidInput.TabIndex = 4;
 			lblRfidInput.Text = "RFID UID";
 			// 
 			// txtRfidUid
 			// 
 			txtRfidUid.Font = new Font("Segoe UI", 11F);
-			txtRfidUid.Location = new Point(25, 300);
+			txtRfidUid.Location = new Point(26, 300);
 			txtRfidUid.MaxLength = 50;
 			txtRfidUid.Name = "txtRfidUid";
 			txtRfidUid.PlaceholderText = "Scan RFID card or enter UID";
@@ -231,89 +256,69 @@
 			// 
 			lblRfidStatus.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblRfidStatus.ForeColor = Color.FromArgb(8, 80, 145);
-			lblRfidStatus.Location = new Point(20, 347);
+			lblRfidStatus.Location = new Point(20, 330);
 			lblRfidStatus.Name = "lblRfidStatus";
 			lblRfidStatus.Size = new Size(378, 34);
+			lblRfidStatus.TabIndex = 5;
 			lblRfidStatus.Text = "WAITING FOR RFID CARD";
 			lblRfidStatus.TextAlign = ContentAlignment.MiddleCenter;
 			// 
-			// pnlPinCard
 			// 
-			pnlPinCard.BackColor = Color.White;
-			pnlPinCard.BorderStyle = BorderStyle.FixedSingle;
-			pnlPinCard.Controls.Add(lblPinStep);
-			pnlPinCard.Controls.Add(lblPinHeading);
-			pnlPinCard.Controls.Add(lblPinInstruction);
-			pnlPinCard.Controls.Add(lblPinIndicator1);
-			pnlPinCard.Controls.Add(lblPinIndicator2);
-			pnlPinCard.Controls.Add(lblPinIndicator3);
-			pnlPinCard.Controls.Add(lblPinIndicator4);
-			pnlPinCard.Controls.Add(txtPin);
-			pnlPinCard.Location = new Point(458, 74);
-			pnlPinCard.Name = "pnlPinCard";
-			pnlPinCard.Size = new Size(420, 440);
-			pnlPinCard.Controls.Add(CreateKeypadButton("1", "1", new Point(30, 189), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("2", "2", new Point(150, 189), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("3", "3", new Point(270, 189), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("4", "4", new Point(30, 234), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("5", "5", new Point(150, 234), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("6", "6", new Point(270, 234), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("7", "7", new Point(30, 279), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("8", "8", new Point(150, 279), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("9", "9", new Point(270, 279), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("CLEAR", "CLEAR", new Point(30, 324), new Size(110, 38)));
-			pnlPinCard.Controls.Add(CreateKeypadButton("0", "0", new Point(150, 324), new Size(110, 38)));
-			pnlPinCard.Controls.Add(btnLogin);
+			// lblPinInstruction
 			// 
-			// lblPinStep
-			// 
-			lblPinStep.BackColor = Color.FromArgb(8, 80, 145);
-			lblPinStep.Dock = DockStyle.Top;
-			lblPinStep.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			lblPinStep.ForeColor = Color.White;
-			lblPinStep.Height = 40;
-			lblPinStep.Name = "lblPinStep";
-			lblPinStep.Text = "STEP 2";
-			lblPinStep.TextAlign = ContentAlignment.MiddleCenter;
-			// 
-			// PIN card labels and input
-			// 
-			lblPinHeading.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
-			lblPinHeading.ForeColor = Color.FromArgb(8, 39, 78);
-			lblPinHeading.Location = new Point(15, 48);
-			lblPinHeading.Name = "lblPinHeading";
-			lblPinHeading.Size = new Size(388, 34);
-			lblPinHeading.Text = "ENTER PASSCODE";
-			lblPinHeading.TextAlign = ContentAlignment.MiddleCenter;
 			lblPinInstruction.Font = new Font("Segoe UI", 9F);
 			lblPinInstruction.ForeColor = Color.FromArgb(90, 100, 115);
-			lblPinInstruction.Location = new Point(15, 80);
+			lblPinInstruction.Location = new Point(16, 368);
 			lblPinInstruction.Name = "lblPinInstruction";
 			lblPinInstruction.Size = new Size(388, 22);
-			lblPinInstruction.Text = "Enter your PIN using the keypad.";
+			lblPinInstruction.TabIndex = 2;
+			lblPinInstruction.Text = "Enter your PIN to continue.";
 			lblPinInstruction.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// lblPinIndicator1
+			// 
 			lblPinIndicator1.Font = new Font("Segoe UI Symbol", 15F, FontStyle.Bold);
-			lblPinIndicator1.Location = new Point(133, 105);
+			lblPinIndicator1.Location = new Point(143, 392);
+			lblPinIndicator1.Name = "lblPinIndicator1";
 			lblPinIndicator1.Size = new Size(34, 30);
+			lblPinIndicator1.TabIndex = 3;
 			lblPinIndicator1.Text = "○";
 			lblPinIndicator1.TextAlign = ContentAlignment.MiddleCenter;
-			lblPinIndicator2.Font = lblPinIndicator1.Font;
-			lblPinIndicator2.Location = new Point(174, 105);
+			// 
+			// lblPinIndicator2
+			// 
+			lblPinIndicator2.Font = new Font("Segoe UI Symbol", 15F, FontStyle.Bold);
+			lblPinIndicator2.Location = new Point(184, 392);
+			lblPinIndicator2.Name = "lblPinIndicator2";
 			lblPinIndicator2.Size = new Size(34, 30);
+			lblPinIndicator2.TabIndex = 4;
 			lblPinIndicator2.Text = "○";
 			lblPinIndicator2.TextAlign = ContentAlignment.MiddleCenter;
-			lblPinIndicator3.Font = lblPinIndicator1.Font;
-			lblPinIndicator3.Location = new Point(215, 105);
+			// 
+			// lblPinIndicator3
+			// 
+			lblPinIndicator3.Font = new Font("Segoe UI Symbol", 15F, FontStyle.Bold);
+			lblPinIndicator3.Location = new Point(225, 392);
+			lblPinIndicator3.Name = "lblPinIndicator3";
 			lblPinIndicator3.Size = new Size(34, 30);
+			lblPinIndicator3.TabIndex = 5;
 			lblPinIndicator3.Text = "○";
 			lblPinIndicator3.TextAlign = ContentAlignment.MiddleCenter;
-			lblPinIndicator4.Font = lblPinIndicator1.Font;
-			lblPinIndicator4.Location = new Point(256, 105);
+			// 
+			// lblPinIndicator4
+			// 
+			lblPinIndicator4.Font = new Font("Segoe UI Symbol", 15F, FontStyle.Bold);
+			lblPinIndicator4.Location = new Point(266, 392);
+			lblPinIndicator4.Name = "lblPinIndicator4";
 			lblPinIndicator4.Size = new Size(34, 30);
+			lblPinIndicator4.TabIndex = 6;
 			lblPinIndicator4.Text = "○";
 			lblPinIndicator4.TextAlign = ContentAlignment.MiddleCenter;
+			// 
+			// txtPin
+			// 
 			txtPin.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-			txtPin.Location = new Point(130, 139);
+			txtPin.Location = new Point(130, 422);
 			txtPin.MaxLength = 4;
 			txtPin.Name = "txtPin";
 			txtPin.PasswordChar = '*';
@@ -332,27 +337,39 @@
 			pnlFooter.Location = new Point(0, 676);
 			pnlFooter.Name = "pnlFooter";
 			pnlFooter.Size = new Size(1100, 64);
+			pnlFooter.TabIndex = 1;
 			// 
-			// footer labels
+			// lblSecurity
 			// 
 			lblSecurity.AutoSize = true;
 			lblSecurity.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblSecurity.ForeColor = Color.White;
 			lblSecurity.Location = new Point(24, 9);
 			lblSecurity.Name = "lblSecurity";
+			lblSecurity.Size = new Size(98, 15);
+			lblSecurity.TabIndex = 0;
 			lblSecurity.Text = "SECURE SYSTEM";
+			// 
+			// lblSecuritySubtitle
+			// 
 			lblSecuritySubtitle.AutoSize = true;
 			lblSecuritySubtitle.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblSecuritySubtitle.ForeColor = Color.White;
 			lblSecuritySubtitle.Location = new Point(24, 23);
 			lblSecuritySubtitle.Name = "lblSecuritySubtitle";
+			lblSecuritySubtitle.Size = new Size(158, 15);
+			lblSecuritySubtitle.TabIndex = 1;
 			lblSecuritySubtitle.Text = "Your security is our priority.";
+			// 
+			// lblDateTime
+			// 
 			lblDateTime.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Right;
 			lblDateTime.Font = new Font("Segoe UI", 10F);
 			lblDateTime.ForeColor = Color.White;
 			lblDateTime.Location = new Point(810, 8);
 			lblDateTime.Name = "lblDateTime";
 			lblDateTime.Size = new Size(264, 48);
+			lblDateTime.TabIndex = 2;
 			lblDateTime.TextAlign = ContentAlignment.MiddleRight;
 			// 
 			// clockTimer
@@ -360,9 +377,21 @@
 			clockTimer.Interval = 1000;
 			clockTimer.Tick += clockTimer_Tick;
 			// 
+			// lblPinHeading
+			// 
+			lblPinHeading.Font = new Font("Segoe UI", 17F, FontStyle.Bold);
+			lblPinHeading.ForeColor = Color.FromArgb(8, 39, 78);
+			lblPinHeading.Location = new Point(16, 368);
+			lblPinHeading.Name = "lblPinHeading";
+			lblPinHeading.Size = new Size(388, 34);
+			lblPinHeading.TabIndex = 1;
+			lblPinHeading.Text = "ENTER PASSCODE";
+			lblPinHeading.TextAlign = ContentAlignment.MiddleCenter;
+			lblPinHeading.Visible = false;
+			// 
 			// Form1
 			// 
-			AutoScaleDimensions = new SizeF(7F, 15F);
+			AutoScaleDimensions = new SizeF(7F, 17F);
 			AutoScaleMode = AutoScaleMode.Font;
 			BackColor = Color.FromArgb(248, 249, 251);
 			ClientSize = new Size(1100, 740);
@@ -377,18 +406,16 @@
 			Text = "Smart Cash Disbursement - Login";
 			WindowState = FormWindowState.Maximized;
 			Load += Form1_Load;
-			ResumeLayout(false);
 			pnlHeader.ResumeLayout(false);
 			pnlHeader.PerformLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).EndInit();
+			pnlMain.ResumeLayout(false);
+			pnlMain.PerformLayout();
+			pnlContent.ResumeLayout(false);
 			pnlRfidCard.ResumeLayout(false);
 			pnlRfidCard.PerformLayout();
-			pnlPinCard.ResumeLayout(false);
-			pnlPinCard.PerformLayout();
 			pnlFooter.ResumeLayout(false);
 			pnlFooter.PerformLayout();
-			pnlContent.ResumeLayout(false);
-			pnlMain.ResumeLayout(false);
 			ResumeLayout(false);
 		}
 
@@ -411,9 +438,6 @@
 		private Label lblRfidInput;
 		private TextBox txtRfidUid;
 		private Label lblRfidStatus;
-		private Panel pnlPinCard;
-		private Label lblPinStep;
-		private Label lblPinHeading;
 		private Label lblPinInstruction;
 		private Label lblPinIndicator1;
 		private Label lblPinIndicator2;
@@ -426,5 +450,6 @@
 		private Label lblSecuritySubtitle;
 		private Label lblDateTime;
 		private System.Windows.Forms.Timer clockTimer;
-    }
+		private Label lblPinHeading;
+	}
 }
