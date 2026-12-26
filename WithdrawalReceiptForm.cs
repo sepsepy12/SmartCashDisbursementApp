@@ -33,6 +33,7 @@ namespace SmartCashDisbursementApp
 		private readonly Label closingLabel = new();
 		private readonly Button homeButton = new();
 		private readonly Button endButton = new();
+		private bool navigationStarted;
 		private readonly Label homeIcon = new();
 		private readonly Label endIcon = new();
 
@@ -53,6 +54,7 @@ namespace SmartCashDisbursementApp
 			this.returnToHome = returnToHome;
 			this.endTransaction = endTransaction;
 
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
 			InitializeReceiptLayout();
 			UpdateDateTime();
 			clockTimer.Interval = 1000;
@@ -64,6 +66,7 @@ namespace SmartCashDisbursementApp
 
 		protected override void OnFormClosed(FormClosedEventArgs e)
 		{
+			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			clockTimer.Stop();
 			clockTimer.Dispose();
 			base.OnFormClosed(e);
@@ -250,6 +253,29 @@ namespace SmartCashDisbursementApp
 			dateTimeLabel.Bounds = new Rectangle(Math.Max(300, footer.ClientSize.Width - 440), 18, Math.Min(416, footer.ClientSize.Width - 324), 28);
 		}
 
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible || navigationStarted)
+						return;
+
+					if (key == 'A')
+						homeButton.PerformClick();
+					else if (key == 'B')
+						endButton.PerformClick();
+				}));
+			}
+			catch (InvalidOperationException)
+			{
+			}
+		}
+
 		private void UpdateDateTime()
 		{
 			dateTimeLabel.Text = DateTime.Now.ToString("MMM dd, yyyy | hh:mm tt", CultureInfo.InvariantCulture);
@@ -257,6 +283,10 @@ namespace SmartCashDisbursementApp
 
 		private void Navigate(Action action)
 		{
+			if (navigationStarted)
+				return;
+
+			navigationStarted = true;
 			action();
 			Close();
 		}

@@ -24,6 +24,8 @@ namespace SmartCashDisbursementApp
 			this.userId = userId;
 			dateTimeLabel.Text = DateTime.Now.ToString("MMM d, yyyy | h:mm tt");
 			Resize += TransactionHistoryForm_Resize;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
+			FormClosed += (_, _) => ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
 			ApplyResponsiveLayout();
 			LoadTransactions();
 		}
@@ -39,7 +41,7 @@ namespace SmartCashDisbursementApp
 						SELECT t.*, bc.category_name AS joined_category_name
 						FROM transactions t
 						LEFT JOIN budget_categories bc
-							ON bc.id = t.category_id
+							ON bc.bc_id = t.category_id
 						   AND bc.user_id = @userId
 						WHERE t.user_id = @userId";
 
@@ -279,6 +281,44 @@ namespace SmartCashDisbursementApp
 		private void btnBack_Click(object sender, EventArgs e)
 		{
 			Close();
+		}
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible || !Enabled)
+						return;
+
+					switch (key)
+					{
+						case 'A':
+							if (typeFilter.Items.Count > 0)
+								typeFilter.SelectedIndex = (typeFilter.SelectedIndex + 1) % typeFilter.Items.Count;
+							break;
+						case 'B':
+							if (categoryFilter.Items.Count > 0)
+								categoryFilter.SelectedIndex = (categoryFilter.SelectedIndex + 1) % categoryFilter.Items.Count;
+							break;
+						case 'C':
+							btnRefresh.PerformClick();
+							break;
+						case 'D':
+							typeFilter.SelectedIndex = 0;
+							categoryFilter.SelectedIndex = 0;
+							break;
+						case '*':
+							btnBack.PerformClick();
+							break;
+					}
+				}));
+			}
+			catch (InvalidOperationException) { }
 		}
 
 		private void TransactionHistoryForm_Resize(object sender, EventArgs e)

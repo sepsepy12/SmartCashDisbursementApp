@@ -13,11 +13,44 @@ namespace SmartCashDisbursementApp
 		{
 			InitializeComponent();
 			this.userId = userId;
+			ArduinoRfidReader.Shared.KeyPressed += Keypad_KeyPressed;
 			UpdateDateTime();
 			clockTimer.Start();
 			Resize += BudgetingCounselingForm_Resize;
 			Shown += BudgetingCounselingForm_Shown;
 			ApplyResponsiveLayout();
+		}
+
+		private void Keypad_KeyPressed(char key)
+		{
+			if (IsDisposed || !IsHandleCreated)
+				return;
+
+			try
+			{
+				BeginInvoke(new Action(() =>
+				{
+					if (IsDisposed || !Visible)
+						return;
+
+					switch (key)
+					{
+						case 'A': button1_Click(this, EventArgs.Empty); break;
+						case 'B': button2_Click(this, EventArgs.Empty); break;
+						case 'C': button3_Click(this, EventArgs.Empty); break;
+						case '*': button4_Click(this, EventArgs.Empty); break;
+					}
+				}));
+			}
+			catch (InvalidOperationException)
+			{
+			}
+		}
+
+		protected override void OnFormClosed(FormClosedEventArgs e)
+		{
+			ArduinoRfidReader.Shared.KeyPressed -= Keypad_KeyPressed;
+			base.OnFormClosed(e);
 		}
 
 		private void button1_Click(object sender, EventArgs e)

@@ -27,6 +27,7 @@ namespace SmartCashDisbursementApp
 			label3 = new Label();
 			label4 = new Label();
 			lblAvailableBalance = new Label();
+			lblAvailableBalanceValue = new Label();
 			lblReview = new Label();
 			pnlAmount = new Panel();
 			txtAmount = new TextBox();
@@ -51,6 +52,8 @@ namespace SmartCashDisbursementApp
 			lblFooter = new Label();
 			actionBar = new Panel();
 			btnBack = new Button();
+			btnClear = new Button();
+			btnConfirm = new Button();
 			pnlHeader.SuspendLayout();
 			((System.ComponentModel.ISupportInitialize)pbSchoolIcon).BeginInit();
 			pnlAmount.SuspendLayout();
@@ -180,9 +183,20 @@ namespace SmartCashDisbursementApp
 			lblAvailableBalance.Text = "Available balance: ₱0.00";
 			lblAvailableBalance.TextAlign = ContentAlignment.MiddleRight;
 			// 
+			// lblAvailableBalanceValue
+			// 
+			lblAvailableBalanceValue.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+			lblAvailableBalanceValue.ForeColor = Color.FromArgb(25, 45, 70);
+			lblAvailableBalanceValue.Location = new Point(606, 274);
+			lblAvailableBalanceValue.Name = "lblAvailableBalanceValue";
+			lblAvailableBalanceValue.Size = new Size(170, 22);
+			lblAvailableBalanceValue.TabIndex = 14;
+			lblAvailableBalanceValue.Text = "select a category";
+			lblAvailableBalanceValue.TextAlign = ContentAlignment.MiddleRight;
+			// 
 			// lblReview
 			// 
-			lblReview.Font = new Font("Segoe UI", 9F, FontStyle.Italic);
+			lblReview.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
 			lblReview.ForeColor = Color.FromArgb(45, 65, 85);
 			lblReview.Location = new Point(24, 408);
 			lblReview.Name = "lblReview";
@@ -441,6 +455,8 @@ namespace SmartCashDisbursementApp
 			// actionBar
 			// 
 			actionBar.BackColor = Color.FromArgb(8, 52, 105);
+			actionBar.Controls.Add(btnConfirm);
+			actionBar.Controls.Add(btnClear);
 			actionBar.Controls.Add(btnBack);
 			actionBar.Dock = DockStyle.Top;
 			actionBar.Location = new Point(0, 0);
@@ -464,6 +480,39 @@ namespace SmartCashDisbursementApp
 			btnBack.UseVisualStyleBackColor = false;
 			btnBack.Click += btnBack_Click;
 			// 
+			// btnClear
+			// 
+			btnClear.BackColor = Color.FromArgb(8, 80, 145);
+			btnClear.Cursor = Cursors.Hand;
+			btnClear.FlatAppearance.BorderSize = 0;
+			btnClear.FlatStyle = FlatStyle.Flat;
+			btnClear.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			btnClear.ForeColor = Color.White;
+			btnClear.Location = new Point(345, 7);
+			btnClear.Name = "btnClear";
+			btnClear.Size = new Size(110, 38);
+			btnClear.TabIndex = 1;
+			btnClear.Text = "D CLEAR";
+			btnClear.UseVisualStyleBackColor = false;
+			btnClear.Click += btnClear_Click;
+			// 
+			// btnConfirm
+			// 
+			btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			btnConfirm.BackColor = Color.FromArgb(10, 125, 55);
+			btnConfirm.Cursor = Cursors.Hand;
+			btnConfirm.FlatAppearance.BorderSize = 0;
+			btnConfirm.FlatStyle = FlatStyle.Flat;
+			btnConfirm.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			btnConfirm.ForeColor = Color.White;
+			btnConfirm.Location = new Point(626, 7);
+			btnConfirm.Name = "btnConfirm";
+			btnConfirm.Size = new Size(150, 38);
+			btnConfirm.TabIndex = 2;
+			btnConfirm.Text = "# CONFIRM";
+			btnConfirm.UseVisualStyleBackColor = false;
+			btnConfirm.Click += btnConfirm_Click;
+			// 
 			// WithdrawalForm
 			// 
 			AutoScaleDimensions = new SizeF(7F, 17F);
@@ -473,6 +522,7 @@ namespace SmartCashDisbursementApp
 			Controls.Add(pnlFooter);
 			Controls.Add(lblReview);
 			Controls.Add(lblAvailableBalance);
+			Controls.Add(lblAvailableBalanceValue);
 			Controls.Add(lblAmountHint);
 			Controls.Add(pnlAmount);
 			Controls.Add(label4);
@@ -517,6 +567,7 @@ namespace SmartCashDisbursementApp
 		private Label label3;
 		private Label label4;
 		private Label lblAvailableBalance;
+		private Label lblAvailableBalanceValue;
 		private Label lblReview;
 		private Panel pnlAmount;
 		private Label lblPeso;
@@ -541,5 +592,7 @@ namespace SmartCashDisbursementApp
 		private Label lblFooterSubtitle;
 		private Label dateTimeLabel;
 		private Button btnBack;
+		private Button btnClear;
+		private Button btnConfirm;
 	}
 }

@@ -33,7 +33,7 @@ namespace SmartCashDisbursementApp
 			pnlCategories = Section("2. SPENDING BY SECTION", 20, 305, 700, 300);
 			pnlTrend = Section("3. SPENDING TREND (LAST 14 DAYS)", 20, 620, 700, 280);
 			pnlRecent = Section("4. RECENT TRANSACTIONS", 740, 160, 320, 390);
-			pnlInsights = Section("5. INSIGHTS", 740, 565, 320, 335);
+			pnlInsights = Section("5. CATEGORY BALANCES", 740, 565, 320, 335);
 			lblMonthlyCashIn = CardLabel("TOTAL CASH IN", 15, 40, Color.FromArgb(35, 112, 205), pnlOverview);
 			lblMonthlyWithdrawn = CardLabel("TOTAL WITHDRAWN", 185, 40, Color.FromArgb(80, 160, 45), pnlOverview);
 			lblDailyAverage = CardLabel("DAILY AVERAGE SPENT", 355, 40, Color.FromArgb(116, 75, 180), pnlOverview);
@@ -49,11 +49,10 @@ namespace SmartCashDisbursementApp
 			ConfigureGrid(transactionGrid, 15, 45, 290, 245, pnlRecent);
 			transactionGrid.Columns.Add("Type", "Type"); transactionGrid.Columns.Add("Section", "Section"); transactionGrid.Columns.Add("Amount", "Amount"); transactionGrid.Columns.Add("Date", "Date and Time");
 			lblTransactionEmpty = EmptyLabel("No transactions available.", 80, 150, pnlRecent);
-			btnViewAll = ActionButton("VIEW ALL TRANSACTIONS", 15, 305, 290, pnlRecent, btnViewAll_Click);
-			insightsList = new ListBox { Location = new Point(15, 45), Size = new Size(290, 255), BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9), IntegralHeight = false, DrawMode = DrawMode.OwnerDrawVariable, HorizontalScrollbar = false, SelectionMode = SelectionMode.None };
-			insightsList.MeasureItem += insightsList_MeasureItem;
-			insightsList.DrawItem += insightsList_DrawItem;
-			pnlInsights.Controls.Add(insightsList);
+			pnlNeedsBalance = BalanceCard("NEEDS", 15, 43, out lblNeedsBalance);
+			pnlWantsBalance = BalanceCard("WANTS", 15, 119, out lblWantsBalance);
+			pnlSavingsBalance = BalanceCard("SAVINGS", 15, 195, out lblSavingsBalance);
+			pnlInsights.Controls.AddRange(new Control[] { pnlNeedsBalance, pnlWantsBalance, pnlSavingsBalance });
 			pnlFooter = new Panel { Dock = DockStyle.Bottom, Height = 116, BackColor = Color.FromArgb(8, 52, 105) };
 			actionBar = new Panel { Dock = DockStyle.Top, Height = 52, BackColor = Color.FromArgb(8, 52, 105) };
 			pnlSecurityFooter = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(8, 52, 105) };
@@ -69,12 +68,6 @@ namespace SmartCashDisbursementApp
 			btnBack.Cursor = Cursors.Hand;
 			btnBack.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			btnBack.Size = new Size(110, 38);
-			btnViewAll.Size = new Size(220, 38);
-			btnViewAll.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-			btnExport = ActionButton("EXPORT REPORT", 880, 7, 170, actionBar, btnExport_Click);
-			btnExport.BackColor = Color.FromArgb(10, 125, 55);
-			btnExport.Anchor = AnchorStyles.Right | AnchorStyles.Top;
-			btnExport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
 			pnlScroll.Controls.AddRange(new Control[] { pnlHeader, lblTitle, lblSubtitle, pnlOverview, pnlCategories, pnlTrend, pnlRecent, pnlInsights });
 			BackColor = Color.FromArgb(245, 247, 250);
 			ClientSize = new Size(1100, 760);
@@ -106,6 +99,41 @@ namespace SmartCashDisbursementApp
 			panel.Controls.Add(value); parent.Controls.Add(panel); return value;
 		}
 
+		private Panel BalanceCard(string title, int x, int y, out Label balanceLabel)
+		{
+			var card = new Panel
+			{
+				Location = new Point(x, y),
+				Size = new Size(290, 66),
+				BackColor = Color.FromArgb(248, 250, 252),
+				BorderStyle = BorderStyle.FixedSingle
+			};
+			card.Controls.Add(new Panel
+			{
+				Location = new Point(0, 9),
+				Size = new Size(3, 46),
+				BackColor = Color.FromArgb(35, 112, 205)
+			});
+			card.Controls.Add(new Label
+			{
+				Text = title,
+				Location = new Point(15, 8),
+				AutoSize = true,
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(91, 105, 122)
+			});
+			balanceLabel = new Label
+			{
+				Text = "₱0",
+				Location = new Point(15, 28),
+				AutoSize = true,
+				Font = new Font("Segoe UI", 13F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(8, 52, 105)
+			};
+			card.Controls.Add(balanceLabel);
+			return card;
+		}
+
 		private Panel ChartPanel(int x, int y, int width, int height, Control parent, PaintEventHandler paint)
 		{
 			var panel = new Panel { Location = new Point(x, y), Size = new Size(width, height), BackColor = Color.White }; panel.Paint += paint; parent.Controls.Add(panel); return panel;
@@ -132,8 +160,9 @@ namespace SmartCashDisbursementApp
 		private Label lblSecurity, lblDateTime;
 		private DataGridView categoryGrid, transactionGrid;
 		private Panel pieChart, trendChart;
-		private ListBox insightsList;
-		private Button btnViewAll, btnBack, btnExport;
+		private Panel pnlNeedsBalance, pnlWantsBalance, pnlSavingsBalance;
+		private Label lblNeedsBalance, lblWantsBalance, lblSavingsBalance;
+		private Button btnBack;
 		private System.Windows.Forms.Timer clockTimer;
 	}
 }

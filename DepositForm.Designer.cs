@@ -57,6 +57,7 @@ namespace SmartCashDisbursementApp
 			lblFooter = new Label();
 			pnlActionBar = new Panel();
 			btnBack = new Button();
+			btnClear = new Button();
 			btnConfirm = new Button();
 			clockTimer = new System.Windows.Forms.Timer(components);
 			pnlHeader.SuspendLayout();
@@ -301,7 +302,7 @@ namespace SmartCashDisbursementApp
 			btnSavings.Size = new Size(165, 50);
 			btnSavings.TabIndex = 2;
 			btnSavings.Tag = "Savings";
-			btnSavings.Text = "SAVINGS";
+			btnSavings.Text = "C - SAVINGS";
 			btnSavings.UseVisualStyleBackColor = false;
 			btnSavings.Click += CategoryButton_Click;
 			// 
@@ -315,7 +316,7 @@ namespace SmartCashDisbursementApp
 			btnWants.Size = new Size(165, 50);
 			btnWants.TabIndex = 1;
 			btnWants.Tag = "Wants";
-			btnWants.Text = "WANTS";
+			btnWants.Text = "B - WANTS";
 			btnWants.UseVisualStyleBackColor = false;
 			btnWants.Click += CategoryButton_Click;
 			// 
@@ -329,7 +330,7 @@ namespace SmartCashDisbursementApp
 			btnNeeds.Size = new Size(165, 50);
 			btnNeeds.TabIndex = 0;
 			btnNeeds.Tag = "Needs";
-			btnNeeds.Text = "NEEDS";
+			btnNeeds.Text = "A - NEEDS";
 			btnNeeds.UseVisualStyleBackColor = false;
 			btnNeeds.Click += CategoryButton_Click;
 			// 
@@ -464,6 +465,7 @@ namespace SmartCashDisbursementApp
 			// 
 			pnlActionBar.BackColor = Color.FromArgb(8, 52, 105);
 			pnlActionBar.Controls.Add(btnBack);
+			pnlActionBar.Controls.Add(btnClear);
 			pnlActionBar.Controls.Add(btnConfirm);
 			pnlActionBar.Dock = DockStyle.Top;
 			pnlActionBar.Location = new Point(0, 0);
@@ -487,6 +489,22 @@ namespace SmartCashDisbursementApp
 			btnBack.UseVisualStyleBackColor = false;
 			btnBack.Click += button3_Click;
 			// 
+			// btnClear
+			// 
+			btnClear.BackColor = Color.FromArgb(90, 100, 115);
+			btnClear.Cursor = Cursors.Hand;
+			btnClear.FlatAppearance.BorderSize = 0;
+			btnClear.FlatStyle = FlatStyle.Flat;
+			btnClear.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+			btnClear.ForeColor = Color.White;
+			btnClear.Location = new Point(345, 7);
+			btnClear.Name = "btnClear";
+			btnClear.Size = new Size(110, 38);
+			btnClear.TabIndex = 2;
+			btnClear.Text = "D CLEAR";
+			btnClear.UseVisualStyleBackColor = false;
+			btnClear.Click += btnClear_Click;
+			// 
 			// btnConfirm
 			// 
 			btnConfirm.Anchor = AnchorStyles.Top | AnchorStyles.Right;
@@ -499,7 +517,7 @@ namespace SmartCashDisbursementApp
 			btnConfirm.Location = new Point(1226, 7);
 			btnConfirm.Name = "btnConfirm";
 			btnConfirm.Size = new Size(150, 38);
-			btnConfirm.TabIndex = 2;
+			btnConfirm.TabIndex = 3;
 			btnConfirm.Text = "# CONFIRM";
 			btnConfirm.UseVisualStyleBackColor = false;
 			btnConfirm.Click += button4_Click;
@@ -574,6 +592,7 @@ namespace SmartCashDisbursementApp
         private Panel pnlFooter;
 		private Panel pnlActionBar;
         private Button btnBack;
+        private Button btnClear;
         private Button btnConfirm;
         private Label lblFooter;
 		private Label lblDateTime;

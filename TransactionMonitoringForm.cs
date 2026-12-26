@@ -69,7 +69,7 @@ namespace SmartCashDisbursementApp
 					FROM transactions t
 					LEFT JOIN users u ON u.id = t.user_id
 					LEFT JOIN budget_categories bc
-						ON bc.id = t.category_id
+						ON bc.bc_id = t.category_id
 					   AND bc.user_id = t.user_id";
 
 				if (conditions.Count > 0)
